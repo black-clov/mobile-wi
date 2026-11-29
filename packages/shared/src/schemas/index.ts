@@ -1,0 +1,242 @@
+/**
+ * Zod schemas shared by the API (validation + OpenAPI) and the clients (forms).
+ * Requirement IDs are noted next to the rules they enforce.
+ */
+import { z } from 'zod';
+import {
+  DAY_VALUES,
+  ENTITIES,
+  FILE_FORMATS,
+  LOCALES,
+  MAX_UPLOAD_BYTES,
+  MUTABLE_NOTIFICATION_TYPES,
+  OFF_REASONS,
+  PERSON_STATUSES,
+  ROLE_CODES,
+  TIMESHEET_FREQUENCIES,
+  UPLOADERS,
+  WORK_LOCATIONS,
+  WORK_MODES,
+  ASSIGNMENT_STATUSES,
+} from '../enums';
+import { isISODate } from '../domain/dates';
+
+export const isoDate = z
+  .string()
+  .refine((v) => isISODate(v), { message: 'Expected a date as YYYY-MM-DD' })
+  .meta({ format: 'date', example: '2026-12-08' });
+
+export const uuid = z.uuid();
+const email = z.preprocess(
+  (v) => (typeof v === 'string' ? v.trim().toLowerCase() : v),
+  z.email().max(254),
+);
+
+/** AU-02: minimum 10 characters. */
+export const passwordSchema = z.string().min(10, 'At least 10 characters').max(200);
+
+// ───────────────────────── Auth (AU) ─────────────────────────
+
+export const loginSchema = z.object({ email, password: z.string().min(1).max(200) });
+export type LoginInput = z.infer<typeof loginSchema>;
+
+export const twoFactorVerifySchema = z.object({
+  challengeToken: z.string().min(10),
+  code: z.string().regex(/^\d{6}$/, 'Six digits'),
+});
+
+export const refreshSchema = z.object({ refreshToken: z.string().optional() });
+
+export const invitationAcceptSchema = z.object({
+  token: z.string().min(20),
+  password: passwordSchema,
+});
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20),
+  password: passwordSchema,
+});
+export const loginCodeRequestSchema = z.object({ email });
+export const loginCodeVerifySchema = z.object({ email, code: z.string().regex(/^\d{6}$/) });
+
+// ───────────────────────── Me ─────────────────────────
+
+export const notificationPrefsSchema = z.object({
+  mutedTypes: z.array(z.enum(MUTABLE_NOTIFICATION_TYPES as [string, ...string[]])).default([]),
+});
+
+export const updateMeSchema = z.object({
+  locale: z.enum(LOCALES).optional(),
+  phone: z.string().max(40).nullable().optional(),
+  notificationPrefs: notificationPrefsSchema.optional(),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: passwordSchema,
+});
+
+export const privacyAcceptSchema = z.object({ version: z.string().min(1) });
+
+// ───────────────────────── Timesheets (TS) ─────────────────────────
+
+/** TS-02: per working day value, off reason, location, note. */
+export const timesheetDayInputSchema = z
+  .object({
+    date: isoDate,
+    value: z.enum(DAY_VALUES).nullable(),
+    offReason: z.enum(OFF_REASONS).nullable().optional(),
+    location: z.enum(WORK_LOCATIONS).nullable().optional(),
+    note: z.string().max(500).nullable().optional(),
+  })
+  .refine((d) => d.value === 'off' || !d.offReason, {
+    message: 'offReason is only allowed when value is "off"',
+    path: ['offReason'],
+  });
+
+export const updateTimesheetSchema = z.object({
+  days: z.array(timesheetDayInputSchema).min(1).max(31),
+});
+export type UpdateTimesheetInput = z.infer<typeof updateTimesheetSchema>;
+
+export const approvalRejectSchema = z.object({ comment: z.string().trim().min(3).max(2000) });
+export const approvalApproveSchema = z.object({ name: z.string().trim().max(200).optional() });
+export const approveOnBehalfSchema = z.object({ reason: z.string().trim().min(3).max(2000) });
+
+// ───────────────────────── Files and documents (DO) ─────────────────────────
+
+export const uploadUrlSchema = z.object({
+  fileName: z.string().min(1).max(255),
+  mimeType: z.enum(['image/jpeg', 'image/png', 'application/pdf']),
+  sizeBytes: z.number().int().positive().max(MAX_UPLOAD_BYTES),
+});
+
+export const registerDocumentSchema = z.object({
+  documentTypeId: uuid,
+  fileId: uuid,
+  expiresAt: isoDate.nullable().optional(),
+});
+
+export const acceptContractSchema = z.object({
+  typedName: z.string().trim().min(3).max(200),
+  consent: z.literal(true),
+});
+
+export const reviewDocumentSchema = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('accept'), expiresAt: isoDate.nullable().optional() }),
+  z.object({ decision: z.literal('reject'), reason: z.string().trim().min(3).max(1000) }),
+]);
+
+export const documentTypeSchema = z.object({
+  code: z
+    .string()
+    .regex(/^[a-z0-9_]+$/)
+    .max(60),
+  labelFr: z.string().min(1).max(120),
+  labelEn: z.string().min(1).max(120),
+  required: z.boolean(),
+  uploader: z.enum(UPLOADERS),
+  formats: z.array(z.enum(FILE_FORMATS)).min(1),
+  hasExpiry: z.boolean(),
+  isContract: z.boolean().default(false),
+});
+
+export const onboardingTemplateSchema = z.object({
+  name: z.string().min(1).max(120),
+  entity: z.enum(ENTITIES).nullable(),
+  items: z
+    .array(
+      z.object({
+        documentTypeId: uuid.nullable(),
+        taskLabel: z.string().max(200).nullable(),
+        dueOffsetDays: z.number().int().min(-90).max(90),
+      }),
+    )
+    .min(1),
+});
+
+export const staffDocumentUploadSchema = z.object({ documentTypeId: uuid, fileId: uuid });
+
+// ───────────────────────── Back-office (BO, AS) ─────────────────────────
+
+export const createPersonSchema = z.object({
+  email,
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
+  phone: z.string().max(40).nullable().optional(),
+  employeeNumber: z.string().max(40).nullable().optional(),
+  status: z.enum(PERSON_STATUSES).default('onboarding'),
+  entity: z.enum(ENTITIES).default('WIRKY_MA'),
+  managerId: uuid.nullable().optional(),
+  locale: z.enum(LOCALES).default('fr'),
+  firstDayDate: isoDate.nullable().optional(),
+  onboardingTemplateId: uuid.nullable().optional(),
+  sendInvitation: z.boolean().default(true),
+});
+export const updatePersonSchema = createPersonSchema
+  .omit({ email: true, sendInvitation: true, onboardingTemplateId: true })
+  .partial();
+
+export const clientSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  legalName: z.string().trim().max(200).nullable().optional(),
+  country: z.string().length(2).toUpperCase(),
+  billingEmail: z.email().nullable().optional(),
+  notes: z.string().max(2000).nullable().optional(),
+});
+
+export const clientContactSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  email,
+  phone: z.string().max(40).nullable().optional(),
+  jobTitle: z.string().max(120).nullable().optional(),
+  isApprover: z.boolean().default(false),
+});
+
+/** AS-02 */
+export const assignmentSchema = z
+  .object({
+    personId: uuid,
+    clientId: uuid,
+    approverContactIds: z.array(uuid).min(1, 'At least one client approver'),
+    roleTitle: z.string().trim().min(1).max(160),
+    startDate: isoDate,
+    endDate: isoDate.nullable().optional(),
+    workMode: z.enum(WORK_MODES),
+    location: z.string().trim().max(160).nullable().optional(),
+    timesheetFrequency: z.enum(TIMESHEET_FREQUENCIES),
+    dailyRateMinor: z.number().int().min(0),
+    currency: z.enum(['MAD', 'EUR']),
+    status: z.enum(ASSIGNMENT_STATUSES).default('active'),
+  })
+  .refine((a) => !a.endDate || a.endDate >= a.startDate, {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  });
+
+export const holidaySchema = z.object({
+  country: z.enum(['MA', 'PT']),
+  date: isoDate,
+  labelFr: z.string().min(1).max(120),
+  labelEn: z.string().min(1).max(120),
+});
+
+export const createStaffUserSchema = z.object({
+  email,
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
+  roles: z.array(z.enum(ROLE_CODES)).min(1),
+  locale: z.enum(LOCALES).default('fr'),
+});
+export const updateUserSchema = z.object({
+  roles: z.array(z.enum(ROLE_CODES)).min(1).optional(),
+  isActive: z.boolean().optional(),
+  scopeAll: z.boolean().optional(),
+});
+
+export const paginationSchema = z.object({
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export const periodMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'Expected YYYY-MM');

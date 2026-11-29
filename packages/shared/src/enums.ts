@@ -1,0 +1,129 @@
+/** Enumerations shared by API, back-office and mobile. Values match the Prisma schema. */
+
+export const ROLE_CODES = [
+  'consultant',
+  'candidate',
+  'recruiter',
+  'hr',
+  'delivery_manager',
+  'finance',
+  'super_admin',
+] as const;
+export type RoleCode = (typeof ROLE_CODES)[number];
+
+export const STAFF_ROLES: readonly RoleCode[] = [
+  'recruiter',
+  'hr',
+  'delivery_manager',
+  'finance',
+  'super_admin',
+];
+export const PEOPLE_ROLES: readonly RoleCode[] = ['consultant', 'candidate'];
+
+export const PERSON_STATUSES = ['candidate', 'onboarding', 'consultant', 'alumni'] as const;
+export type PersonStatus = (typeof PERSON_STATUSES)[number];
+
+export const ENTITIES = ['WIRKY_MA', 'WIRKY_PT'] as const;
+export type Entity = (typeof ENTITIES)[number];
+
+export const WORK_MODES = ['on_site', 'remote', 'hybrid'] as const;
+export type WorkMode = (typeof WORK_MODES)[number];
+
+export const TIMESHEET_FREQUENCIES = ['weekly', 'monthly'] as const;
+export type TimesheetFrequency = (typeof TIMESHEET_FREQUENCIES)[number];
+
+export const ASSIGNMENT_STATUSES = ['planned', 'active', 'ended'] as const;
+export type AssignmentStatus = (typeof ASSIGNMENT_STATUSES)[number];
+
+export const TIMESHEET_STATUSES = ['draft', 'submitted', 'approved', 'rejected'] as const;
+export type TimesheetStatus = (typeof TIMESHEET_STATUSES)[number];
+/** "overdue" is a derived list filter (TS-10), not a stored status. */
+export const TIMESHEET_FILTER_STATUSES = [...TIMESHEET_STATUSES, 'overdue'] as const;
+export type TimesheetFilterStatus = (typeof TIMESHEET_FILTER_STATUSES)[number];
+
+export const DAY_VALUES = ['full', 'half', 'off'] as const;
+export type DayValue = (typeof DAY_VALUES)[number];
+
+export const OFF_REASONS = ['leave', 'sick', 'public_holiday', 'other'] as const;
+export type OffReason = (typeof OFF_REASONS)[number];
+
+export const WORK_LOCATIONS = ['on_site', 'remote'] as const;
+export type WorkLocation = (typeof WORK_LOCATIONS)[number];
+
+export const DOCUMENT_STATUSES = ['pending', 'in_review', 'accepted', 'rejected'] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
+export const UPLOADERS = ['person', 'staff'] as const;
+export type Uploader = (typeof UPLOADERS)[number];
+
+export const FILE_FORMATS = ['jpg', 'png', 'pdf'] as const;
+export type FileFormat = (typeof FILE_FORMATS)[number];
+export const MIME_BY_FORMAT: Record<FileFormat, string> = {
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  pdf: 'application/pdf',
+};
+/** DO-03: max upload size. */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+/** DO-03: images are compressed client-side to at most this size. */
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+export const LOCALES = ['fr', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+
+export const CHECKLIST_ITEM_STATUSES = [
+  'todo',
+  'in_review',
+  'accepted',
+  'rejected',
+  'staff_pending',
+  'done',
+] as const;
+export type ChecklistItemStatus = (typeof CHECKLIST_ITEM_STATUSES)[number];
+
+export const NOTIFICATION_TYPES = [
+  'invitation',
+  'password_reset',
+  'login_code',
+  'security',
+  'timesheet_reminder',
+  'approval_request',
+  'approval_result',
+  'timesheet_rejected',
+  'timesheet_escalated',
+  'document_rejected',
+  'document_accepted',
+  'document_expiring',
+  'document_to_review',
+  'onboarding_complete',
+  'contract_to_sign',
+  'deletion_request',
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+/** NO-03: essential notifications cannot be muted. */
+export const ESSENTIAL_NOTIFICATION_TYPES: readonly NotificationType[] = [
+  'invitation',
+  'password_reset',
+  'login_code',
+  'security',
+  'approval_request',
+  'approval_result',
+  'timesheet_rejected',
+  'timesheet_escalated',
+  'document_rejected',
+  'contract_to_sign',
+  'deletion_request',
+];
+export const MUTABLE_NOTIFICATION_TYPES = NOTIFICATION_TYPES.filter(
+  (t) => !ESSENTIAL_NOTIFICATION_TYPES.includes(t),
+);
+
+/** Current version of the privacy notice and terms (privacy requirements, section 10). */
+export const PRIVACY_NOTICE_VERSION = '2026-11-v1';
+
+export const COUNTRY_BY_ENTITY: Record<Entity, 'MA' | 'PT'> = { WIRKY_MA: 'MA', WIRKY_PT: 'PT' };
+export const TIMEZONE_BY_ENTITY: Record<Entity, string> = {
+  WIRKY_MA: 'Africa/Casablanca',
+  WIRKY_PT: 'Europe/Lisbon',
+};

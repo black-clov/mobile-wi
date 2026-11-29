@@ -1,0 +1,14 @@
+/* Mirror of src/index.ts (WIRKY Group brand, wirkygroup.com). Keep in sync. */
+:root {
+  --wirky-dark: #171717;
+  --wirky-dark-soft: #212121;
+  --wirky-bg: #f5f5f5;
+  --wirky-surface: #ffffff;
+  --wirky-text: #171717;
+  --wirky-text-muted: #5f5270;
+  --wirky-accent: #fdbb30;
+  --wirky-accent-pressed: #e5a820;
+  --wirky-accent-soft: #fdf1e1;
+  --wirky-success: #1e7a55;
+  --wirky-danger: #b42318;
+}
