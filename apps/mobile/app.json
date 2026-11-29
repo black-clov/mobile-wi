@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "WIRKY Connect",
+    "slug": "wirky-connect",
+    "scheme": "wirky",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F5F5F5",
+    "primaryColor": "#FDBB30",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.wirkygroup.connect",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.wirkygroup.connect"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "WIRKY Connect",
+      "shortName": "WIRKY",
+      "themeColor": "#171717",
+      "backgroundColor": "#F5F5F5",
+      "lang": "fr",
+      "favicon": "./public/favicon.ico"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "WIRKY Connect uses the camera to photograph your documents."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "WIRKY Connect uses the camera to photograph your documents."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./public/icon-256.png"
+  }
+}
