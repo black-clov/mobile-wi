@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "wirky-local",
+      "credentials": [{ "accessKey": "wirkys3", "secretKey": "wirkys3-local-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

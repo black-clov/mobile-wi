@@ -1,0 +1,41 @@
+{
+  "name": "wirky-connect",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel --filter=@wirky/api --filter=@wirky/admin --filter=@wirky/mobile",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "turbo run test",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "db:migrate": "pnpm --filter @wirky/api db:migrate",
+    "db:seed": "pnpm --filter @wirky/api db:seed",
+    "db:reset": "pnpm --filter @wirky/api db:reset",
+    "api:generate-client": "pnpm --filter @wirky/api openapi:emit && pnpm --filter @wirky/api-client generate"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.56.1",
+    "otplib": "12.0.1",
+    "prettier": "3.6.2",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma",
+      "@nestjs/core",
+      "msgpackr-extract",
+      "sharp"
+    ]
+  }
+}

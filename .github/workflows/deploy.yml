@@ -1,0 +1,29 @@
+# Section 14: every merge to main deploys to staging; a v* tag deploys to production after manual approval
+# (configure required reviewers on the "production" environment in GitHub).
+# Clever Cloud apps are deployed with git push; migrations run before the new API starts (see infra/clever-cloud).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Install Clever Tools
+        run: npm install -g clever-tools
+      - name: Deploy API (web + worker), back-office and PWA
+        env:
+          CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
+          CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
+        run: |
+          for app in API_WEB API_WORKER ADMIN PWA; do
+            id_var="CC_${app}_APP_ID"
+            clever deploy --app "${!id_var}" --force
+          done
+        # App ids are environment variables of the GitHub environment (staging / production).

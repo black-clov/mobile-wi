@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.expo/
+web-build/
+coverage/
+.turbo/
+*.log
+.env
+.env.local
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Store
+apps/mobile/dist/
