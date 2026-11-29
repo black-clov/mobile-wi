@@ -1,0 +1,581 @@
+// WIRKY Connect – Release 1 data model (spec section 8).
+// UUID keys, created_at/updated_at, soft delete where personal data may need restoring,
+// money as integer minor units + ISO currency, work days as `date`, events as timestamptz (UTC).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleCode {
+  consultant
+  candidate
+  recruiter
+  hr
+  delivery_manager
+  finance
+  super_admin
+}
+
+enum PersonStatus {
+  candidate
+  onboarding
+  consultant
+  alumni
+}
+
+enum Entity {
+  WIRKY_MA
+  WIRKY_PT
+}
+
+enum Locale {
+  fr
+  en
+}
+
+enum WorkMode {
+  on_site
+  remote
+  hybrid
+}
+
+enum TimesheetFrequency {
+  weekly
+  monthly
+}
+
+enum AssignmentStatus {
+  planned
+  active
+  ended
+}
+
+enum TimesheetStatus {
+  draft
+  submitted
+  approved
+  rejected
+}
+
+enum DayValue {
+  full
+  half
+  off
+}
+
+enum OffReason {
+  leave
+  sick
+  public_holiday
+  other
+}
+
+enum WorkLocation {
+  on_site
+  remote
+}
+
+enum DecidedByType {
+  client
+  staff
+}
+
+enum DocumentStatus {
+  pending
+  in_review
+  accepted
+  rejected
+}
+
+enum Uploader {
+  person
+  staff
+}
+
+enum ScanStatus {
+  pending
+  clean
+  infected
+  skipped
+}
+
+enum UserTokenType {
+  invitation
+  password_reset
+  login_code
+}
+
+enum ActorType {
+  user
+  client
+  system
+}
+
+enum NotificationChannel {
+  in_app
+  email
+}
+
+model User {
+  id                     String    @id @default(uuid()) @db.Uuid
+  email                  String    @unique
+  passwordHash           String?   @map("password_hash")
+  /// AES-256-GCM encrypted (SE-05)
+  totpSecret             String?   @map("totp_secret")
+  totpEnabled            Boolean   @default(false) @map("totp_enabled")
+  locale                 Locale    @default(fr)
+  lastLoginAt            DateTime? @map("last_login_at") @db.Timestamptz
+  isActive               Boolean   @default(true) @map("is_active")
+  failedLoginCount       Int       @default(0) @map("failed_login_count")
+  lockedUntil            DateTime? @map("locked_until") @db.Timestamptz
+  notificationPrefs      Json      @default("{}") @map("notification_prefs")
+  privacyAcceptedVersion String?   @map("privacy_accepted_version")
+  privacyAcceptedAt      DateTime? @map("privacy_accepted_at") @db.Timestamptz
+  deletionRequestedAt    DateTime? @map("deletion_requested_at") @db.Timestamptz
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz
+
+  roles         UserRole[]
+  person        Person?
+  staffProfile  StaffProfile?
+  refreshTokens RefreshToken[]
+  tokens        UserToken[]
+  notifications Notification[]
+  managedPeople Person[]       @relation("PersonManager")
+
+  @@map("users")
+}
+
+model UserRole {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  role      RoleCode
+  /// "own" (default) or "all" – e.g. a recruiter granted all processes
+  scope     String   @default("own")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@map("user_roles")
+}
+
+model StaffProfile {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  firstName String   @map("first_name")
+  lastName  String   @map("last_name")
+  phone     String?
+  jobTitle  String?  @map("job_title")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("staff_profiles")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  /// All rotations of one login share a family; reuse revokes the family (SE-02)
+  familyId   String    @map("family_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
+  replacedAt DateTime? @map("replaced_at") @db.Timestamptz
+  userAgent  String?   @map("user_agent")
+  ip         String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model UserToken {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  type      UserTokenType
+  tokenHash String        @unique @map("token_hash")
+  expiresAt DateTime      @map("expires_at") @db.Timestamptz
+  usedAt    DateTime?     @map("used_at") @db.Timestamptz
+  attempts  Int           @default(0)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("user_tokens")
+}
+
+model Person {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @unique @map("user_id") @db.Uuid
+  firstName      String       @map("first_name")
+  lastName       String       @map("last_name")
+  phone          String?
+  employeeNumber String?      @unique @map("employee_number")
+  status         PersonStatus @default(onboarding)
+  entity         Entity       @default(WIRKY_MA)
+  /// WIRKY delivery manager (staff user)
+  managerId      String?      @map("manager_id") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
+
+  user        User                 @relation(fields: [userId], references: [id])
+  manager     User?                @relation("PersonManager", fields: [managerId], references: [id])
+  assignments Assignment[]
+  documents   Document[]
+  checklists  OnboardingChecklist[]
+
+  @@index([managerId])
+  @@map("people")
+}
+
+model Client {
+  id           String    @id @default(uuid()) @db.Uuid
+  name         String
+  legalName    String?   @map("legal_name")
+  country      String
+  billingEmail String?   @map("billing_email")
+  notes        String?
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+
+  contacts    ClientContact[]
+  assignments Assignment[]
+
+  @@map("clients")
+}
+
+model ClientContact {
+  id         String    @id @default(uuid()) @db.Uuid
+  clientId   String    @map("client_id") @db.Uuid
+  name       String
+  email      String
+  phone      String?
+  jobTitle   String?   @map("job_title")
+  isApprover Boolean   @default(false) @map("is_approver")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz
+
+  client         Client               @relation(fields: [clientId], references: [id])
+  approvals      AssignmentApprover[]
+  approvalTokens ApprovalToken[]
+
+  @@map("client_contacts")
+}
+
+model Assignment {
+  id                 String             @id @default(uuid()) @db.Uuid
+  personId           String             @map("person_id") @db.Uuid
+  clientId           String             @map("client_id") @db.Uuid
+  roleTitle          String             @map("role_title")
+  startDate          DateTime           @map("start_date") @db.Date
+  endDate            DateTime?          @map("end_date") @db.Date
+  workMode           WorkMode           @map("work_mode")
+  location           String?
+  timesheetFrequency TimesheetFrequency @default(weekly) @map("timesheet_frequency")
+  /// Visible to staff only (AS-02)
+  dailyRateMinor     Int                @map("daily_rate_minor")
+  currency           String             @default("MAD")
+  status             AssignmentStatus   @default(active)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  person     Person               @relation(fields: [personId], references: [id])
+  client     Client               @relation(fields: [clientId], references: [id])
+  approvers  AssignmentApprover[]
+  timesheets Timesheet[]
+
+  @@index([personId, status])
+  @@map("assignments")
+}
+
+model AssignmentApprover {
+  id           String        @id @default(uuid()) @db.Uuid
+  assignmentId String        @map("assignment_id") @db.Uuid
+  contactId    String        @map("contact_id") @db.Uuid
+  isPrimary    Boolean       @default(true) @map("is_primary")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  assignment   Assignment    @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  contact      ClientContact @relation(fields: [contactId], references: [id])
+
+  @@unique([assignmentId, contactId])
+  @@map("assignment_approvers")
+}
+
+model Timesheet {
+  id              String          @id @default(uuid()) @db.Uuid
+  assignmentId    String          @map("assignment_id") @db.Uuid
+  periodStart     DateTime        @map("period_start") @db.Date
+  periodEnd       DateTime        @map("period_end") @db.Date
+  status          TimesheetStatus @default(draft)
+  submittedAt     DateTime?       @map("submitted_at") @db.Timestamptz
+  decidedAt       DateTime?       @map("decided_at") @db.Timestamptz
+  decidedByType   DecidedByType?  @map("decided_by_type")
+  decidedById     String?         @map("decided_by_id") @db.Uuid
+  decidedByName   String?         @map("decided_by_name")
+  decisionComment String?         @map("decision_comment")
+  onBehalf        Boolean         @default(false) @map("on_behalf")
+  escalatedAt     DateTime?       @map("escalated_at") @db.Timestamptz
+  lastReminderOn  DateTime?       @map("last_reminder_on") @db.Date
+  pdfFileId       String?         @unique @map("pdf_file_id") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  assignment     Assignment      @relation(fields: [assignmentId], references: [id])
+  days           TimesheetDay[]
+  approvalTokens ApprovalToken[]
+  pdfFile        File?           @relation("TimesheetPdf", fields: [pdfFileId], references: [id])
+
+  /// One timesheet per assignment per period
+  @@unique([assignmentId, periodStart])
+  @@index([status, periodStart])
+  @@map("timesheets")
+}
+
+model TimesheetDay {
+  id          String        @id @default(uuid()) @db.Uuid
+  timesheetId String        @map("timesheet_id") @db.Uuid
+  date        DateTime      @db.Date
+  value       DayValue?
+  offReason   OffReason?    @map("off_reason")
+  location    WorkLocation?
+  note        String?
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  timesheet   Timesheet     @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+
+  @@unique([timesheetId, date])
+  @@map("timesheet_days")
+}
+
+model ApprovalToken {
+  id          String        @id @default(uuid()) @db.Uuid
+  timesheetId String        @map("timesheet_id") @db.Uuid
+  contactId   String        @map("contact_id") @db.Uuid
+  /// SHA-256 of the token, never the token itself (SE-06)
+  tokenHash   String        @unique @map("token_hash")
+  expiresAt   DateTime      @map("expires_at") @db.Timestamptz
+  usedAt      DateTime?     @map("used_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  timesheet   Timesheet     @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  contact     ClientContact @relation(fields: [contactId], references: [id])
+
+  @@map("approval_tokens")
+}
+
+model PublicHoliday {
+  id        String   @id @default(uuid()) @db.Uuid
+  country   String
+  date      DateTime @db.Date
+  labelFr   String   @map("label_fr")
+  labelEn   String   @map("label_en")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([country, date])
+  @@map("public_holidays")
+}
+
+model DocumentType {
+  id         String   @id @default(uuid()) @db.Uuid
+  code       String   @unique
+  labelFr    String   @map("label_fr")
+  labelEn    String   @map("label_en")
+  required   Boolean  @default(true)
+  uploader   Uploader @default(person)
+  /// jpg | png | pdf
+  formats    String[]
+  hasExpiry  Boolean  @default(false) @map("has_expiry")
+  /// Contract read and accepted in-app (DO-06)
+  isContract Boolean  @default(false) @map("is_contract")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  documents       Document[]
+  onboardingItems OnboardingItem[]
+  checklistItems  OnboardingChecklistItem[]
+
+  @@map("document_types")
+}
+
+model File {
+  id           String     @id @default(uuid()) @db.Uuid
+  storageKey   String     @unique @map("storage_key")
+  originalName String     @map("original_name")
+  mimeType     String     @map("mime_type")
+  sizeBytes    Int        @map("size_bytes")
+  sha256       String?
+  uploadedById String?    @map("uploaded_by") @db.Uuid
+  confirmedAt  DateTime?  @map("confirmed_at") @db.Timestamptz
+  scanStatus   ScanStatus @default(pending) @map("scan_status")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+
+  documents    Document[]
+  timesheetPdf Timesheet? @relation("TimesheetPdf")
+
+  @@map("files")
+}
+
+model Document {
+  id              String         @id @default(uuid()) @db.Uuid
+  personId        String         @map("person_id") @db.Uuid
+  typeId          String         @map("type_id") @db.Uuid
+  fileId          String?        @map("file_id") @db.Uuid
+  status          DocumentStatus @default(pending)
+  rejectionReason String?        @map("rejection_reason")
+  expiresAt       DateTime?      @map("expires_at") @db.Date
+  expiryRemindedAt DateTime?     @map("expiry_reminded_at") @db.Timestamptz
+  reviewedById    String?        @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?      @map("reviewed_at") @db.Timestamptz
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime?      @map("deleted_at") @db.Timestamptz
+
+  person     Person              @relation(fields: [personId], references: [id])
+  type       DocumentType        @relation(fields: [typeId], references: [id])
+  file       File?               @relation(fields: [fileId], references: [id])
+  acceptance ContractAcceptance?
+
+  @@index([personId, typeId])
+  @@index([status])
+  @@map("documents")
+}
+
+model ContractAcceptance {
+  id         String   @id @default(uuid()) @db.Uuid
+  documentId String   @unique @map("document_id") @db.Uuid
+  typedName  String   @map("typed_name")
+  acceptedAt DateTime @default(now()) @map("accepted_at") @db.Timestamptz
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  fileSha256 String   @map("file_sha256")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  document   Document @relation(fields: [documentId], references: [id])
+
+  @@map("contract_acceptances")
+}
+
+model OnboardingTemplate {
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String
+  entity    Entity?
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  items     OnboardingItem[]
+  checklists OnboardingChecklist[]
+
+  @@map("onboarding_templates")
+}
+
+model OnboardingItem {
+  id             String             @id @default(uuid()) @db.Uuid
+  templateId     String             @map("template_id") @db.Uuid
+  documentTypeId String?            @map("document_type_id") @db.Uuid
+  taskLabel      String?            @map("task_label")
+  dueOffsetDays  Int                @default(0) @map("due_offset_days")
+  position       Int                @default(0)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  template       OnboardingTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  documentType   DocumentType?      @relation(fields: [documentTypeId], references: [id])
+
+  @@map("onboarding_items")
+}
+
+/// A checklist instance for one person, built from a template (DO-02)
+model OnboardingChecklist {
+  id           String                    @id @default(uuid()) @db.Uuid
+  personId     String                    @map("person_id") @db.Uuid
+  templateId   String?                   @map("template_id") @db.Uuid
+  firstDayDate DateTime?                 @map("first_day_date") @db.Date
+  completedAt  DateTime?                 @map("completed_at") @db.Timestamptz
+  createdAt    DateTime                  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime                  @updatedAt @map("updated_at") @db.Timestamptz
+  person       Person                    @relation(fields: [personId], references: [id])
+  template     OnboardingTemplate?       @relation(fields: [templateId], references: [id])
+  items        OnboardingChecklistItem[]
+
+  @@map("onboarding_checklists")
+}
+
+model OnboardingChecklistItem {
+  id             String              @id @default(uuid()) @db.Uuid
+  checklistId    String              @map("checklist_id") @db.Uuid
+  documentTypeId String?             @map("document_type_id") @db.Uuid
+  taskLabel      String?             @map("task_label")
+  dueDate        DateTime?           @map("due_date") @db.Date
+  position       Int                 @default(0)
+  /// For task items (no document type): set by staff when done
+  doneAt         DateTime?           @map("done_at") @db.Timestamptz
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+  checklist      OnboardingChecklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  documentType   DocumentType?       @relation(fields: [documentTypeId], references: [id])
+
+  @@map("onboarding_checklist_items")
+}
+
+model Notification {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  type      String
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?           @map("read_at") @db.Timestamptz
+  channel   NotificationChannel @default(in_app)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Append-only (SE-10)
+model AuditLog {
+  id        String    @id @default(uuid()) @db.Uuid
+  actorType ActorType @map("actor_type")
+  actorId   String?   @map("actor_id")
+  action    String
+  entity    String
+  entityId  String?   @map("entity_id")
+  before    Json?
+  after     Json?
+  ip        String?
+  requestId String?   @map("request_id")
+  at        DateTime  @default(now()) @db.Timestamptz
+
+  @@index([entity, entityId])
+  @@index([at])
+  @@map("audit_logs")
+}
+
+/// Append-only (AN-01). Never contains document contents or free-text notes.
+model AnalyticsEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  name       String
+  properties Json     @default("{}")
+  at         DateTime @default(now()) @db.Timestamptz
+
+  @@index([name, at])
+  @@map("analytics_events")
+}

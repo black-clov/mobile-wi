@@ -1,0 +1,788 @@
+/**
+ * Seed data for local and staging (section 12.3). NEVER run in production.
+ * Dates are relative to today so the demo always shows timesheets in every status.
+ *
+ * Accounts (password Wirky!2026demo): super.admin, hr, delivery, finance, recruiter,
+ * salma.consultant, candidate @wirky.test. Staff accounts have TOTP enabled with the
+ * shared demo secret SEED_TOTP_SECRET below (add it to any authenticator app).
+ */
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { config as loadEnv } from 'dotenv';
+import { resolve as resolvePath } from 'node:path';
+import { PrismaClient, type Prisma, type RoleCode } from '@prisma/client';
+import {
+  addDays,
+  moroccanHolidays,
+  periodFor,
+  portugueseHolidays,
+  PRIVACY_NOTICE_VERSION,
+  todayInZone,
+  workingDays,
+  type DayValue,
+} from '@wirky/shared';
+import * as argon2 from 'argon2';
+import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+
+loadEnv({ path: resolvePath(__dirname, '../../../.env'), quiet: true });
+
+export const SEED_PASSWORD = 'Wirky!2026demo';
+export const SEED_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+
+const prisma = new PrismaClient();
+const d = (iso: string) => new Date(`${iso}T00:00:00Z`);
+
+function encrypt(plain: string): string {
+  const key = Buffer.from(process.env.ENCRYPTION_KEY ?? '', 'base64');
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', key, iv);
+  const enc = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
+  return [
+    'v1',
+    iv.toString('base64url'),
+    c.getAuthTag().toString('base64url'),
+    enc.toString('base64url'),
+  ].join('.');
+}
+
+const s3 = new S3Client({
+  endpoint: process.env.S3_ENDPOINT,
+  region: process.env.S3_REGION ?? 'us-east-1',
+  forcePathStyle: true,
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+  credentials: {
+    accessKeyId: process.env.S3_ACCESS_KEY ?? '',
+    secretAccessKey: process.env.S3_SECRET_KEY ?? '',
+  },
+});
+
+/** A tiny but valid one-page PDF with a line of text. */
+function samplePdf(title: string): Buffer {
+  const text = title.replace(/[()\\]/g, '');
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  const stream = `BT /F1 20 Tf 60 760 Td (${text}) Tj ET BT /F1 11 Tf 60 730 Td (WIRKY Connect - demo document, not a real record) Tj ET`;
+  objs[3] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
+  let out = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objs.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
+}
+
+let storageOk = true;
+async function storeFile(uploadedById: string | null, name: string, title: string) {
+  const id = randomUUID();
+  const key = `seed/${id}.pdf`;
+  const body = samplePdf(title);
+  if (storageOk) {
+    try {
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: process.env.S3_BUCKET,
+          Key: key,
+          Body: body,
+          ContentType: 'application/pdf',
+        }),
+      );
+    } catch (e) {
+      storageOk = false;
+      console.warn(
+        `! Object storage not reachable (${(e as Error).message}); seeding file records without content.`,
+      );
+    }
+  }
+  return prisma.file.create({
+    data: {
+      id,
+      storageKey: key,
+      originalName: name,
+      mimeType: 'application/pdf',
+      sizeBytes: body.length,
+      sha256: createHash('sha256').update(body).digest('hex'),
+      uploadedById,
+      confirmedAt: new Date(),
+      scanStatus: 'clean',
+    },
+  });
+}
+
+async function reset() {
+  const tables = await prisma.$queryRaw<
+    { tablename: string }[]
+  >`SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
+  // Audit logs are append-only via a trigger; TRUNCATE is still allowed for local/staging resets.
+  await prisma.$executeRawUnsafe(
+    `TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(', ')} RESTART IDENTITY CASCADE`,
+  );
+}
+
+async function main() {
+  if (process.env.NODE_ENV === 'production')
+    throw new Error('Refusing to seed a production database');
+  console.log('Seeding WIRKY Connect…');
+  await reset();
+  const passwordHash = await argon2.hash(SEED_PASSWORD, {
+    type: argon2.argon2id,
+    memoryCost: 19456,
+    timeCost: 2,
+    parallelism: 1,
+  });
+  const today = todayInZone('Africa/Casablanca');
+  const year = Number(today.slice(0, 4));
+
+  // ── Public holidays: Morocco and Portugal, current and next year (TS-03)
+  await prisma.publicHoliday.createMany({
+    data: [year, year + 1]
+      .flatMap((y) => [...moroccanHolidays(y), ...portugueseHolidays(y)])
+      .map((h) => ({ ...h, date: d(h.date) })),
+    skipDuplicates: true,
+  });
+
+  // ── Staff
+  async function staff(
+    email: string,
+    firstName: string,
+    lastName: string,
+    roles: RoleCode[],
+    extra: Partial<Prisma.UserCreateInput> = {},
+  ) {
+    return prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        locale: 'fr',
+        totpSecret: encrypt(SEED_TOTP_SECRET),
+        totpEnabled: true,
+        privacyAcceptedVersion: PRIVACY_NOTICE_VERSION,
+        privacyAcceptedAt: new Date(),
+        roles: { create: roles.map((role) => ({ role })) },
+        staffProfile: {
+          create: { firstName, lastName, jobTitle: roles[0], phone: '+212 522 00 00 00' },
+        },
+        ...extra,
+      },
+    });
+  }
+  await staff('super.admin@wirky.test', 'Amine', 'Admin', ['super_admin']);
+  await staff('hr@wirky.test', 'Leila', 'Haddad', ['hr']);
+  const delivery = await staff('delivery@wirky.test', 'Youssef', 'Alaoui', ['delivery_manager']);
+  await staff('finance@wirky.test', 'Rachid', 'Tazi', ['finance']);
+  await staff('recruiter@wirky.test', 'Nadia', 'Bennani', ['recruiter']);
+
+  // ── Document types (DO-01) and onboarding template (DO-02)
+  const types = {
+    contract: await prisma.documentType.create({
+      data: {
+        code: 'employment_contract',
+        labelFr: 'Contrat de travail',
+        labelEn: 'Employment contract',
+        required: true,
+        uploader: 'staff',
+        formats: ['pdf'],
+        hasExpiry: false,
+        isContract: true,
+      },
+    }),
+    nda: await prisma.documentType.create({
+      data: {
+        code: 'nda',
+        labelFr: 'Accord de confidentialité',
+        labelEn: 'Confidentiality agreement',
+        required: true,
+        uploader: 'staff',
+        formats: ['pdf'],
+        hasExpiry: false,
+        isContract: true,
+      },
+    }),
+    cin: await prisma.documentType.create({
+      data: {
+        code: 'cin',
+        labelFr: "Carte d'identité nationale (CIN)",
+        labelEn: 'National ID card (CIN)',
+        required: true,
+        uploader: 'person',
+        formats: ['jpg', 'png', 'pdf'],
+        hasExpiry: true,
+      },
+    }),
+    rib: await prisma.documentType.create({
+      data: {
+        code: 'rib',
+        labelFr: 'Relevé d’identité bancaire (RIB)',
+        labelEn: 'Bank details (RIB)',
+        required: true,
+        uploader: 'person',
+        formats: ['jpg', 'png', 'pdf'],
+        hasExpiry: false,
+      },
+    }),
+    diploma: await prisma.documentType.create({
+      data: {
+        code: 'diploma',
+        labelFr: 'Diplôme le plus élevé',
+        labelEn: 'Highest diploma',
+        required: true,
+        uploader: 'person',
+        formats: ['jpg', 'png', 'pdf'],
+        hasExpiry: false,
+      },
+    }),
+    siteAccess: await prisma.documentType.create({
+      data: {
+        code: 'client_site_access',
+        labelFr: "Formulaire d'accès au site client",
+        labelEn: 'Client site access form',
+        required: true,
+        uploader: 'staff',
+        formats: ['pdf'],
+        hasExpiry: false,
+      },
+    }),
+    photo: await prisma.documentType.create({
+      data: {
+        code: 'photo',
+        labelFr: 'Photo d’identité',
+        labelEn: 'ID photo',
+        required: false,
+        uploader: 'person',
+        formats: ['jpg', 'png'],
+        hasExpiry: false,
+      },
+    }),
+    passport: await prisma.documentType.create({
+      data: {
+        code: 'passport',
+        labelFr: 'Passeport',
+        labelEn: 'Passport',
+        required: false,
+        uploader: 'person',
+        formats: ['jpg', 'png', 'pdf'],
+        hasExpiry: true,
+      },
+    }),
+  };
+  const template = await prisma.onboardingTemplate.create({
+    data: {
+      name: 'New consultant – Morocco',
+      entity: 'WIRKY_MA',
+      items: {
+        create: [
+          types.contract,
+          types.nda,
+          types.cin,
+          types.rib,
+          types.diploma,
+          types.siteAccess,
+        ].map((t, i) => ({ documentTypeId: t.id, position: i, dueOffsetDays: -3 })),
+      },
+    },
+    include: { items: true },
+  });
+  await prisma.onboardingTemplate.create({
+    data: {
+      name: 'New consultant – Portugal',
+      entity: 'WIRKY_PT',
+      items: {
+        create: [types.contract, types.nda, types.passport, types.rib, types.diploma].map(
+          (t, i) => ({ documentTypeId: t.id, position: i, dueOffsetDays: -3 }),
+        ),
+      },
+    },
+  });
+
+  // ── Clients with approver contacts (fictitious)
+  const atlas = await prisma.client.create({
+    data: {
+      name: 'Atlas Bank',
+      legalName: 'Atlas Bank SA (demo)',
+      country: 'MA',
+      billingEmail: 'billing@atlasbank.wirky.test',
+      contacts: {
+        create: [
+          {
+            name: 'Karim Idrissi',
+            email: 'karim.approver@atlasbank.wirky.test',
+            jobTitle: 'IT delivery manager',
+            isApprover: true,
+          },
+          {
+            name: 'Sara Lahlou',
+            email: 'sara.backup@atlasbank.wirky.test',
+            jobTitle: 'Head of applications',
+            isApprover: true,
+          },
+        ],
+      },
+    },
+    include: { contacts: true },
+  });
+  const lusa = await prisma.client.create({
+    data: {
+      name: 'Lusa Telecom',
+      legalName: 'Lusa Telecom SA (demo)',
+      country: 'PT',
+      billingEmail: 'billing@lusatelecom.wirky.test',
+      contacts: {
+        create: [
+          {
+            name: 'João Martins',
+            email: 'joao.approver@lusatelecom.wirky.test',
+            jobTitle: 'Engineering manager',
+            isApprover: true,
+          },
+        ],
+      },
+    },
+    include: { contacts: true },
+  });
+  const karim = atlas.contacts.find((c) => c.name === 'Karim Idrissi')!;
+  const joao = lusa.contacts[0]!;
+
+  // ── People
+  async function person(
+    email: string,
+    firstName: string,
+    lastName: string,
+    opts: {
+      status: 'candidate' | 'onboarding' | 'consultant';
+      entity?: 'WIRKY_MA' | 'WIRKY_PT';
+      employeeNumber?: string;
+      locale?: 'fr' | 'en';
+      acceptedInvite?: boolean;
+    },
+  ) {
+    const role: RoleCode = opts.status === 'candidate' ? 'candidate' : 'consultant';
+    const user = await prisma.user.create({
+      data: {
+        email,
+        passwordHash: opts.acceptedInvite === false ? null : passwordHash,
+        locale: opts.locale ?? 'en',
+        privacyAcceptedVersion:
+          email === 'salma.consultant@wirky.test' ? null : PRIVACY_NOTICE_VERSION,
+        roles: { create: { role } },
+      },
+    });
+    return prisma.person.create({
+      data: {
+        userId: user.id,
+        firstName,
+        lastName,
+        status: opts.status,
+        entity: opts.entity ?? 'WIRKY_MA',
+        employeeNumber: opts.employeeNumber,
+        managerId: delivery.id,
+        phone: '+212 600 00 00 00',
+      },
+    });
+  }
+
+  const salma = await person('salma.consultant@wirky.test', 'Salma', 'Benali', {
+    status: 'consultant',
+    employeeNumber: 'WMA-0042',
+  });
+  const consultants = [
+    salma,
+    await person('omar.consultant@wirky.test', 'Omar', 'Chraibi', {
+      status: 'consultant',
+      employeeNumber: 'WMA-0043',
+      locale: 'fr',
+    }),
+    await person('ines.consultant@wirky.test', 'Inès', 'Fassi', {
+      status: 'consultant',
+      employeeNumber: 'WMA-0044',
+      locale: 'fr',
+    }),
+    await person('mehdi.consultant@wirky.test', 'Mehdi', 'Kettani', {
+      status: 'consultant',
+      employeeNumber: 'WMA-0045',
+    }),
+    await person('rita.consultant@wirky.test', 'Rita', 'Sousa', {
+      status: 'consultant',
+      entity: 'WIRKY_PT',
+      employeeNumber: 'WPT-0007',
+    }),
+  ];
+  const candidate = await person('candidate@wirky.test', 'Salma', 'Amrani', {
+    status: 'candidate',
+    employeeNumber: 'WMA-0050',
+  });
+  const newHire = await person('yassine.newhire@wirky.test', 'Yassine', 'Berrada', {
+    status: 'onboarding',
+    employeeNumber: 'WMA-0051',
+    locale: 'fr',
+  });
+  await person('invited.consultant@wirky.test', 'Hajar', 'Ouazzani', {
+    status: 'onboarding',
+    acceptedInvite: false,
+  });
+
+  // ── Assignments (5 active)
+  const startSalma = addDays(today, -56);
+  const assignmentData = [
+    {
+      p: consultants[0]!,
+      client: atlas,
+      approver: karim,
+      role: 'Senior Java Developer',
+      start: startSalma,
+      end: `${year + 1}-06-30`,
+      mode: 'hybrid' as const,
+      loc: 'Casablanca',
+      rate: 350000,
+      cur: 'MAD',
+    },
+    {
+      p: consultants[1]!,
+      client: atlas,
+      approver: karim,
+      role: 'DevOps Engineer',
+      start: addDays(today, -120),
+      end: addDays(today, 40),
+      mode: 'on_site' as const,
+      loc: 'Casablanca',
+      rate: 320000,
+      cur: 'MAD',
+    },
+    {
+      p: consultants[2]!,
+      client: atlas,
+      approver: karim,
+      role: 'QA Lead',
+      start: addDays(today, -90),
+      end: `${year + 1}-03-31`,
+      mode: 'hybrid' as const,
+      loc: 'Rabat',
+      rate: 300000,
+      cur: 'MAD',
+    },
+    {
+      p: consultants[3]!,
+      client: lusa,
+      approver: joao,
+      role: 'Backend Developer',
+      start: addDays(today, -70),
+      end: addDays(today, 55),
+      mode: 'remote' as const,
+      loc: 'Remote from Casablanca',
+      rate: 45000,
+      cur: 'EUR',
+    },
+    {
+      p: consultants[4]!,
+      client: lusa,
+      approver: joao,
+      role: 'Data Engineer',
+      start: addDays(today, -100),
+      end: `${year + 1}-09-30`,
+      mode: 'on_site' as const,
+      loc: 'Lisbon',
+      rate: 52000,
+      cur: 'EUR',
+    },
+  ];
+  const assignments = [];
+  for (const a of assignmentData) {
+    assignments.push(
+      await prisma.assignment.create({
+        data: {
+          personId: a.p.id,
+          clientId: a.client.id,
+          roleTitle: a.role,
+          startDate: d(a.start),
+          endDate: d(a.end),
+          workMode: a.mode,
+          location: a.loc,
+          timesheetFrequency: 'weekly',
+          dailyRateMinor: a.rate,
+          currency: a.cur,
+          status: 'active',
+          approvers: { create: { contactId: a.approver.id, isPrimary: true } },
+        },
+        include: { person: true },
+      }),
+    );
+  }
+  // Second approver on Salma's assignment (backup approver, section 16).
+  await prisma.assignmentApprover.create({
+    data: {
+      assignmentId: assignments[0]!.id,
+      contactId: atlas.contacts.find((c) => c.name === 'Sara Lahlou')!.id,
+      isPrimary: false,
+    },
+  });
+  // Ended assignment in Salma's history (AS-03).
+  await prisma.assignment.create({
+    data: {
+      personId: salma.id,
+      clientId: lusa.id,
+      roleTitle: 'Java Developer',
+      startDate: d(addDays(today, -400)),
+      endDate: d(addDays(today, -60)),
+      workMode: 'remote',
+      timesheetFrequency: 'monthly',
+      dailyRateMinor: 40000,
+      currency: 'EUR',
+      status: 'ended',
+    },
+  });
+
+  // ── Timesheets in every status
+  const holidays = new Set(
+    (await prisma.publicHoliday.findMany()).map(
+      (h) => `${h.country}:${h.date.toISOString().slice(0, 10)}`,
+    ),
+  );
+  async function timesheet(
+    a: (typeof assignments)[number],
+    weeksAgo: number,
+    status: 'draft' | 'submitted' | 'approved' | 'rejected',
+    opts: {
+      fill?: number;
+      submittedDaysAgo?: number;
+      comment?: string;
+      approver?: { id: string; name: string };
+    } = {},
+  ) {
+    const period = periodFor(addDays(today, -7 * weeksAgo), 'weekly');
+    const days = workingDays(
+      period,
+      a.startDate.toISOString().slice(0, 10),
+      a.endDate?.toISOString().slice(0, 10) ?? null,
+    );
+    const country = a.person.entity === 'WIRKY_PT' ? 'PT' : 'MA';
+    const fill = opts.fill ?? days.length;
+    const submittedAt =
+      opts.submittedDaysAgo != null
+        ? new Date(Date.now() - opts.submittedDaysAgo * 86_400_000)
+        : status === 'draft'
+          ? null
+          : new Date(`${period.end}T17:00:00Z`);
+    const decidedAt =
+      status === 'approved' || status === 'rejected'
+        ? new Date(submittedAt!.getTime() + 20 * 3600_000)
+        : null;
+    // Created as a draft with its days, then moved to its final status, like the real flow
+    // (the database refuses changes to the days of an approved timesheet).
+    const ts = await prisma.timesheet.create({
+      data: {
+        assignmentId: a.id,
+        periodStart: d(period.start),
+        periodEnd: d(period.end),
+        status: 'draft',
+        days: {
+          create: days.map((date, i) => {
+            if (holidays.has(`${country}:${date}`))
+              return { date: d(date), value: 'off' as const, offReason: 'public_holiday' as const };
+            if (i >= fill) return { date: d(date) };
+            const value: DayValue = i === 2 && weeksAgo % 2 === 0 ? 'half' : 'full';
+            return {
+              date: d(date),
+              value,
+              location: i % 2 === 0 ? ('on_site' as const) : ('remote' as const),
+              note: value === 'half' ? 'Medical appointment' : null,
+            };
+          }),
+        },
+      },
+    });
+    if (status === 'draft') return ts;
+    return prisma.timesheet.update({
+      where: { id: ts.id },
+      data: {
+        status,
+        submittedAt,
+        decidedAt,
+        decidedByType: decidedAt ? 'client' : null,
+        decidedById: decidedAt ? opts.approver?.id : null,
+        decidedByName: decidedAt ? opts.approver?.name : null,
+        decisionComment: opts.comment ?? null,
+      },
+    });
+  }
+  const [aSalma, aOmar, aInes, aMehdi, aRita] = assignments as [
+    (typeof assignments)[number],
+    (typeof assignments)[number],
+    (typeof assignments)[number],
+    (typeof assignments)[number],
+    (typeof assignments)[number],
+  ];
+  const k = { id: karim.id, name: karim.name };
+  const j = { id: joao.id, name: joao.name };
+  // Salma: history approved, last week rejected (to correct), current week in progress (3 of 5 filled).
+  for (const w of [7, 6, 5, 4, 3, 2]) await timesheet(aSalma, w, 'approved', { approver: k });
+  await timesheet(aSalma, 1, 'rejected', {
+    approver: k,
+    comment: 'Wednesday was a half day, please correct.',
+  });
+  await timesheet(aSalma, 0, 'draft', { fill: 3 });
+  // Omar: submitted 6 days ago without client answer → escalation / approve on behalf demo.
+  for (const w of [4, 3, 2]) await timesheet(aOmar, w, 'approved', { approver: k });
+  await timesheet(aOmar, 1, 'submitted', { submittedDaysAgo: 6 });
+  await timesheet(aOmar, 0, 'draft', { fill: 0 });
+  // Inès: last week overdue (draft after period end).
+  for (const w of [3, 2]) await timesheet(aInes, w, 'approved', { approver: k });
+  await timesheet(aInes, 1, 'draft', { fill: 2 });
+  // Mehdi: submitted yesterday, awaiting client.
+  for (const w of [3, 2]) await timesheet(aMehdi, w, 'approved', { approver: j });
+  await timesheet(aMehdi, 1, 'submitted', { submittedDaysAgo: 1 });
+  // Rita (Portugal): approved history.
+  for (const w of [4, 3, 2, 1]) await timesheet(aRita, w, 'approved', { approver: j });
+
+  // ── Onboarding: candidate mirrors the mock-up (4 of 6 done)
+  const firstDay = addDays(today, 10);
+  async function checklist(personId: string) {
+    return prisma.onboardingChecklist.create({
+      data: {
+        personId,
+        templateId: template.id,
+        firstDayDate: d(firstDay),
+        items: {
+          create: template.items.map((it) => ({
+            documentTypeId: it.documentTypeId,
+            position: it.position,
+            dueDate: d(addDays(firstDay, it.dueOffsetDays)),
+          })),
+        },
+      },
+    });
+  }
+  const hr = await prisma.user.findUniqueOrThrow({ where: { email: 'hr@wirky.test' } });
+  async function doc(
+    personId: string,
+    personUserId: string,
+    type: { id: string; code: string; labelEn: string; uploader: string; isContract: boolean },
+    status: 'pending' | 'in_review' | 'accepted' | 'rejected',
+    extra: { reason?: string; expiresAt?: string; accepted?: string } = {},
+  ) {
+    const file = await storeFile(
+      type.uploader === 'staff' ? hr.id : personUserId,
+      `${type.code}.pdf`,
+      type.labelEn,
+    );
+    const document = await prisma.document.create({
+      data: {
+        personId,
+        typeId: type.id,
+        fileId: file.id,
+        status,
+        rejectionReason: extra.reason ?? null,
+        expiresAt: extra.expiresAt ? d(extra.expiresAt) : null,
+        reviewedById: status === 'accepted' || status === 'rejected' ? hr.id : null,
+        reviewedAt: status === 'accepted' || status === 'rejected' ? new Date() : null,
+      },
+    });
+    if (extra.accepted) {
+      await prisma.contractAcceptance.create({
+        data: {
+          documentId: document.id,
+          typedName: extra.accepted,
+          ip: '127.0.0.1',
+          userAgent: 'seed',
+          fileSha256: file.sha256!,
+        },
+      });
+    }
+    return document;
+  }
+  await checklist(candidate.id);
+  await doc(candidate.id, candidate.userId, types.contract, 'accepted', {
+    accepted: 'Salma Amrani',
+  });
+  await doc(candidate.id, candidate.userId, types.nda, 'accepted', { accepted: 'Salma Amrani' });
+  await doc(candidate.id, candidate.userId, types.cin, 'accepted', {
+    expiresAt: addDays(today, 25),
+  });
+  await doc(candidate.id, candidate.userId, types.rib, 'accepted');
+
+  // New hire: documents waiting for HR review, one rejected, a contract to accept.
+  await checklist(newHire.id);
+  await doc(newHire.id, newHire.userId, types.contract, 'pending');
+  await doc(newHire.id, newHire.userId, types.cin, 'in_review', { expiresAt: `${year + 4}-05-01` });
+  await doc(newHire.id, newHire.userId, types.rib, 'rejected', {
+    reason: 'The bank name is cut off. Please send the full page.',
+  });
+  await doc(newHire.id, newHire.userId, types.diploma, 'in_review');
+
+  // Salma's own (complete) file.
+  for (const t of [types.contract, types.nda])
+    await doc(salma.id, salma.userId, t, 'accepted', { accepted: 'Salma Benali' });
+  await doc(salma.id, salma.userId, types.cin, 'accepted', { expiresAt: `${year + 3}-02-11` });
+
+  // ── Notifications for Salma's home
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: salma.userId,
+        type: 'timesheet_rejected',
+        title: 'Timesheet needs changes',
+        body: 'Last week · Wednesday was a half day, please correct.',
+        link: '/timesheet',
+      },
+      {
+        userId: salma.userId,
+        type: 'approval_result',
+        title: 'Timesheet approved',
+        body: `Approved by ${karim.name}`,
+        link: '/timesheets/history',
+        readAt: new Date(),
+      },
+    ],
+  });
+
+  // ── Analytics events so the KPI page has data
+  const userIds = (await prisma.person.findMany({ select: { userId: true } })).map((p) => p.userId);
+  await prisma.analyticsEvent.createMany({
+    data: [
+      ...userIds.slice(0, 4).map((userId) => ({
+        userId,
+        name: 'login',
+        properties: { staff: false },
+        at: new Date(Date.now() - 2 * 86_400_000),
+      })),
+      ...Array.from({ length: 12 }, (_, i) => ({
+        userId: null,
+        name: 'timesheet_approved',
+        properties: {
+          approvalHours: 6 + i * 2,
+          daysFromPeriodEndToApproval: 1 + (i % 3),
+          viaEmailLink: true,
+        },
+        at: new Date(Date.now() - (i + 1) * 3 * 86_400_000),
+      })),
+      {
+        userId: null,
+        name: 'timesheet_approved_on_behalf',
+        properties: { approvalHours: 80, daysFromPeriodEndToApproval: 4, viaEmailLink: false },
+        at: new Date(Date.now() - 20 * 86_400_000),
+      },
+      ...Array.from({ length: 10 }, (_, i) => ({
+        userId: salma.userId,
+        name: 'timesheet_submitted',
+        properties: { submittedDaysAfterPeriodEnd: i % 4 === 0 ? 1 : -1 },
+        at: new Date(Date.now() - (i + 1) * 5 * 86_400_000),
+      })),
+    ],
+  });
+
+  console.log(
+    `Done. Password for every seed account: ${SEED_PASSWORD}. Staff TOTP secret: ${SEED_TOTP_SECRET}`,
+  );
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());
