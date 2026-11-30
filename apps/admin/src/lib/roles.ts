@@ -32,6 +32,11 @@ export const PERMS = {
   'emailTemplates.view': ['super_admin', 'hr'],
   'audit.view': ['super_admin', 'delivery_manager', 'hr'],
   'kpis.view': ['super_admin', 'delivery_manager', 'finance', 'hr'],
+  'feed.manage': ['hr', 'super_admin'],
+  'welcome.view': ['hr', 'super_admin', 'recruiter', 'delivery_manager'],
+  'welcome.edit': ['hr', 'super_admin'],
+  'messages.view': ['recruiter', 'hr', 'delivery_manager', 'finance', 'super_admin'],
+  'profile.self': ['recruiter', 'hr', 'delivery_manager', 'finance', 'super_admin'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Perm = keyof typeof PERMS;

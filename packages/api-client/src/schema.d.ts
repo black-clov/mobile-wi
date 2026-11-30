@@ -1092,6 +1092,310 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/welcome': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Welcome_getWelcome'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/first-day': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Welcome_firstDay'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/feed': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Feed_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/feed/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Feed_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/feed/{id}/reactions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Feed_react'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/feed/{id}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Feed_comment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/feed/comments/{commentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['Feed_deleteComment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/conversation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyConversation_thread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/conversation/unread': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyConversation_unread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/conversation/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyConversation_send'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/posts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminCommunity_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/posts/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['AdminCommunity_moderatePost'];
+    trace?: never;
+  };
+  '/api/v1/admin/comments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['AdminCommunity_moderateComment'];
+    trace?: never;
+  };
+  '/api/v1/admin/people/{id}/welcome': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminCommunity_getWelcome'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/people/{id}/first-day': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['AdminCommunity_savePlan'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/people/{id}/welcome-profile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['AdminCommunity_saveProfile'];
+    trace?: never;
+  };
+  '/api/v1/admin/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminConversations_inbox'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/conversations/{personId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminConversations_thread'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/conversations/{personId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminConversations_send'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -1228,8 +1532,7 @@ export interface operations {
               /** @enum {string} */
               locale: 'fr' | 'en';
               roles: (
-                | 'consultant'
-                | 'candidate'
+                | 'collaborator'
                 | 'recruiter'
                 | 'hr'
                 | 'delivery_manager'
@@ -1283,8 +1586,7 @@ export interface operations {
               /** @enum {string} */
               locale: 'fr' | 'en';
               roles: (
-                | 'consultant'
-                | 'candidate'
+                | 'collaborator'
                 | 'recruiter'
                 | 'hr'
                 | 'delivery_manager'
@@ -1363,8 +1665,7 @@ export interface operations {
               /** @enum {string} */
               locale: 'fr' | 'en';
               roles: (
-                | 'consultant'
-                | 'candidate'
+                | 'collaborator'
                 | 'recruiter'
                 | 'hr'
                 | 'delivery_manager'
@@ -1417,8 +1718,7 @@ export interface operations {
               /** @enum {string} */
               locale: 'fr' | 'en';
               roles: (
-                | 'consultant'
-                | 'candidate'
+                | 'collaborator'
                 | 'recruiter'
                 | 'hr'
                 | 'delivery_manager'
@@ -1495,8 +1795,7 @@ export interface operations {
               /** @enum {string} */
               locale: 'fr' | 'en';
               roles: (
-                | 'consultant'
-                | 'candidate'
+                | 'collaborator'
                 | 'recruiter'
                 | 'hr'
                 | 'delivery_manager'
@@ -1584,8 +1883,7 @@ export interface operations {
             /** @enum {string} */
             locale: 'fr' | 'en';
             roles: (
-              | 'consultant'
-              | 'candidate'
+              | 'collaborator'
               | 'recruiter'
               | 'hr'
               | 'delivery_manager'
@@ -1599,7 +1897,7 @@ export interface operations {
             person: {
               id: string;
               /** @enum {string} */
-              status: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+              status: 'onboarding' | 'active' | 'alumni';
               /** @enum {string} */
               entity: 'WIRKY_MA' | 'WIRKY_PT';
               employeeNumber: string | null;
@@ -1615,6 +1913,7 @@ export interface operations {
             };
             deletionRequestedAt: string | null;
             totpEnabled: boolean;
+            welcomeNote: string | null;
           };
         };
       };
@@ -1641,8 +1940,12 @@ export interface operations {
               | 'document_expiring'
               | 'document_to_review'
               | 'onboarding_complete'
+              | 'welcome_post'
+              | 'post_comment'
+              | 'hr_message'
             )[];
           };
+          welcomeNote?: string | null;
         };
       };
     };
@@ -1658,8 +1961,7 @@ export interface operations {
             /** @enum {string} */
             locale: 'fr' | 'en';
             roles: (
-              | 'consultant'
-              | 'candidate'
+              | 'collaborator'
               | 'recruiter'
               | 'hr'
               | 'delivery_manager'
@@ -1673,7 +1975,7 @@ export interface operations {
             person: {
               id: string;
               /** @enum {string} */
-              status: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+              status: 'onboarding' | 'active' | 'alumni';
               /** @enum {string} */
               entity: 'WIRKY_MA' | 'WIRKY_PT';
               employeeNumber: string | null;
@@ -1689,6 +1991,7 @@ export interface operations {
             };
             deletionRequestedAt: string | null;
             totpEnabled: boolean;
+            welcomeNote: string | null;
           };
         };
       };
@@ -1711,7 +2014,7 @@ export interface operations {
           'application/json': {
             firstName: string;
             /** @enum {string} */
-            personStatus: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+            personStatus: 'onboarding' | 'active' | 'alumni';
             assignment: {
               id: string;
               roleTitle: string;
@@ -3396,7 +3699,7 @@ export interface operations {
         cursor?: string;
         limit?: number;
         search?: string;
-        status?: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+        status?: 'onboarding' | 'active' | 'alumni';
         managerId?: string;
       };
       header?: never;
@@ -3433,7 +3736,7 @@ export interface operations {
            * @default onboarding
            * @enum {string}
            */
-          status?: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+          status?: 'onboarding' | 'active' | 'alumni';
           /**
            * @default WIRKY_MA
            * @enum {string}
@@ -3506,7 +3809,7 @@ export interface operations {
            * @default onboarding
            * @enum {string}
            */
-          status?: 'candidate' | 'onboarding' | 'consultant' | 'alumni';
+          status?: 'onboarding' | 'active' | 'alumni';
           /**
            * @default WIRKY_MA
            * @enum {string}
@@ -3934,8 +4237,7 @@ export interface operations {
           firstName: string;
           lastName: string;
           roles: (
-            | 'consultant'
-            | 'candidate'
+            | 'collaborator'
             | 'recruiter'
             | 'hr'
             | 'delivery_manager'
@@ -3972,8 +4274,7 @@ export interface operations {
       content: {
         'application/json': {
           roles?: (
-            | 'consultant'
-            | 'candidate'
+            | 'collaborator'
             | 'recruiter'
             | 'hr'
             | 'delivery_manager'
@@ -4252,6 +4553,827 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  Welcome_getWelcome: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            firstName: string;
+            jobTitle: string | null;
+            team: string | null;
+            startDate: string | null;
+            hrContact: {
+              userId: string;
+              name: string;
+              jobTitle: string | null;
+              welcomeNote: string | null;
+              email: string;
+            } | null;
+            onboarding: {
+              done: number;
+              total: number;
+              remaining: string[];
+              completed: boolean;
+            } | null;
+            hasFirstDayPlan: boolean;
+          };
+        };
+      };
+    };
+  };
+  Welcome_firstDay: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            plan: {
+              date: string;
+              locationLabel: string;
+              address: string | null;
+              arrivalTime: string;
+              meetingPoint: string | null;
+              bring: string[];
+              items: {
+                time: string;
+                title: string;
+                subtitle: string | null;
+                highlight: boolean;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  Feed_list: {
+    parameters: {
+      query?: {
+        cursor?: string;
+        limit?: number;
+        includeHidden?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: string;
+              /** @enum {string} */
+              kind: 'new_joiner' | 'announcement' | 'general';
+              title: string | null;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              subject: {
+                personId: string;
+                name: string;
+                firstName: string;
+              } | null;
+              photoUrl: string | null;
+              publishedAt: string;
+              hidden: boolean;
+              reactions: {
+                congrats: number;
+                welcome: number;
+                clap: number;
+              };
+              reactionTotal: number;
+              myReactions: ('congrats' | 'welcome' | 'clap')[];
+              commentCount: number;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+    };
+  };
+  Feed_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            commentCount: number;
+            comments: {
+              id: string;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              createdAt: string;
+              hidden: boolean;
+              mine: boolean;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  Feed_react: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'congrats' | 'welcome' | 'clap';
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            commentCount: number;
+          };
+        };
+      };
+    };
+  };
+  Feed_comment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  Feed_deleteComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        commentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            deleted: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyConversation_thread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            contact: {
+              userId: string;
+              name: string;
+              jobTitle: string | null;
+            } | null;
+            messages: {
+              id: string;
+              body: string;
+              createdAt: string;
+              author: {
+                userId: string;
+                name: string;
+              };
+              mine: boolean;
+              fromStaff: boolean;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyConversation_unread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unread: number;
+          };
+        };
+      };
+    };
+  };
+  MyConversation_send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            body: string;
+            createdAt: string;
+            author: {
+              userId: string;
+              name: string;
+            };
+            mine: boolean;
+            fromStaff: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'new_joiner' | 'announcement' | 'general';
+          title?: string | null;
+          body: string;
+          /** Format: uuid */
+          subjectPersonId?: string | null;
+          /** Format: uuid */
+          photoFileId?: string | null;
+          /** @default false */
+          consentConfirmed?: boolean;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            commentCount: number;
+            comments: {
+              id: string;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              createdAt: string;
+              hidden: boolean;
+              mine: boolean;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_moderatePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          hidden: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            commentCount: number;
+            comments: {
+              id: string;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              createdAt: string;
+              hidden: boolean;
+              mine: boolean;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_moderateComment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          hidden: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            hidden: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_getWelcome: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            jobTitle: string | null;
+            team: string | null;
+            hrContactId: string | null;
+            plan: {
+              date: string;
+              locationLabel: string;
+              address: string | null;
+              arrivalTime: string;
+              meetingPoint: string | null;
+              bring: string[];
+              items: {
+                time: string;
+                title: string;
+                subtitle: string | null;
+                highlight: boolean;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_savePlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * Format: date
+           * @example 2026-12-08
+           */
+          date: string;
+          locationLabel: string;
+          address?: string | null;
+          arrivalTime: string;
+          meetingPoint?: string | null;
+          /** @default [] */
+          bring?: string[];
+          /** @default [] */
+          items?: {
+            time: string;
+            title: string;
+            subtitle?: string | null;
+            /** @default false */
+            highlight?: boolean;
+          }[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            jobTitle: string | null;
+            team: string | null;
+            hrContactId: string | null;
+            plan: {
+              date: string;
+              locationLabel: string;
+              address: string | null;
+              arrivalTime: string;
+              meetingPoint: string | null;
+              bring: string[];
+              items: {
+                time: string;
+                title: string;
+                subtitle: string | null;
+                highlight: boolean;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  AdminCommunity_saveProfile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          jobTitle?: string | null;
+          team?: string | null;
+          /** Format: uuid */
+          hrContactId?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            jobTitle: string | null;
+            team: string | null;
+            hrContactId: string | null;
+            plan: {
+              date: string;
+              locationLabel: string;
+              address: string | null;
+              arrivalTime: string;
+              meetingPoint: string | null;
+              bring: string[];
+              items: {
+                time: string;
+                title: string;
+                subtitle: string | null;
+                highlight: boolean;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  AdminConversations_inbox: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              personId: string;
+              name: string;
+              jobTitle: string | null;
+              contact: {
+                userId: string;
+                name: string;
+                jobTitle: string | null;
+              } | null;
+              lastMessage: {
+                body: string;
+                createdAt: string;
+                fromStaff: boolean;
+              };
+              unread: number;
+            }[];
+            unreadTotal: number;
+          };
+        };
+      };
+    };
+  };
+  AdminConversations_thread: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            contact: {
+              userId: string;
+              name: string;
+              jobTitle: string | null;
+            } | null;
+            messages: {
+              id: string;
+              body: string;
+              createdAt: string;
+              author: {
+                userId: string;
+                name: string;
+              };
+              mine: boolean;
+              fromStaff: boolean;
+            }[];
+            person: {
+              id: string;
+              name: string;
+              jobTitle: string | null;
+            };
+          };
+        };
+      };
+    };
+  };
+  AdminConversations_send: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            body: string;
+            createdAt: string;
+            author: {
+              userId: string;
+              name: string;
+            };
+            mine: boolean;
+            fromStaff: boolean;
+          };
+        };
       };
     };
   };

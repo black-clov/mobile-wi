@@ -133,7 +133,7 @@ export class FilesController {
 @ApiTags('documents')
 @ApiBearerAuth()
 @AuditEntity('document')
-@Roles('candidate', 'consultant')
+@Roles('collaborator')
 @Controller('me')
 export class MyDocumentsController {
   constructor(
@@ -372,6 +372,6 @@ export class AdminDocumentsController {
 @Module({
   controllers: [FilesController, MyDocumentsController, AdminDocumentsController],
   providers: [FilesService, DocumentsService, OnboardingService],
-  exports: [OnboardingService, DocumentsService],
+  exports: [OnboardingService, DocumentsService, FilesService],
 })
 export class DocumentsModule {}

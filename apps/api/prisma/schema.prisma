@@ -11,9 +11,9 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// People using the app are collaborators (new hires included); the rest are WIRKY staff roles.
 enum RoleCode {
-  consultant
-  candidate
+  collaborator
   recruiter
   hr
   delivery_manager
@@ -21,10 +21,10 @@ enum RoleCode {
   super_admin
 }
 
+/// onboarding = new hire (welcome screen, documents to complete) · active = working at WIRKY · alumni = left
 enum PersonStatus {
-  candidate
   onboarding
-  consultant
+  active
   alumni
 }
 
@@ -141,13 +141,18 @@ model User {
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt              DateTime? @map("deleted_at") @db.Timestamptz
 
-  roles         UserRole[]
-  person        Person?
-  staffProfile  StaffProfile?
-  refreshTokens RefreshToken[]
-  tokens        UserToken[]
-  notifications Notification[]
-  managedPeople Person[]       @relation("PersonManager")
+  roles          UserRole[]
+  person         Person?
+  staffProfile   StaffProfile?
+  refreshTokens  RefreshToken[]
+  tokens         UserToken[]
+  notifications  Notification[]
+  managedPeople  Person[]       @relation("PersonManager")
+  followedPeople Person[]       @relation("PersonHrContact")
+  postsAuthored  Post[]         @relation("PostAuthor")
+  reactions      PostReaction[]
+  comments       PostComment[]
+  messages       Message[]      @relation("MessageAuthor")
 
   @@map("users")
 }
@@ -167,15 +172,17 @@ model UserRole {
 }
 
 model StaffProfile {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @unique @map("user_id") @db.Uuid
-  firstName String   @map("first_name")
-  lastName  String   @map("last_name")
-  phone     String?
-  jobTitle  String?  @map("job_title")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  firstName   String   @map("first_name")
+  lastName    String   @map("last_name")
+  phone       String?
+  jobTitle    String?  @map("job_title")
+  /// Short personal message shown to the people this staff member follows (welcome screen)
+  welcomeNote String?  @map("welcome_note")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("staff_profiles")
 }
@@ -226,15 +233,24 @@ model Person {
   entity         Entity       @default(WIRKY_MA)
   /// WIRKY delivery manager (staff user)
   managerId      String?      @map("manager_id") @db.Uuid
+  /// Job title shown on the welcome screen and in attestations (from Boond once integrated)
+  jobTitle       String?      @map("job_title")
+  team           String?
+  /// WIRKY staff member who follows this person ("your HR contact")
+  hrContactId    String?      @map("hr_contact_id") @db.Uuid
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
 
-  user        User                 @relation(fields: [userId], references: [id])
-  manager     User?                @relation("PersonManager", fields: [managerId], references: [id])
-  assignments Assignment[]
-  documents   Document[]
-  checklists  OnboardingChecklist[]
+  user         User                  @relation(fields: [userId], references: [id])
+  manager      User?                 @relation("PersonManager", fields: [managerId], references: [id])
+  hrContact    User?                 @relation("PersonHrContact", fields: [hrContactId], references: [id])
+  firstDay     FirstDayPlan?
+  conversation Conversation?
+  posts        Post[]                @relation("PostSubject")
+  assignments  Assignment[]
+  documents    Document[]
+  checklists   OnboardingChecklist[]
 
   @@index([managerId])
   @@map("people")
@@ -428,24 +444,25 @@ model File {
 
   documents    Document[]
   timesheetPdf Timesheet? @relation("TimesheetPdf")
+  posts        Post[]
 
   @@map("files")
 }
 
 model Document {
-  id              String         @id @default(uuid()) @db.Uuid
-  personId        String         @map("person_id") @db.Uuid
-  typeId          String         @map("type_id") @db.Uuid
-  fileId          String?        @map("file_id") @db.Uuid
-  status          DocumentStatus @default(pending)
-  rejectionReason String?        @map("rejection_reason")
-  expiresAt       DateTime?      @map("expires_at") @db.Date
-  expiryRemindedAt DateTime?     @map("expiry_reminded_at") @db.Timestamptz
-  reviewedById    String?        @map("reviewed_by") @db.Uuid
-  reviewedAt      DateTime?      @map("reviewed_at") @db.Timestamptz
-  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt       DateTime?      @map("deleted_at") @db.Timestamptz
+  id               String         @id @default(uuid()) @db.Uuid
+  personId         String         @map("person_id") @db.Uuid
+  typeId           String         @map("type_id") @db.Uuid
+  fileId           String?        @map("file_id") @db.Uuid
+  status           DocumentStatus @default(pending)
+  rejectionReason  String?        @map("rejection_reason")
+  expiresAt        DateTime?      @map("expires_at") @db.Date
+  expiryRemindedAt DateTime?      @map("expiry_reminded_at") @db.Timestamptz
+  reviewedById     String?        @map("reviewed_by") @db.Uuid
+  reviewedAt       DateTime?      @map("reviewed_at") @db.Timestamptz
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?      @map("deleted_at") @db.Timestamptz
 
   person     Person              @relation(fields: [personId], references: [id])
   type       DocumentType        @relation(fields: [typeId], references: [id])
@@ -473,12 +490,12 @@ model ContractAcceptance {
 }
 
 model OnboardingTemplate {
-  id        String           @id @default(uuid()) @db.Uuid
-  name      String
-  entity    Entity?
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime         @updatedAt @map("updated_at") @db.Timestamptz
-  items     OnboardingItem[]
+  id         String                @id @default(uuid()) @db.Uuid
+  name       String
+  entity     Entity?
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+  items      OnboardingItem[]
   checklists OnboardingChecklist[]
 
   @@map("onboarding_templates")
@@ -578,4 +595,143 @@ model AnalyticsEvent {
 
   @@index([name, at])
   @@map("analytics_events")
+}
+
+// ───────────── Step 1: welcome, first day, feed (V1 intranet) ─────────────
+
+enum PostKind {
+  new_joiner
+  announcement
+  general
+}
+
+enum ReactionKind {
+  congrats
+  welcome
+  clap
+}
+
+/// The new joiner's first day: where, when, what to bring and the schedule (prepared by HR).
+model FirstDayPlan {
+  id            String         @id @default(uuid()) @db.Uuid
+  personId      String         @unique @map("person_id") @db.Uuid
+  date          DateTime       @db.Date
+  locationLabel String         @map("location_label")
+  address       String?
+  arrivalTime   String         @map("arrival_time")
+  meetingPoint  String?        @map("meeting_point")
+  bring         String[]
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  person        Person         @relation(fields: [personId], references: [id], onDelete: Cascade)
+  items         FirstDayItem[]
+
+  @@map("first_day_plans")
+}
+
+model FirstDayItem {
+  id        String       @id @default(uuid()) @db.Uuid
+  planId    String       @map("plan_id") @db.Uuid
+  time      String
+  title     String
+  subtitle  String?
+  highlight Boolean      @default(false)
+  position  Int          @default(0)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  plan      FirstDayPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@map("first_day_items")
+}
+
+/// A post on the company feed. Posts are published by WIRKY staff in step 1.
+model Post {
+  id                  String    @id @default(uuid()) @db.Uuid
+  kind                PostKind
+  /// Staff author; shown as "WIRKY Team" when null
+  authorId            String?   @map("author_id") @db.Uuid
+  title               String?
+  body                String
+  /// The new joiner a welcome post is about
+  subjectPersonId     String?   @map("subject_person_id") @db.Uuid
+  photoFileId         String?   @map("photo_file_id") @db.Uuid
+  /// Who confirmed the person agreed to be announced, and when (privacy)
+  consentRecordedById String?   @map("consent_recorded_by") @db.Uuid
+  consentRecordedAt   DateTime? @map("consent_recorded_at") @db.Timestamptz
+  publishedAt         DateTime  @default(now()) @map("published_at") @db.Timestamptz
+  hiddenAt            DateTime? @map("hidden_at") @db.Timestamptz
+  hiddenById          String?   @map("hidden_by") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  author        User?          @relation("PostAuthor", fields: [authorId], references: [id])
+  subjectPerson Person?        @relation("PostSubject", fields: [subjectPersonId], references: [id])
+  photo         File?          @relation(fields: [photoFileId], references: [id])
+  reactions     PostReaction[]
+  comments      PostComment[]
+
+  @@index([publishedAt])
+  @@map("posts")
+}
+
+model PostReaction {
+  id        String       @id @default(uuid()) @db.Uuid
+  postId    String       @map("post_id") @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  kind      ReactionKind
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  post      Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId, kind])
+  @@map("post_reactions")
+}
+
+model PostComment {
+  id         String    @id @default(uuid()) @db.Uuid
+  postId     String    @map("post_id") @db.Uuid
+  authorId   String    @map("author_id") @db.Uuid
+  body       String
+  hiddenAt   DateTime? @map("hidden_at") @db.Timestamptz
+  hiddenById String?   @map("hidden_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  post       Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author     User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("post_comments")
+}
+
+/// Private thread between a person and WIRKY HR (their HR contact; HR admins can step in).
+model Conversation {
+  id            String    @id @default(uuid()) @db.Uuid
+  personId      String    @unique @map("person_id") @db.Uuid
+  lastMessageAt DateTime? @map("last_message_at") @db.Timestamptz
+  /// When the person last read the thread
+  personReadAt  DateTime? @map("person_read_at") @db.Timestamptz
+  /// When a staff member last read the thread
+  staffReadAt   DateTime? @map("staff_read_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  person        Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  messages      Message[]
+
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  authorId       String       @map("author_id") @db.Uuid
+  body           String
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author         User         @relation("MessageAuthor", fields: [authorId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }

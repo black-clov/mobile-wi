@@ -1,24 +1,26 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Text, View } from 'react-native';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import {
   Banner,
   Button,
   Card,
-  colors,
   ErrorView,
   Field,
   Loading,
   Pill,
   Screen,
+  Toggle,
   type,
 } from '@/components/ui';
 import { api, errorMessage, unwrap, type Op } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { formatDate, formatDateTime } from '@/lib/format';
+import { useUnreadMessages, useWelcome } from '@/lib/community';
+import { features } from '@/lib/features';
 import { meKey, useMe } from '@/lib/me';
 
 function confirm(message: string): Promise<boolean> {
@@ -40,7 +42,8 @@ export default function Profile() {
   const assignments = useQuery({
     queryKey: ['assignments'],
     queryFn: () => unwrap(api.GET('/api/v1/me/assignments')),
-    enabled: !!user?.roles.includes('consultant'),
+    // Missions (client assignments) live in BoondManager; shown only with the timesheet flag (ADR 0010).
+    enabled: features.timesheets && !!user?.roles.includes('collaborator'),
   });
   const [phone, setPhone] = useState('');
   const [current, setCurrent] = useState('');
@@ -156,6 +159,8 @@ export default function Profile() {
         />
       </Card>
 
+      {m.person ? <HrContactCard /> : null}
+
       {assignments.data?.length ? (
         <Card style={{ gap: 10 }}>
           <Text style={type.h3}>{t('profile.assignments')}</Text>
@@ -183,7 +188,9 @@ export default function Profile() {
         <Text style={type.h3}>{t('profile.notifications')}</Text>
         <Text style={type.small}>{t('profile.notificationsHelp')}</Text>
         {m.mutableNotificationTypes
+          // Staff-only type, and timesheet reminders while timesheets are parked (ADR 0010).
           .filter((x) => x !== 'document_to_review')
+          .filter((x) => features.timesheets || x !== 'timesheet_reminder')
           .map((nt) => (
             <View
               key={nt}
@@ -197,12 +204,10 @@ export default function Profile() {
               <Text style={[type.body, { flex: 1 }]}>
                 {t(`profile.types.${nt}`, { defaultValue: nt })}
               </Text>
-              <Switch
+              <Toggle
                 accessibilityLabel={t(`profile.types.${nt}`, { defaultValue: nt })}
                 value={!muted.has(nt)}
                 onValueChange={(v) => void toggle(nt, v)}
-                trackColor={{ true: colors.accent, false: colors.borderStrong }}
-                thumbColor="#fff"
               />
             </View>
           ))}
@@ -301,5 +306,30 @@ export default function Profile() {
         />
       </View>
     </Screen>
+  );
+}
+
+/** Entry point to the private thread with HR (for every person, not only new joiners). */
+function HrContactCard() {
+  const { t } = useTranslation();
+  const welcome = useWelcome();
+  const unread = useUnreadMessages().data?.unread ?? 0;
+  const contact = welcome.data?.hrContact;
+  return (
+    <Card style={{ gap: 10 }}>
+      <Text style={type.h3}>{t('messages.title')}</Text>
+      <Text style={type.body}>
+        {contact ? contact.name : t('messages.hrTeam')}
+        {contact?.jobTitle ? <Text style={type.muted}> · {contact.jobTitle}</Text> : null}
+      </Text>
+      <Button
+        label={
+          t('messages.open') + (unread > 0 ? ' · ' + t('messages.unread', { count: unread }) : '')
+        }
+        variant="outline"
+        compact
+        onPress={() => router.push('/messages' as Href)}
+      />
+    </Card>
   );
 }

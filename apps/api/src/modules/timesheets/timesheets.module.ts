@@ -74,7 +74,7 @@ const meListResponse = z.object({
 @ApiTags('timesheets')
 @ApiBearerAuth()
 @AuditEntity('timesheet')
-@Roles('consultant')
+@Roles('collaborator')
 @Controller('me/timesheets')
 export class MyTimesheetsController {
   constructor(private readonly timesheets: TimesheetsService) {}

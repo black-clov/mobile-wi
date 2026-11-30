@@ -25,6 +25,18 @@ export function fmtDateTime(value: string | null | undefined, locale: Locale): s
   );
 }
 
+/** Short time of a message: today shows the hour, older ones the date. */
+export function fmtMessageTime(value: string, locale: Locale): string {
+  const d = new Date(value);
+  const sameDay = d.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat(
+    tag(locale),
+    sameDay
+      ? { timeStyle: 'short' }
+      : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
+  ).format(d);
+}
+
 export function fmtWeekday(value: string, locale: Locale): string {
   return fmtDate(value, locale, { weekday: 'short', day: 'numeric', month: 'short' });
 }

@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { I18nManager } from 'react-native';
@@ -12,14 +11,10 @@ const STORAGE_KEY = 'wirky.locale';
 /** NF-08: FR and EN at launch; Arabic (RTL) later, so layouts use start/end, never left/right. */
 export const RTL_LOCALES = ['ar'];
 
-function deviceLocale(): AppLocale {
-  const code = getLocales()[0]?.languageCode;
-  return code === 'en' ? 'en' : 'fr';
-}
-
 void i18n.use(initReactI18next).init({
   resources: { fr: { translation: fr }, en: { translation: en } },
-  lng: deviceLocale(),
+  // French is the default language; the user can switch to English (choice saved on the device and the profile).
+  lng: 'fr',
   fallbackLng: 'fr',
   interpolation: { escapeValue: false },
   returnNull: false,

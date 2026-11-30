@@ -16,6 +16,7 @@ import { Input, Select } from '@/components/ui/input';
 import { useI18n } from '@/i18n';
 import { client, download, errorMessage, unwrap } from '@/lib/api';
 import { useCan } from '@/lib/auth';
+import { TIMESHEETS_ENABLED } from '@/lib/features';
 import { currentMonth, fmtDate, fmtNumber } from '@/lib/format';
 import { useClients, useDeliveryManagers } from '@/lib/lookups';
 import type { TimesheetRow } from '@/lib/types';
@@ -119,6 +120,7 @@ function TimesheetsList() {
       <PageHeader
         title={t('ts.title')}
         actions={
+          TIMESHEETS_ENABLED &&
           can('timesheets.export') && (
             <>
               <Button

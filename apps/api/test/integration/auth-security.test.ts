@@ -9,14 +9,14 @@ beforeAll(async () => {
 afterAll(async () => h?.close());
 
 describe('AU – accounts and authentication', () => {
-  it('logs a consultant in with email + password (AU-02)', async () => {
+  it('logs a collaborator in with email + password (AU-02)', async () => {
     const res = await h
       .http()
       .post('/api/v1/auth/login')
-      .send({ email: 'salma.consultant@wirky.test', password: SEED_PASSWORD });
+      .send({ email: 'salma.benali@wirky.test', password: SEED_PASSWORD });
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
-    expect(res.body.user.roles).toEqual(['consultant']);
+    expect(res.body.user.roles).toEqual(['collaborator']);
     expect(res.body.expiresIn).toBe(900);
   });
 
@@ -24,7 +24,7 @@ describe('AU – accounts and authentication', () => {
     const res = await h
       .http()
       .post('/api/v1/auth/login')
-      .send({ email: 'salma.consultant@wirky.test', password: 'wrong-password' });
+      .send({ email: 'salma.benali@wirky.test', password: 'wrong-password' });
     expect(res.status).toBe(401);
     expect(res.headers['content-type']).toContain('application/problem+json');
     expect(res.body).toMatchObject({ status: 401, code: 'invalid_credentials' });
@@ -35,12 +35,12 @@ describe('AU – accounts and authentication', () => {
       await h
         .http()
         .post('/api/v1/auth/login')
-        .send({ email: 'ines.consultant@wirky.test', password: 'nope-nope-nope' });
+        .send({ email: 'ines.fassi@wirky.test', password: 'nope-nope-nope' });
     }
     const res = await h
       .http()
       .post('/api/v1/auth/login')
-      .send({ email: 'ines.consultant@wirky.test', password: SEED_PASSWORD });
+      .send({ email: 'ines.fassi@wirky.test', password: SEED_PASSWORD });
     expect(res.status).toBe(429);
     expect(res.body.code).toBe('account_locked');
   });
@@ -72,7 +72,7 @@ describe('AU – accounts and authentication', () => {
     const login = await h
       .http()
       .post('/api/v1/auth/login')
-      .send({ email: 'mehdi.consultant@wirky.test', password: SEED_PASSWORD });
+      .send({ email: 'mehdi.kettani@wirky.test', password: SEED_PASSWORD });
     const first = login.body.refreshToken as string;
     const r1 = await h.http().post('/api/v1/auth/refresh').send({ refreshToken: first });
     expect(r1.status).toBe(200);
@@ -91,7 +91,7 @@ describe('AU – accounts and authentication', () => {
       .http()
       .post('/api/v1/auth/login')
       .set('X-Client', 'app')
-      .send({ email: 'rita.consultant@wirky.test', password: SEED_PASSWORD });
+      .send({ email: 'rita.sousa@wirky.test', password: SEED_PASSWORD });
     expect(res.body.refreshToken).toBeUndefined();
     const cookie = String(res.headers['set-cookie']);
     expect(cookie).toContain('wirky_rt_app=');
@@ -109,21 +109,21 @@ describe('AU – accounts and authentication', () => {
     await h
       .http()
       .post('/api/v1/auth/login-code/request')
-      .send({ email: 'omar.consultant@wirky.test' })
+      .send({ email: 'omar.chraibi@wirky.test' })
       .expect(202);
     const mail = [...h.jobs]
       .reverse()
-      .find((j) => j.data.template === 'loginCode' && j.data.to === 'omar.consultant@wirky.test')!;
+      .find((j) => j.data.template === 'loginCode' && j.data.to === 'omar.chraibi@wirky.test')!;
     const code = (mail.data.vars as { code: string }).code;
     const ok = await h
       .http()
       .post('/api/v1/auth/login-code/verify')
-      .send({ email: 'omar.consultant@wirky.test', code });
+      .send({ email: 'omar.chraibi@wirky.test', code });
     expect(ok.body.status).toBe('ok');
     const again = await h
       .http()
       .post('/api/v1/auth/login-code/verify')
-      .send({ email: 'omar.consultant@wirky.test', code });
+      .send({ email: 'omar.chraibi@wirky.test', code });
     expect(again.status).toBe(401);
   });
 
@@ -131,7 +131,7 @@ describe('AU – accounts and authentication', () => {
     const known = await h
       .http()
       .post('/api/v1/auth/password/forgot')
-      .send({ email: 'salma.consultant@wirky.test' });
+      .send({ email: 'salma.benali@wirky.test' });
     const unknown = await h
       .http()
       .post('/api/v1/auth/password/forgot')
@@ -180,8 +180,8 @@ describe('SE-03 – role and record-level access', () => {
     await h.http().get('/api/v1/me').expect(401);
   });
 
-  it('forbids a consultant from calling an /admin route (M0 acceptance)', async () => {
-    const token = await h.login('salma.consultant@wirky.test');
+  it('forbids a collaborator from calling an /admin route (M0 acceptance)', async () => {
+    const token = await h.login('salma.benali@wirky.test');
     await h.http().get('/api/v1/admin/people').set(bearer(token)).expect(403);
     await h
       .http()
@@ -190,11 +190,11 @@ describe('SE-03 – role and record-level access', () => {
       .expect(403);
   });
 
-  it("returns 404 for another consultant's timesheet", async () => {
-    const omar = await h.login('omar.consultant@wirky.test');
+  it("returns 404 for another collaborator's timesheet", async () => {
+    const omar = await h.login('omar.chraibi@wirky.test');
     const omarList = await h.http().get('/api/v1/me/timesheets').set(bearer(omar)).expect(200);
     const omarTimesheetId = omarList.body.history[0].id;
-    const salma = await h.login('salma.consultant@wirky.test');
+    const salma = await h.login('salma.benali@wirky.test');
     const res = await h.http().get(`/api/v1/me/timesheets/${omarTimesheetId}`).set(bearer(salma));
     expect(res.status).toBe(404);
     await h
@@ -205,8 +205,8 @@ describe('SE-03 – role and record-level access', () => {
       .expect(404);
   });
 
-  it('never shows the daily rate to the consultant (AS-02)', async () => {
-    const salma = await h.login('salma.consultant@wirky.test');
+  it('never shows the daily rate to the collaborator (AS-02)', async () => {
+    const salma = await h.login('salma.benali@wirky.test');
     const res = await h.http().get('/api/v1/me/assignments').set(bearer(salma)).expect(200);
     expect(JSON.stringify(res.body)).not.toContain('dailyRate');
   });

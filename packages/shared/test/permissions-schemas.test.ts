@@ -10,8 +10,8 @@ import {
 
 describe('permission helpers', () => {
   it('follows the section 2 matrix', () => {
-    expect(can(['consultant'], 'timesheets', 'W')).toBe(true);
-    expect(can(['consultant'], 'users_and_roles', 'R')).toBe(false);
+    expect(can(['collaborator'], 'timesheets', 'W')).toBe(true);
+    expect(can(['collaborator'], 'users_and_roles', 'R')).toBe(false);
     expect(can(['hr'], 'onboarding_documents', 'A')).toBe(true);
     expect(can(['finance'], 'onboarding_documents', 'R')).toBe(false);
     expect(can(['delivery_manager'], 'timesheets', 'A')).toBe(true);
@@ -19,8 +19,8 @@ describe('permission helpers', () => {
     expect(can(['hr', 'finance'], 'exports', 'R')).toBe(true);
   });
   it('detects staff', () => {
-    expect(isStaff(['consultant'])).toBe(false);
-    expect(isStaff(['candidate', 'hr'])).toBe(true);
+    expect(isStaff(['collaborator'])).toBe(false);
+    expect(isStaff(['collaborator', 'hr'])).toBe(true);
   });
 });
 

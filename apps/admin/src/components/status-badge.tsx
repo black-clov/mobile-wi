@@ -26,9 +26,8 @@ const TONES: Record<string, Tone> = {
   'asgStatus.planned': 'info',
   'asgStatus.active': 'success',
   'asgStatus.ended': 'neutral',
-  'personStatus.candidate': 'info',
   'personStatus.onboarding': 'warning',
-  'personStatus.consultant': 'success',
+  'personStatus.active': 'success',
   'personStatus.alumni': 'neutral',
   // virus scan
   'scan.pending': 'warning',

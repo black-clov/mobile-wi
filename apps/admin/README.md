@@ -20,7 +20,7 @@ pnpm --filter @wirky/admin typecheck
   cookie (`wirky_rt_admin`, sent because requests carry `X-Client: admin` and `credentials: include`).
   On load and on any 401 the app does one single-flight `POST /auth/refresh`. Logout revokes the session family.
 - **2FA (AU-05)**: first staff sign-in shows a QR code + manual key; later sign-ins ask for the 6-digit code.
-  Consultants/candidates who sign in here are signed out and pointed to the mobile app.
+  Collaborators who sign in here are signed out and pointed to the mobile app.
 - **API**: `src/lib/api.ts` – the typed client generated from OpenAPI (`@wirky/api-client`) plus a small JSON
   helper for endpoints whose responses are not typed yet (shapes in `src/lib/types.ts`). Errors are RFC 9457
   problems; titles and field errors are shown in forms. Forms validate with the shared Zod schemas from `@wirky/shared`.

@@ -12,10 +12,9 @@ import { OnboardingService } from '../documents/onboarding.service';
 type CreatePerson = z.infer<typeof createPersonSchema>;
 type UpdatePerson = z.infer<typeof updatePersonSchema>;
 
-/** AU-06: one account for life; the person's role follows their status. */
+/** AU-06: one account for life; every collaborator (new hire or active) uses the app (ADR 0011). */
 export function roleForStatus(status: string): RoleCode | null {
-  if (status === 'candidate') return 'candidate';
-  if (status === 'onboarding' || status === 'consultant') return 'consultant';
+  if (status === 'onboarding' || status === 'active') return 'collaborator';
   return null; // alumni keep their account but lose app roles
 }
 
@@ -28,7 +27,7 @@ export class PeopleService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Delivery managers see only their portfolio; recruiters only candidates unless "all" (section 2). */
+  /** Delivery managers see only their portfolio; recruiters only new hires and the people they follow unless "all". */
   scope(user: AuthUser): Prisma.PersonWhereInput {
     if (hasRole(user, 'hr', 'super_admin', 'finance')) return {};
     if (hasRole(user, 'delivery_manager') && !user.scopeAll.includes('delivery_manager'))
@@ -38,7 +37,7 @@ export class PeopleService {
       !hasRole(user, 'delivery_manager') &&
       !user.scopeAll.includes('recruiter')
     )
-      return { status: 'candidate' };
+      return { OR: [{ status: 'onboarding' }, { hrContactId: user.userId }] };
     return {};
   }
 
@@ -232,9 +231,9 @@ export class PeopleService {
       if (input.locale)
         await tx.user.update({ where: { id: before.userId }, data: { locale: input.locale } });
       if (input.status && input.status !== before.status) {
-        // AU-06: status moves candidate → consultant → alumni on the same account.
+        // AU-06: status moves onboarding → active → alumni on the same account.
         await tx.userRole.deleteMany({
-          where: { userId: before.userId, role: { in: ['candidate', 'consultant'] } },
+          where: { userId: before.userId, role: 'collaborator' },
         });
         const role = roleForStatus(input.status);
         if (role) await tx.userRole.create({ data: { userId: before.userId, role } });

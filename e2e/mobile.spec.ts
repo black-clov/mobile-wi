@@ -1,18 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { appLogin } from './helpers';
+import { appLogin, TIMESHEETS_ON } from './helpers';
 
-test.describe('PWA – consultant and candidate (M2 acceptance, section 13)', () => {
-  test('consultant logs in and sees the home with the assignment', async ({ page }) => {
-    await appLogin(page, 'salma.consultant@wirky.test');
-    await expect(page.getByText('Senior Java Developer')).toBeVisible();
-    await expect(page.getByText(/Youssef Alaoui/)).toBeVisible();
-    await expect(page.getByText(/Mission ends/)).toBeVisible();
-  });
+test.describe('PWA – timesheets (parked, section 13)', () => {
+  test.skip(!TIMESHEETS_ON, 'Timesheets are parked (ADR 0010)');
 
   test('keeps the bottom tabs on a timesheet opened from the home and from the history', async ({
     page,
   }) => {
-    await appLogin(page, 'salma.consultant@wirky.test');
+    await appLogin(page, 'salma.benali@wirky.test');
     await page.getByRole('button', { name: 'Fill in' }).click();
     await expect(page).toHaveURL(/\/timesheets\/[0-9a-f-]+$/);
     for (const name of ['Home', 'Timesheet', 'Profile']) {
@@ -29,7 +24,7 @@ test.describe('PWA – consultant and candidate (M2 acceptance, section 13)', ()
   });
 
   test('fills the current week and submits it for approval (M2)', async ({ page }) => {
-    await appLogin(page, 'salma.consultant@wirky.test');
+    await appLogin(page, 'salma.benali@wirky.test');
     await page.getByRole('tab', { name: /Timesheet/ }).click();
     await expect(page.getByText(/Week of/)).toBeVisible();
     // Fill every day that is still empty: full day, remote.
@@ -50,11 +45,13 @@ test.describe('PWA – consultant and candidate (M2 acceptance, section 13)', ()
     await submit.click();
     await expect(page.getByText('Waiting for client approval')).toBeVisible();
   });
+});
 
-  test('candidate uploads a document from a file and sees it in review (M4 flow)', async ({
+test.describe('PWA – onboarding documents (M4 flow)', () => {
+  test('a new hire uploads a document from a file and sees it in review (M4 flow)', async ({
     page,
   }) => {
-    await appLogin(page, 'candidate@wirky.test');
+    await appLogin(page, 'salma.elamrani@wirky.test');
     await page.goto('/onboarding');
     await expect(page.getByText(/Welcome aboard/)).toBeVisible();
     await expect(page.getByText('4 of 6 done')).toBeVisible();

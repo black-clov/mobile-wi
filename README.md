@@ -1,9 +1,10 @@
 # WIRKY Connect
 
-Mobile app (PWA, native later) for WIRKY Group's candidates and consultants, plus a web back-office for WIRKY
-staff. This repository implements **Release 1 (pilot)** of the _Cahier des charges_ v0.1: accounts and 2FA,
-consultant home, weekly/monthly timesheets with client approval by email link, documents and onboarding,
-notifications, back-office, finance export and KPIs.
+Collaborator intranet for WIRKY Group (PWA, native later) plus a web back-office for WIRKY staff, in French by
+default. WIRKY already runs timesheets and invoicing in **BoondManager**, so V1 focuses on what Boond doesn't do
+(ADR 0010): **step 1 – welcome and onboarding** (welcome screen, first-day plan, onboarding documents and contracts,
+company feed with welcome posts, reactions and comments, and a private in-app chat with the HR contact) is built; step 2 (requests, attestations, HR contact) and
+step 3 (events, tombola, community) follow. The original Release 1 timesheet module is parked behind a feature flag.
 
 | Path                          | What                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
@@ -42,10 +43,10 @@ pnpm dev                                   # api :3000, admin :3001, mobile web 
 | http://localhost:3000/admin/queues | Job dashboard (basic auth from `.env`)                      |
 
 **Seed accounts** (local and staging only), password `Wirky!2026demo`:
-`super.admin@`, `hr@`, `delivery@`, `finance@`, `recruiter@`, `salma.consultant@`, `candidate@` … `wirky.test`.
+`super.admin@`, `hr@`, `delivery@`, `finance@`, `recruiter@`, `salma.benali@` (collaborator), `salma.elamrani@` (new hire) … `wirky.test`.
 Staff accounts use 2FA: add the TOTP secret `JBSWY3DPEHPK3PXP` to any authenticator app.
 Seed data is relative to today: timesheets in every status (Salma has one to correct, Omar's waits for the client
-for 6 days → approve on behalf, Inès is overdue), documents awaiting review (Yassine), and the candidate's
+for 6 days → approve on behalf, Inès is overdue), documents awaiting review (Yassine), and the new hire's
 onboarding at 4 of 6 like the mock-up.
 
 ### Windows notes
@@ -65,7 +66,12 @@ onboarding at 4 of 6 like the mock-up.
 - `pnpm test:e2e` needs the running stack with fresh seed data (`pnpm db:seed` first). Set
   `AUTH_RATE_LIMIT_PER_MIN=200` in `.env` for e2e runs; it logs in many times a minute.
 
-## Status (Release 1 milestones, section 15)
+## Status
+
+**V1 intranet (ADR 0010):** step 1 done (welcome, first day, feed, moderation, in-app HR chat, French default). Steps 2–3 to come.
+Timesheets: set `EXPO_PUBLIC_FEATURE_TIMESHEETS=true` / `NEXT_PUBLIC_FEATURE_TIMESHEETS=true` to show them again.
+
+### Original Release 1 milestones (section 15)
 
 | Milestone                       | State                                                                                                                                              |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

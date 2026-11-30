@@ -4,7 +4,7 @@ import { Button, ErrorView, Loading, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useMe } from '@/lib/me';
 
-/** Entry gate: sign-in → privacy notice → home (consultant) or onboarding (candidate). */
+/** Entry gate: sign-in → privacy notice → home (welcome screen for new hires, feed for everyone else). */
 export default function Index() {
   const { status, user, signOut } = useAuth();
   const me = useMe();

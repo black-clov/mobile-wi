@@ -23,3 +23,10 @@ export { default as ShieldAlert } from 'lucide-react-native/dist/esm/icons/shiel
 export { default as ShieldCheck } from 'lucide-react-native/dist/esm/icons/shield-check';
 export { default as Trash2 } from 'lucide-react-native/dist/esm/icons/trash-2';
 export { default as User } from 'lucide-react-native/dist/esm/icons/user';
+export { default as Cake } from 'lucide-react-native/dist/esm/icons/cake';
+export { default as IdCard } from 'lucide-react-native/dist/esm/icons/id-card';
+export { default as MapPin } from 'lucide-react-native/dist/esm/icons/map-pin';
+export { default as Megaphone } from 'lucide-react-native/dist/esm/icons/megaphone';
+export { default as MessageCircle } from 'lucide-react-native/dist/esm/icons/message-circle';
+export { default as PartyPopper } from 'lucide-react-native/dist/esm/icons/party-popper';
+export { default as Send } from 'lucide-react-native/dist/esm/icons/send';

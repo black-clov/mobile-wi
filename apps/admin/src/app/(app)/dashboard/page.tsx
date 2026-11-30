@@ -5,13 +5,15 @@ import { AlertTriangle, Clock, FileCheck2, Hourglass } from 'lucide-react';
 import Link from 'next/link';
 import { DateText } from '@/components/format';
 import { KpiGrid } from '@/components/kpi-grid';
+import { StatusBadge } from '@/components/status-badge';
 import { ErrorState, Loading, PageHeader } from '@/components/states';
 import { Card, CardHeader, HeroCard } from '@/components/ui/card';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { useT } from '@/i18n';
 import { http } from '@/lib/api';
 import { useCan, useSession } from '@/lib/auth';
-import type { Dashboard } from '@/lib/types';
+import { TIMESHEETS_ENABLED } from '@/lib/features';
+import type { Dashboard, Page, PersonRow } from '@/lib/types';
 import type { ComponentType } from 'react';
 
 function Stat({
@@ -74,26 +76,30 @@ export default function DashboardPage() {
       {q.data && (
         <div className="flex flex-col gap-8">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat
-              label={t('dash.overdue')}
-              value={q.data.timesheetsOverdue}
-              icon={AlertTriangle}
-              alert
-              href={can('timesheets.view') ? '/timesheets?status=overdue' : undefined}
-            />
-            <Stat
-              label={t('dash.awaiting')}
-              value={q.data.timesheetsAwaitingClient}
-              icon={Hourglass}
-              href={can('timesheets.view') ? '/timesheets?status=submitted' : undefined}
-            />
-            <Stat
-              label={t('dash.escalated')}
-              value={q.data.timesheetsEscalated}
-              icon={Clock}
-              alert
-              href={can('timesheets.view') ? '/timesheets?status=submitted' : undefined}
-            />
+            {TIMESHEETS_ENABLED && (
+              <>
+                <Stat
+                  label={t('dash.overdue')}
+                  value={q.data.timesheetsOverdue}
+                  icon={AlertTriangle}
+                  alert
+                  href={can('timesheets.view') ? '/timesheets?status=overdue' : undefined}
+                />
+                <Stat
+                  label={t('dash.awaiting')}
+                  value={q.data.timesheetsAwaitingClient}
+                  icon={Hourglass}
+                  href={can('timesheets.view') ? '/timesheets?status=submitted' : undefined}
+                />
+                <Stat
+                  label={t('dash.escalated')}
+                  value={q.data.timesheetsEscalated}
+                  icon={Clock}
+                  alert
+                  href={can('timesheets.view') ? '/timesheets?status=submitted' : undefined}
+                />
+              </>
+            )}
             <Stat
               label={t('dash.toReview')}
               value={q.data.documentsToReview}
@@ -140,6 +146,8 @@ export default function DashboardPage() {
             )}
           </Card>
 
+          {can('welcome.view') && <Arrivals />}
+
           <section aria-labelledby="kpis">
             <h2 id="kpis" className="mb-4 text-xl font-bold">
               {t('dash.kpis')}
@@ -149,5 +157,48 @@ export default function DashboardPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** V1 step 1 · new hires about to start, so HR can prepare their first day. */
+function Arrivals() {
+  const t = useT();
+  const q = useQuery({
+    queryKey: ['dashboard', 'arrivals'],
+    queryFn: async () => {
+      const pages = await Promise.all(
+        (['onboarding'] as const).map((status) =>
+          http<Page<PersonRow>>('GET', '/admin/people', { query: { status, limit: 10 } }),
+        ),
+      );
+      return pages.flatMap((p) => p.data);
+    },
+  });
+  return (
+    <Card>
+      <CardHeader title={t('dash.arrivals')} />
+      {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
+      {q.data && q.data.length === 0 && (
+        <p className="px-5 py-8 text-center text-sm text-muted">{t('dash.arrivalsEmpty')}</p>
+      )}
+      {q.data && q.data.length > 0 && (
+        <ul className="divide-y divide-line">
+          {q.data.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/people/${p.id}`}
+                className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-5 py-3 hover:bg-neutral-soft"
+              >
+                <span className="min-w-0">
+                  <span className="block font-semibold">{p.name}</span>
+                  <span className="block truncate text-xs text-muted">{p.email}</span>
+                </span>
+                <StatusBadge kind="personStatus" value={p.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

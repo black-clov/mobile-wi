@@ -1,6 +1,7 @@
 # CLAUDE.md – working on WIRKY Connect
 
-Read `README.md` first, then `docs/adr/`. The product spec is the _Cahier des charges_ (requirement IDs such as
+Read `README.md` first, then `docs/adr/` (ADR 0010: V1 is a collaborator intranet next to BoondManager; timesheets are
+parked behind `EXPO_PUBLIC_FEATURE_TIMESHEETS` / `NEXT_PUBLIC_FEATURE_TIMESHEETS`; French is the default language; ADR 0011: everyone in the app is a `collaborator` (new hires have status `onboarding`), there are no candidates; staff are HR recruiters, head of HR, finance, delivery managers, super admins). The product spec is the _Cahier des charges_ (requirement IDs such as
 `TS-05`, `DO-03`); reference IDs in commits, PRs and test names.
 
 ## Stack

@@ -66,3 +66,19 @@ export function initials(name: string) {
 export function formatNumber(n: number) {
   return new Intl.NumberFormat(intl(), { maximumFractionDigits: 1 }).format(n);
 }
+
+/** "lundi 8 décembre" / "Monday 8 December". */
+export function formatFullDate(iso: string) {
+  return formatDay(iso, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Post time: "Aujourd'hui, 10:45", "Hier, 18:02" or "12 déc., 09:15". */
+export function formatPostTime(isoDateTime: string, t: (k: string, o?: Record<string, unknown>) => string) {
+  const d = new Date(isoDateTime);
+  const time = new Intl.DateTimeFormat(intl(), { hour: '2-digit', minute: '2-digit' }).format(d);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d)) / 86_400_000);
+  if (diff === 0) return t('feed.today', { time });
+  if (diff === 1) return t('feed.yesterday', { time });
+  return `${new Intl.DateTimeFormat(intl(), { day: 'numeric', month: 'short' }).format(d)}, ${time}`;
+}
