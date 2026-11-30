@@ -1,8 +1,8 @@
 /** Enumerations shared by API, back-office and mobile. Values match the Prisma schema. */
 
+/** Everyone using the app is a collaborator (new hires included); the others are WIRKY staff roles (ADR 0011). */
 export const ROLE_CODES = [
-  'consultant',
-  'candidate',
+  'collaborator',
   'recruiter',
   'hr',
   'delivery_manager',
@@ -18,9 +18,10 @@ export const STAFF_ROLES: readonly RoleCode[] = [
   'finance',
   'super_admin',
 ];
-export const PEOPLE_ROLES: readonly RoleCode[] = ['consultant', 'candidate'];
+export const PEOPLE_ROLES: readonly RoleCode[] = ['collaborator'];
 
-export const PERSON_STATUSES = ['candidate', 'onboarding', 'consultant', 'alumni'] as const;
+/** onboarding = new hire (welcome screen, documents to complete) · active · alumni (left WIRKY). */
+export const PERSON_STATUSES = ['onboarding', 'active', 'alumni'] as const;
 export type PersonStatus = (typeof PERSON_STATUSES)[number];
 
 export const ENTITIES = ['WIRKY_MA', 'WIRKY_PT'] as const;
@@ -98,6 +99,9 @@ export const NOTIFICATION_TYPES = [
   'onboarding_complete',
   'contract_to_sign',
   'deletion_request',
+  'welcome_post',
+  'post_comment',
+  'hr_message',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -127,3 +131,22 @@ export const TIMEZONE_BY_ENTITY: Record<Entity, string> = {
   WIRKY_MA: 'Africa/Casablanca',
   WIRKY_PT: 'Europe/Lisbon',
 };
+
+/** Step 1 – feed (V1 intranet). */
+export const POST_KINDS = ['new_joiner', 'announcement', 'general'] as const;
+export type PostKind = (typeof POST_KINDS)[number];
+
+export const REACTION_KINDS = ['congrats', 'welcome', 'clap'] as const;
+export type ReactionKind = (typeof REACTION_KINDS)[number];
+
+/** Roles that can see the company feed: every collaborator (new hires included) and staff. */
+export const FEED_ROLES: readonly RoleCode[] = [
+  'collaborator',
+  'recruiter',
+  'hr',
+  'delivery_manager',
+  'finance',
+  'super_admin',
+];
+/** Roles that publish and moderate the feed in step 1. */
+export const FEED_MODERATOR_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];

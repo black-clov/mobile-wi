@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { authenticator } from 'otplib';
-import { PASSWORD, TOTP_SECRET } from './helpers';
+import { API, PASSWORD, TIMESHEETS_ON, TOTP_SECRET } from './helpers';
 
 /** Signs in to the back-office with password + TOTP (AU-05), in English. */
 async function staffLogin(browser: Browser, email: string): Promise<Page> {
@@ -50,7 +50,7 @@ test.describe.serial('back-office (section 13)', () => {
     const dm = await staffLogin(browser, 'delivery@wirky.test');
     await dm.goto('/assignments/new');
     await dm
-      .getByRole('combobox', { name: 'Consultant', exact: true })
+      .getByRole('combobox', { name: 'Collaborator', exact: true })
       .selectOption({ label: 'Yassine Berrada (WMA-0051)' });
     await dm
       .getByRole('combobox', { name: 'Client', exact: true })
@@ -86,6 +86,7 @@ test.describe.serial('back-office (section 13)', () => {
   });
 
   test('delivery manager approves on behalf after 3 working days (TS-08)', async ({ browser }) => {
+    test.skip(!TIMESHEETS_ON, 'Timesheets are parked (ADR 0010)');
     const dm = await staffLogin(browser, 'delivery@wirky.test');
     await dm.goto('/timesheets?status=submitted');
     await dm.getByRole('row', { name: /Omar Chraibi/ }).click();
@@ -100,6 +101,7 @@ test.describe.serial('back-office (section 13)', () => {
   test('finance downloads the XLSX/CSV export and a timesheet PDF (TS-11, TS-12)', async ({
     browser,
   }) => {
+    test.skip(!TIMESHEETS_ON, 'Timesheets are parked (ADR 0010)');
     const fin = await staffLogin(browser, 'finance@wirky.test');
     await fin.goto('/timesheets');
     const [xlsx] = await Promise.all([
@@ -129,5 +131,59 @@ test.describe.serial('back-office (section 13)', () => {
     const res = await fin.request.get((await pdfRequest).url());
     expect(res.ok()).toBe(true);
     expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+});
+
+/** Calls the API as a person (collaborators have no 2FA). */
+async function asPerson(email: string) {
+  const login = await fetch(`${API}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  });
+  const { accessToken } = (await login.json()) as { accessToken: string };
+  const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` };
+  return {
+    send: (body: string) =>
+      fetch(`${API}/api/v1/me/conversation/messages`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ body }),
+      }),
+    thread: async () =>
+      (await (await fetch(`${API}/api/v1/me/conversation`, { headers })).json()) as {
+        messages: { body: string; fromStaff: boolean }[];
+      },
+  };
+}
+
+test.describe('HR messaging · back-office inbox', () => {
+  test('the HR contact answers a new joiner from the inbox; the answer reaches the app', async ({
+    browser,
+  }) => {
+    const salma = await asPerson('salma.elamrani@wirky.test');
+    const question = `Can I come at 10:00 on my first day? (e2e ${Date.now()})`;
+    expect((await salma.send(question)).status).toBe(201);
+
+    const nadia = await staffLogin(browser, 'recruiter@wirky.test');
+    await nadia
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Messages/ })
+      .click();
+    await expect(nadia).toHaveURL(/\/messages$/);
+    await nadia
+      .getByRole('main')
+      .getByRole('link', { name: /Salma El Amrani/ })
+      .click();
+    await expect(nadia).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
+    await expect(nadia.getByText(question)).toBeVisible();
+
+    const answer = `Yes, 10:00 is fine, see you at reception. (e2e ${Date.now()})`;
+    await nadia.getByRole('textbox', { name: 'Message' }).fill(answer);
+    await nadia.getByRole('button', { name: 'Send' }).click();
+    await expect(nadia.getByText(answer)).toBeVisible();
+
+    const thread = await salma.thread();
+    expect(thread.messages.at(-1)).toMatchObject({ body: answer, fromStaff: true });
   });
 });

@@ -36,7 +36,7 @@ export interface ImportReport {
 export const IMPORT_TEMPLATES: Record<ImportKind, string> = {
   people:
     'email,first_name,last_name,phone,employee_number,status,entity,manager_email,locale,first_day_date,onboarding_template,send_invitation\n' +
-    'salma.example@wirky.test,Salma,Example,+212600000000,EMP-0101,consultant,WIRKY_MA,delivery@wirky.test,fr,,,no\n',
+    'salma.example@wirky.test,Salma,Example,+212600000000,EMP-0101,active,WIRKY_MA,delivery@wirky.test,fr,,,no\n',
   clients:
     'client_name,legal_name,country,billing_email,contact_name,contact_email,contact_phone,contact_job_title,contact_is_approver\n' +
     'Example Bank,Example Bank SA,MA,billing@bank.test,Karim Approver,karim@bank.test,,IT manager,yes\n',
@@ -151,7 +151,7 @@ export class ImportsService {
         lastName: r.last_name,
         phone: blank(r.phone),
         employeeNumber: blank(r.employee_number),
-        status: blank(r.status) ?? 'consultant',
+        status: blank(r.status) ?? 'active',
         entity: blank(r.entity) ?? 'WIRKY_MA',
         locale: blank(r.locale) ?? 'fr',
         firstDayDate: blank(r.first_day_date),

@@ -17,6 +17,9 @@ import {
   LogOut,
   Mail,
   Menu,
+  MessagesSquare,
+  Newspaper,
+  UserRound,
   ShieldCheck,
   Upload,
   Users,
@@ -30,7 +33,9 @@ import { useI18n, type MessageKey } from '@/i18n';
 import { client, unwrap } from '@/lib/api';
 import { useSession } from '@/lib/auth';
 import { fmtDateTime, initials } from '@/lib/format';
+import { TIMESHEETS_ENABLED } from '@/lib/features';
 import { can, type Perm } from '@/lib/roles';
+import { useInbox } from '@/lib/messages';
 import { logout } from '@/lib/session';
 import { PrivacyGate } from './privacy-gate';
 import { Loading } from './states';
@@ -45,7 +50,19 @@ interface NavItem {
 
 const MAIN: NavItem[] = [
   { href: '/dashboard', label: 'nav.dashboard', icon: LayoutDashboard, perm: 'dashboard.view' },
-  { href: '/timesheets', label: 'nav.timesheets', icon: Clock, perm: 'timesheets.view' },
+  // Parked: timesheets run in BoondManager. Shown only with NEXT_PUBLIC_FEATURE_TIMESHEETS=true.
+  ...(TIMESHEETS_ENABLED
+    ? [
+        {
+          href: '/timesheets',
+          label: 'nav.timesheets',
+          icon: Clock,
+          perm: 'timesheets.view',
+        } as NavItem,
+      ]
+    : []),
+  { href: '/messages', label: 'nav.messages', icon: MessagesSquare, perm: 'messages.view' },
+  { href: '/feed', label: 'nav.feed', icon: Newspaper, perm: 'feed.manage' },
   { href: '/people', label: 'nav.people', icon: Users, perm: 'people.view' },
   { href: '/clients', label: 'nav.clients', icon: Building2, perm: 'clients.view' },
   { href: '/assignments', label: 'nav.assignments', icon: Briefcase, perm: 'assignments.view' },
@@ -91,6 +108,8 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { user } = useSession();
+  const inbox = useInbox(30_000, can(user?.roles, 'messages.view'));
+  const unreadMessages = inbox.data?.unreadTotal ?? 0;
   const link = (item: NavItem) => {
     if (!can(user?.roles, item.perm)) return null;
     const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -107,7 +126,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           )}
         >
           <Icon className="size-5 shrink-0" aria-hidden />
-          {t(item.label)}
+          <span className="flex-1">{t(item.label)}</span>
+          {item.href === '/messages' && unreadMessages > 0 && (
+            <span className="grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink">
+              <span aria-hidden>{unreadMessages > 99 ? '99+' : unreadMessages}</span>
+              <span className="sr-only">{t('msg.unread', { count: unreadMessages })}</span>
+            </span>
+          )}
         </Link>
       </li>
     );
@@ -289,6 +314,14 @@ function UserMenu() {
               {user.roles.map((r) => t(`role.${r}` as MessageKey)).join(' · ')}
             </p>
           </div>
+          <Link
+            href="/settings/profile"
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-neutral-soft"
+          >
+            <UserRound className="size-4" aria-hidden />
+            {t('nav.profile')}
+          </Link>
           <button
             type="button"
             className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-neutral-soft"

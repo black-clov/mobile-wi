@@ -1,6 +1,7 @@
 'use client';
 
 import { useI18n, type MessageKey } from '@/i18n';
+import { TIMESHEETS_ENABLED } from '@/lib/features';
 import { fmtNumber } from '@/lib/format';
 import type { Kpis } from '@/lib/types';
 import { cn } from './ui/cn';
@@ -32,6 +33,15 @@ function Tile({
     </div>
   );
 }
+
+const TIMESHEET_KPIS = new Set<string>([
+  'kpi.adoption',
+  'kpi.avgDays',
+  'kpi.medianHours',
+  'kpi.viaLink',
+  'kpi.onTime',
+  'kpi.approvedCount',
+]);
 
 /** AN-01: the section 1 success metrics. */
 export function KpiGrid({ kpis, extended }: { kpis: Kpis; extended?: boolean }) {
@@ -75,5 +85,9 @@ export function KpiGrid({ kpis, extended }: { kpis: Kpis; extended?: boolean }) 
       tile('kpi.onboardingDone', fmtNumber(kpis.onboarding.completedCount, locale, 0)),
     );
   }
-  return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{tiles}</div>;
+  // Timesheet KPIs are parked while timesheets live in BoondManager.
+  const shown = TIMESHEETS_ENABLED
+    ? tiles
+    : tiles.filter((x) => !TIMESHEET_KPIS.has(String(x.key)));
+  return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{shown}</div>;
 }

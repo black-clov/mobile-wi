@@ -98,9 +98,8 @@ export function hasRole(user: AuthUser, ...roles: RoleCode[]): boolean {
   return roles.some((r) => user.roles.includes(r));
 }
 
-/** Requires the signed-in user to be a person (candidate/consultant). */
+/** Requires the signed-in user to be a collaborator (has a person record). */
 export function requirePerson(user: AuthUser): string {
-  if (!user.personId)
-    throw new ForbiddenException({ title: 'Only candidates and consultants can do this' });
+  if (!user.personId) throw new ForbiddenException({ title: 'Only collaborators can do this' });
   return user.personId;
 }

@@ -18,6 +18,8 @@ import {
   WORK_LOCATIONS,
   WORK_MODES,
   ASSIGNMENT_STATUSES,
+  POST_KINDS,
+  REACTION_KINDS,
 } from '../enums';
 import { isISODate } from '../domain/dates';
 
@@ -69,6 +71,8 @@ export const updateMeSchema = z.object({
   locale: z.enum(LOCALES).optional(),
   phone: z.string().max(40).nullable().optional(),
   notificationPrefs: notificationPrefsSchema.optional(),
+  /** Staff only: the short message shown to the people they follow (welcome screen). */
+  welcomeNote: z.string().trim().max(300).nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({
@@ -240,3 +244,61 @@ export const paginationSchema = z.object({
 });
 
 export const periodMonthSchema = z.string().regex(/^\d{4}-\d{2}$/, 'Expected YYYY-MM');
+
+// ───────────────────────── Step 1: welcome, first day, feed ─────────────────────────
+
+const hhmm = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Expected HH:MM');
+
+/** HR prepares the new joiner's first day. */
+export const firstDayPlanSchema = z.object({
+  date: isoDate,
+  locationLabel: z.string().trim().min(1).max(120),
+  address: z.string().trim().max(300).nullable().optional(),
+  arrivalTime: hhmm,
+  meetingPoint: z.string().trim().max(200).nullable().optional(),
+  bring: z.array(z.string().trim().min(1).max(120)).max(10).default([]),
+  items: z
+    .array(
+      z.object({
+        time: hhmm,
+        title: z.string().trim().min(1).max(160),
+        subtitle: z.string().trim().max(200).nullable().optional(),
+        highlight: z.boolean().default(false),
+      }),
+    )
+    .max(20)
+    .default([]),
+});
+export type FirstDayPlanInput = z.infer<typeof firstDayPlanSchema>;
+
+export const createPostSchema = z
+  .object({
+    kind: z.enum(POST_KINDS),
+    title: z.string().trim().max(160).nullable().optional(),
+    body: z.string().trim().min(1).max(4000),
+    subjectPersonId: uuid.nullable().optional(),
+    photoFileId: uuid.nullable().optional(),
+    /** Required for a new-joiner post: the person agreed to be announced (privacy). */
+    consentConfirmed: z.boolean().default(false),
+  })
+  .refine((p) => p.kind !== 'new_joiner' || !!p.subjectPersonId, {
+    message: 'A new-joiner post needs the person it welcomes',
+    path: ['subjectPersonId'],
+  })
+  .refine((p) => p.kind !== 'new_joiner' || p.consentConfirmed, {
+    message: 'Confirm that the person agreed to be announced',
+    path: ['consentConfirmed'],
+  });
+export type CreatePostInput = z.infer<typeof createPostSchema>;
+
+export const commentSchema = z.object({ body: z.string().trim().min(1).max(1000) });
+export const reactionSchema = z.object({ kind: z.enum(REACTION_KINDS) });
+/** HR messaging: one message in the private thread between a person and HR. */
+export const sendMessageSchema = z.object({ body: z.string().trim().min(1).max(2000) });
+export const moderationSchema = z.object({ hidden: z.boolean() });
+
+export const welcomeProfileSchema = z.object({
+  jobTitle: z.string().trim().max(120).nullable().optional(),
+  team: z.string().trim().max(120).nullable().optional(),
+  hrContactId: uuid.nullable().optional(),
+});

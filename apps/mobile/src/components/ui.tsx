@@ -342,7 +342,14 @@ export function Banner({
 
 export function Avatar({ text, dark }: { text: string; dark?: boolean }) {
   return (
-    <View style={[styles.avatar, { backgroundColor: dark ? colors.navySoft : colors.infoSoft }]}>
+    <View
+      style={[
+        styles.avatar,
+        dark
+          ? { backgroundColor: colors.navySoft }
+          : { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+      ]}
+    >
       <Text
         style={{ fontFamily: fonts.bodyBold, fontSize: 16, color: dark ? '#fff' : colors.text }}
       >
@@ -352,15 +359,26 @@ export function Avatar({ text, dark }: { text: string; dark?: boolean }) {
   );
 }
 
-export function ProgressBar({ value, dark }: { value: number; dark?: boolean }) {
+/** `label` is the accessible name read by screen readers (e.g. "Avant votre premier jour"). */
+export function ProgressBar({
+  value,
+  dark,
+  label,
+}: {
+  value: number;
+  dark?: boolean;
+  label: string;
+}) {
   const pct = Math.max(0, Math.min(1, value));
   return (
     <View
       style={[
         styles.progressTrack,
-        { backgroundColor: dark ? colors.navySoft : colors.neutralSoft },
+        { backgroundColor: dark ? colors.navyLine : colors.neutralSoft },
       ]}
       accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      aria-label={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
     >
       <View
@@ -522,3 +540,47 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/**
+ * On/off switch in the WIRKY brand (yellow track when on, white knob). Replaces the platform Switch,
+ * whose web version paints the knob teal-green.
+ */
+export function Toggle({
+  value,
+  onValueChange,
+  accessibilityLabel,
+}: {
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: value }}
+      aria-checked={value}
+      onPress={() => onValueChange(!value)}
+      hitSlop={8}
+      style={{
+        width: 50,
+        height: 30,
+        borderRadius: 999,
+        padding: 3,
+        justifyContent: 'center',
+        alignItems: value ? 'flex-end' : 'flex-start',
+        backgroundColor: value ? colors.accent : colors.borderStrong,
+      }}
+    >
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 999,
+          backgroundColor: colors.surface,
+          boxShadow: '0 1px 2px rgba(23,23,23,0.25)',
+        }}
+      />
+    </Pressable>
+  );
+}

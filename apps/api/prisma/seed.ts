@@ -3,7 +3,7 @@
  * Dates are relative to today so the demo always shows timesheets in every status.
  *
  * Accounts (password Wirky!2026demo): super.admin, hr, delivery, finance, recruiter,
- * salma.consultant, candidate @wirky.test. Staff accounts have TOTP enabled with the
+ * salma.benali, salma.elamrani (new hire) … @wirky.test. Staff accounts have TOTP enabled with the
  * shared demo secret SEED_TOTP_SECRET below (add it to any authenticator app).
  */
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
@@ -155,6 +155,7 @@ async function main() {
     lastName: string,
     roles: RoleCode[],
     extra: Partial<Prisma.UserCreateInput> = {},
+    profile: { jobTitle?: string; welcomeNote?: string } = {},
   ) {
     return prisma.user.create({
       data: {
@@ -167,17 +168,55 @@ async function main() {
         privacyAcceptedAt: new Date(),
         roles: { create: roles.map((role) => ({ role })) },
         staffProfile: {
-          create: { firstName, lastName, jobTitle: roles[0], phone: '+212 522 00 00 00' },
+          create: {
+            firstName,
+            lastName,
+            jobTitle: profile.jobTitle ?? roles[0],
+            welcomeNote: profile.welcomeNote ?? null,
+            phone: '+212 522 00 00 00',
+          },
         },
         ...extra,
       },
     });
   }
-  await staff('super.admin@wirky.test', 'Amine', 'Admin', ['super_admin']);
-  await staff('hr@wirky.test', 'Leila', 'Haddad', ['hr']);
-  const delivery = await staff('delivery@wirky.test', 'Youssef', 'Alaoui', ['delivery_manager']);
-  await staff('finance@wirky.test', 'Rachid', 'Tazi', ['finance']);
-  await staff('recruiter@wirky.test', 'Nadia', 'Bennani', ['recruiter']);
+  await staff(
+    'super.admin@wirky.test',
+    'Amine',
+    'Admin',
+    ['super_admin'],
+    {},
+    { jobTitle: 'Responsable IT' },
+  );
+  const hrUser = await staff(
+    'hr@wirky.test',
+    'Leila',
+    'Haddad',
+    ['hr'],
+    {},
+    { jobTitle: 'Responsable RH' },
+  );
+  const delivery = await staff(
+    'delivery@wirky.test',
+    'Youssef',
+    'Alaoui',
+    ['delivery_manager'],
+    {},
+    { jobTitle: 'Delivery manager' },
+  );
+  await staff('finance@wirky.test', 'Rachid', 'Tazi', ['finance'], {}, { jobTitle: 'Finance' });
+  const nadia = await staff(
+    'recruiter@wirky.test',
+    'Nadia',
+    'Bennani',
+    ['recruiter'],
+    {},
+    {
+      jobTitle: 'Chargée RH · recrutement',
+      welcomeNote:
+        'Je vous accompagne dès le premier jour. Une question sur votre contrat, vos documents ou votre arrivée ? Écrivez-moi.',
+    },
+  );
 
   // ── Document types (DO-01) and onboarding template (DO-02)
   const types = {
@@ -355,21 +394,20 @@ async function main() {
     firstName: string,
     lastName: string,
     opts: {
-      status: 'candidate' | 'onboarding' | 'consultant';
+      status: 'onboarding' | 'active';
       entity?: 'WIRKY_MA' | 'WIRKY_PT';
       employeeNumber?: string;
       locale?: 'fr' | 'en';
       acceptedInvite?: boolean;
     },
   ) {
-    const role: RoleCode = opts.status === 'candidate' ? 'candidate' : 'consultant';
+    const role: RoleCode = 'collaborator';
     const user = await prisma.user.create({
       data: {
         email,
         passwordHash: opts.acceptedInvite === false ? null : passwordHash,
-        locale: opts.locale ?? 'en',
-        privacyAcceptedVersion:
-          email === 'salma.consultant@wirky.test' ? null : PRIVACY_NOTICE_VERSION,
+        locale: opts.locale ?? 'fr',
+        privacyAcceptedVersion: email === 'salma.benali@wirky.test' ? null : PRIVACY_NOTICE_VERSION,
         roles: { create: { role } },
       },
     });
@@ -387,42 +425,42 @@ async function main() {
     });
   }
 
-  const salma = await person('salma.consultant@wirky.test', 'Salma', 'Benali', {
-    status: 'consultant',
+  const salma = await person('salma.benali@wirky.test', 'Salma', 'Benali', {
+    status: 'active',
     employeeNumber: 'WMA-0042',
   });
   const consultants = [
     salma,
-    await person('omar.consultant@wirky.test', 'Omar', 'Chraibi', {
-      status: 'consultant',
+    await person('omar.chraibi@wirky.test', 'Omar', 'Chraibi', {
+      status: 'active',
       employeeNumber: 'WMA-0043',
       locale: 'fr',
     }),
-    await person('ines.consultant@wirky.test', 'Inès', 'Fassi', {
-      status: 'consultant',
+    await person('ines.fassi@wirky.test', 'Inès', 'Fassi', {
+      status: 'active',
       employeeNumber: 'WMA-0044',
       locale: 'fr',
     }),
-    await person('mehdi.consultant@wirky.test', 'Mehdi', 'Kettani', {
-      status: 'consultant',
+    await person('mehdi.kettani@wirky.test', 'Mehdi', 'Kettani', {
+      status: 'active',
       employeeNumber: 'WMA-0045',
     }),
-    await person('rita.consultant@wirky.test', 'Rita', 'Sousa', {
-      status: 'consultant',
+    await person('rita.sousa@wirky.test', 'Rita', 'Sousa', {
+      status: 'active',
       entity: 'WIRKY_PT',
       employeeNumber: 'WPT-0007',
     }),
   ];
-  const candidate = await person('candidate@wirky.test', 'Salma', 'Amrani', {
-    status: 'candidate',
+  const candidate = await person('salma.elamrani@wirky.test', 'Salma', 'El Amrani', {
+    status: 'onboarding',
     employeeNumber: 'WMA-0050',
   });
-  const newHire = await person('yassine.newhire@wirky.test', 'Yassine', 'Berrada', {
+  const newHire = await person('yassine.berrada@wirky.test', 'Yassine', 'Berrada', {
     status: 'onboarding',
     employeeNumber: 'WMA-0051',
     locale: 'fr',
   });
-  await person('invited.consultant@wirky.test', 'Hajar', 'Ouazzani', {
+  await person('hajar.ouazzani@wirky.test', 'Hajar', 'Ouazzani', {
     status: 'onboarding',
     acceptedInvite: false,
   });
@@ -697,9 +735,9 @@ async function main() {
   }
   await checklist(candidate.id);
   await doc(candidate.id, candidate.userId, types.contract, 'accepted', {
-    accepted: 'Salma Amrani',
+    accepted: 'Salma El Amrani',
   });
-  await doc(candidate.id, candidate.userId, types.nda, 'accepted', { accepted: 'Salma Amrani' });
+  await doc(candidate.id, candidate.userId, types.nda, 'accepted', { accepted: 'Salma El Amrani' });
   await doc(candidate.id, candidate.userId, types.cin, 'accepted', {
     expiresAt: addDays(today, 25),
   });
@@ -718,6 +756,129 @@ async function main() {
   for (const t of [types.contract, types.nda])
     await doc(salma.id, salma.userId, t, 'accepted', { accepted: 'Salma Benali' });
   await doc(salma.id, salma.userId, types.cin, 'accepted', { expiresAt: `${year + 3}-02-11` });
+
+  // ── Step 1 (V1 intranet): welcome profiles, first-day plan, company feed (French by default)
+  await prisma.person.update({
+    where: { id: candidate.id },
+    data: { jobTitle: 'QA Engineer', team: 'Delivery', hrContactId: nadia.id },
+  });
+  await prisma.person.update({
+    where: { id: newHire.id },
+    data: { jobTitle: 'Développeur Java', team: 'Delivery', hrContactId: nadia.id },
+  });
+  for (const [p, title] of [
+    [consultants[0]!, 'Senior Java Developer'],
+    [consultants[1]!, 'DevOps Engineer'],
+    [consultants[2]!, 'QA Lead'],
+    [consultants[3]!, 'Backend Developer'],
+    [consultants[4]!, 'Data Engineer'],
+  ] as const) {
+    await prisma.person.update({
+      where: { id: p.id },
+      data: { jobTitle: title, team: 'Delivery', hrContactId: hrUser.id },
+    });
+  }
+  await prisma.firstDayPlan.create({
+    data: {
+      personId: candidate.id,
+      date: d(firstDay),
+      locationLabel: 'Bureaux WIRKY',
+      address: 'Casablanca (adresse à compléter)',
+      arrivalTime: '09:30',
+      meetingPoint: 'Demandez Nadia à l’accueil',
+      bring: ['Votre CIN (original)'],
+      items: {
+        create: [
+          { position: 0, time: '09:30', title: 'Accueil par Nadia et visite des bureaux' },
+          {
+            position: 1,
+            time: '10:30',
+            title: 'Gâteau de bienvenue avec l’équipe',
+            subtitle: 'Open space · une tradition WIRKY',
+            highlight: true,
+          },
+          { position: 2, time: '11:30', title: 'Ordinateur, badge et accès avec l’équipe IT' },
+          {
+            position: 3,
+            time: '14:00',
+            title: 'Rencontre avec votre lead QA et votre parrain, Omar',
+          },
+        ],
+      },
+    },
+  });
+
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+  const welcomePost = await prisma.post.create({
+    data: {
+      kind: 'new_joiner',
+      authorId: hrUser.id,
+      body: 'Souhaitons la bienvenue à Yassine Berrada, notre nouveau Développeur Java dans l’équipe Delivery ! Passez lui dire bonjour et aidez-le à se sentir chez lui.',
+      subjectPersonId: newHire.id,
+      consentRecordedById: hrUser.id,
+      consentRecordedAt: hoursAgo(3),
+      publishedAt: hoursAgo(2),
+    },
+  });
+  const reactors = [
+    delivery.id,
+    nadia.id,
+    hrUser.id,
+    consultants[0]!.userId,
+    consultants[1]!.userId,
+    consultants[2]!.userId,
+    consultants[3]!.userId,
+  ];
+  await prisma.postReaction.createMany({
+    data: [
+      ...reactors.map((userId) => ({ postId: welcomePost.id, userId, kind: 'congrats' as const })),
+      ...reactors
+        .slice(0, 4)
+        .map((userId) => ({ postId: welcomePost.id, userId, kind: 'welcome' as const })),
+      ...reactors
+        .slice(0, 2)
+        .map((userId) => ({ postId: welcomePost.id, userId, kind: 'clap' as const })),
+    ],
+  });
+  await prisma.postComment.createMany({
+    data: [
+      {
+        postId: welcomePost.id,
+        authorId: delivery.id,
+        body: 'Bienvenue dans la famille, Yassine ! Ravi de t’avoir avec nous.',
+        createdAt: hoursAgo(1.8),
+      },
+      {
+        postId: welcomePost.id,
+        authorId: consultants[2]!.userId,
+        body: 'Bienvenue ! Désolée d’avoir raté le gâteau, on se voit à l’afterwork vendredi.',
+        createdAt: hoursAgo(1.2),
+      },
+      {
+        postId: welcomePost.id,
+        authorId: consultants[1]!.userId,
+        body: 'Content de t’avoir dans l’équipe. Un café à 14h ?',
+        createdAt: hoursAgo(0.5),
+      },
+    ],
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'announcement',
+      authorId: hrUser.id,
+      title: 'La tombola de fin d’année est ouverte',
+      body: 'Gratuite pour tous les collaborateurs. Tirage au sort en direct le 19 décembre.',
+      publishedAt: hoursAgo(26),
+    },
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'general',
+      authorId: hrUser.id,
+      body: 'Les nouvelles cartes de mutuelle sont disponibles à l’accueil. Pensez à passer les récupérer cette semaine.',
+      publishedAt: hoursAgo(72),
+    },
+  });
 
   // ── Notifications for Salma's home
   await prisma.notification.createMany({

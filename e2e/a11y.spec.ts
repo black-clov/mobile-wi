@@ -18,11 +18,24 @@ test('login screen is accessible', async ({ page }) => {
   expect(await audit(page)).toEqual([]);
 });
 
-test('home, timesheet, onboarding and profile are accessible', async ({ page }) => {
-  await appLogin(page, 'omar.consultant@wirky.test');
-  await expect(page.getByText('DevOps Engineer')).toBeVisible();
-  expect(await audit(page)).toEqual([]);
-  for (const path of ['/timesheet', '/timesheets/history', '/notifications', '/profile']) {
+test('welcome, first day, feed, post, notifications and profile are accessible', async ({
+  page,
+}) => {
+  await appLogin(page, 'salma.elamrani@wirky.test', 'fr');
+  await expect(page.getByText(/Bienvenue chez WIRKY/)).toBeVisible();
+  expect(await audit(page), 'welcome').toEqual([]);
+  await page.goto('/first-day');
+  await expect(page.getByText(/Arrivée à/)).toBeVisible();
+  expect(await audit(page), 'first day').toEqual([]);
+
+  await page.context().clearCookies();
+  await appLogin(page, 'omar.chraibi@wirky.test', 'fr');
+  await expect(page.getByText(/Souhaitons la bienvenue/)).toBeVisible();
+  expect(await audit(page), 'feed').toEqual([]);
+  await page.getByRole('button', { name: 'Dire bienvenue' }).first().click();
+  await expect(page.getByLabel('Écrire un message de bienvenue…')).toBeVisible();
+  expect(await audit(page), 'post').toEqual([]);
+  for (const path of ['/notifications', '/profile', '/onboarding', '/messages']) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await audit(page), path).toEqual([]);

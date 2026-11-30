@@ -130,7 +130,7 @@ export default function Onboarding() {
             {Math.round(pct * 100)}%
           </Text>
         </View>
-        <ProgressBar value={pct} dark />
+        <ProgressBar value={pct} dark label={t('onboarding.title')} />
       </NavyCard>
 
       {cl.completedAt ? <Banner tone="success">{t('onboarding.complete')}</Banner> : null}

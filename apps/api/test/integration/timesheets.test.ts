@@ -16,7 +16,7 @@ describe('TS – consultant timesheet and client approval (flow 3)', () => {
   let days: Day[];
 
   it('returns the current period, created automatically (TS-01)', async () => {
-    salma = await h.login('salma.consultant@wirky.test');
+    salma = await h.login('salma.benali@wirky.test');
     const res = await h.http().get('/api/v1/me/timesheets').set(bearer(salma)).expect(200);
     expect(res.body.current).not.toBeNull();
     expect(res.body.current.status).toBe('draft');
@@ -314,8 +314,7 @@ describe('TS-08 / TS-09 – escalation, approval on behalf and reminders', () =>
     expect(second.sent).toBe(0);
     expect(
       h.jobs.some(
-        (j) =>
-          j.data.template === 'timesheetReminder' && j.data.to === 'ines.consultant@wirky.test',
+        (j) => j.data.template === 'timesheetReminder' && j.data.to === 'ines.fassi@wirky.test',
       ),
     ).toBe(true);
   });

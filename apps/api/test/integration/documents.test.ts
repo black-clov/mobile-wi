@@ -35,7 +35,7 @@ describe('DO – documents and onboarding (flow 2)', () => {
   let items: Item[];
 
   it('shows the checklist with progress and first-day date (DO-02)', async () => {
-    yassine = await h.login('yassine.newhire@wirky.test');
+    yassine = await h.login('yassine.berrada@wirky.test');
     const res = await h
       .http()
       .get('/api/v1/me/onboarding')
@@ -153,7 +153,7 @@ describe('DO – documents and onboarding (flow 2)', () => {
   });
 
   it("hides another person's documents (404)", async () => {
-    const salma = await h.login('salma.consultant@wirky.test');
+    const salma = await h.login('salma.benali@wirky.test');
     const contract = items.find((i) => i.isContract)!;
     await h
       .http()
@@ -248,7 +248,7 @@ describe('BO – back-office people, assignments and imports', () => {
   it('imports people from CSV with a row-level error report, writing nothing on errors (BO-02)', async () => {
     const hr = await h.login('hr@wirky.test');
     const bad =
-      'email,first_name,last_name,status,entity\nnot-an-email,A,B,consultant,WIRKY_MA\nok.person@wirky.test,Ok,Person,consultant,WIRKY_XX\n';
+      'email,first_name,last_name,status,entity\nnot-an-email,A,B,active,WIRKY_MA\nok.person@wirky.test,Ok,Person,active,WIRKY_XX\n';
     const r1 = await h
       .http()
       .post('/api/v1/admin/imports/people')
@@ -261,7 +261,7 @@ describe('BO – back-office people, assignments and imports', () => {
     ).toEqual(['2:email', '3:entity']);
     const rows = Array.from(
       { length: 20 },
-      (_, i) => `import${i}@wirky.test,First${i},Last${i},consultant,WIRKY_MA,delivery@wirky.test`,
+      (_, i) => `import${i}@wirky.test,First${i},Last${i},active,WIRKY_MA,delivery@wirky.test`,
     ).join('\n');
     const r2 = await h
       .http()

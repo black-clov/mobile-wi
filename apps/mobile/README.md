@@ -1,6 +1,6 @@
 # @wirky/mobile
 
-Expo / React Native app for candidates and consultants, shipped as a PWA in Release 1 (`expo export --platform web`).
+Expo / React Native app for WIRKY collaborators (new hires included), shipped as a PWA in Release 1 (`expo export --platform web`).
 Native iOS/Android builds come in Release 3 with EAS from the same code.
 
 | Route                                                                             | Screen                                          |

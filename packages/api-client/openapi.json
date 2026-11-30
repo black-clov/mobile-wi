@@ -221,8 +221,7 @@
                           "items": {
                             "type": "string",
                             "enum": [
-                              "consultant",
-                              "candidate",
+                              "collaborator",
                               "recruiter",
                               "hr",
                               "delivery_manager",
@@ -356,8 +355,7 @@
                           "items": {
                             "type": "string",
                             "enum": [
-                              "consultant",
-                              "candidate",
+                              "collaborator",
                               "recruiter",
                               "hr",
                               "delivery_manager",
@@ -528,8 +526,7 @@
                           "items": {
                             "type": "string",
                             "enum": [
-                              "consultant",
-                              "candidate",
+                              "collaborator",
                               "recruiter",
                               "hr",
                               "delivery_manager",
@@ -654,8 +651,7 @@
                           "items": {
                             "type": "string",
                             "enum": [
-                              "consultant",
-                              "candidate",
+                              "collaborator",
                               "recruiter",
                               "hr",
                               "delivery_manager",
@@ -819,8 +815,7 @@
                           "items": {
                             "type": "string",
                             "enum": [
-                              "consultant",
-                              "candidate",
+                              "collaborator",
                               "recruiter",
                               "hr",
                               "delivery_manager",
@@ -983,8 +978,7 @@
                       "items": {
                         "type": "string",
                         "enum": [
-                          "consultant",
-                          "candidate",
+                          "collaborator",
                           "recruiter",
                           "hr",
                           "delivery_manager",
@@ -1016,9 +1010,8 @@
                         "status": {
                           "type": "string",
                           "enum": [
-                            "candidate",
                             "onboarding",
-                            "consultant",
+                            "active",
                             "alumni"
                           ]
                         },
@@ -1090,6 +1083,10 @@
                     },
                     "totpEnabled": {
                       "type": "boolean"
+                    },
+                    "welcomeNote": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1106,7 +1103,8 @@
                     "mutableNotificationTypes",
                     "privacy",
                     "deletionRequestedAt",
-                    "totpEnabled"
+                    "totpEnabled",
+                    "welcomeNote"
                   ],
                   "additionalProperties": false
                 }
@@ -1158,11 +1156,19 @@
                             "document_accepted",
                             "document_expiring",
                             "document_to_review",
-                            "onboarding_complete"
+                            "onboarding_complete",
+                            "welcome_post",
+                            "post_comment",
+                            "hr_message"
                           ]
                         }
                       }
                     }
+                  },
+                  "welcomeNote": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
                   }
                 }
               }
@@ -1195,8 +1201,7 @@
                       "items": {
                         "type": "string",
                         "enum": [
-                          "consultant",
-                          "candidate",
+                          "collaborator",
                           "recruiter",
                           "hr",
                           "delivery_manager",
@@ -1228,9 +1233,8 @@
                         "status": {
                           "type": "string",
                           "enum": [
-                            "candidate",
                             "onboarding",
-                            "consultant",
+                            "active",
                             "alumni"
                           ]
                         },
@@ -1302,6 +1306,10 @@
                     },
                     "totpEnabled": {
                       "type": "boolean"
+                    },
+                    "welcomeNote": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1318,7 +1326,8 @@
                     "mutableNotificationTypes",
                     "privacy",
                     "deletionRequestedAt",
-                    "totpEnabled"
+                    "totpEnabled",
+                    "welcomeNote"
                   ],
                   "additionalProperties": false
                 }
@@ -1354,9 +1363,8 @@
                     "personStatus": {
                       "type": "string",
                       "enum": [
-                        "candidate",
                         "onboarding",
-                        "consultant",
+                        "active",
                         "alumni"
                       ]
                     },
@@ -6493,9 +6501,8 @@
             "schema": {
               "type": "string",
               "enum": [
-                "candidate",
                 "onboarding",
-                "consultant",
+                "active",
                 "alumni"
               ]
             }
@@ -6565,9 +6572,8 @@
                     "default": "onboarding",
                     "type": "string",
                     "enum": [
-                      "candidate",
                       "onboarding",
-                      "consultant",
+                      "active",
                       "alumni"
                     ]
                   },
@@ -6704,9 +6710,8 @@
                     "default": "onboarding",
                     "type": "string",
                     "enum": [
-                      "candidate",
                       "onboarding",
-                      "consultant",
+                      "active",
                       "alumni"
                     ]
                   },
@@ -7590,8 +7595,7 @@
                     "items": {
                       "type": "string",
                       "enum": [
-                        "consultant",
-                        "candidate",
+                        "collaborator",
                         "recruiter",
                         "hr",
                         "delivery_manager",
@@ -7660,8 +7664,7 @@
                     "items": {
                       "type": "string",
                       "enum": [
-                        "consultant",
-                        "candidate",
+                        "collaborator",
                         "recruiter",
                         "hr",
                         "delivery_manager",
@@ -8139,6 +8142,2532 @@
         ],
         "tags": [
           "admin: settings"
+        ]
+      }
+    },
+    "/api/v1/me/welcome": {
+      "get": {
+        "operationId": "Welcome_getWelcome",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "jobTitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "team": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "startDate": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hrContact": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "welcomeNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "jobTitle",
+                        "welcomeNote",
+                        "email"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "onboarding": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "done": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "remaining": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "completed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "done",
+                        "total",
+                        "remaining",
+                        "completed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hasFirstDayPlan": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "firstName",
+                    "jobTitle",
+                    "team",
+                    "startDate",
+                    "hrContact",
+                    "onboarding",
+                    "hasFirstDayPlan"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "welcome"
+        ]
+      }
+    },
+    "/api/v1/me/first-day": {
+      "get": {
+        "operationId": "Welcome_firstDay",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "locationLabel": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "arrivalTime": {
+                          "type": "string"
+                        },
+                        "meetingPoint": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bring": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "highlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "time",
+                              "title",
+                              "subtitle",
+                              "highlight"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "locationLabel",
+                        "address",
+                        "arrivalTime",
+                        "meetingPoint",
+                        "bring",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "plan"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "welcome"
+        ]
+      }
+    },
+    "/api/v1/feed": {
+      "get": {
+        "operationId": "Feed_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "includeHidden",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "new_joiner",
+                              "announcement",
+                              "general"
+                            ]
+                          },
+                          "title": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "subtitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "subject": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "firstName": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "firstName"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "publishedAt": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "reactions": {
+                            "type": "object",
+                            "properties": {
+                              "congrats": {
+                                "type": "number"
+                              },
+                              "welcome": {
+                                "type": "number"
+                              },
+                              "clap": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "congrats",
+                              "welcome",
+                              "clap"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "reactionTotal": {
+                            "type": "number"
+                          },
+                          "myReactions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "congrats",
+                                "welcome",
+                                "clap"
+                              ]
+                            }
+                          },
+                          "commentCount": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "title",
+                          "body",
+                          "author",
+                          "subject",
+                          "photoUrl",
+                          "publishedAt",
+                          "hidden",
+                          "reactions",
+                          "reactionTotal",
+                          "myReactions",
+                          "commentCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/feed/{id}": {
+      "get": {
+        "operationId": "Feed_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new_joiner",
+                        "announcement",
+                        "general"
+                      ]
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "personId",
+                        "name",
+                        "firstName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "congrats": {
+                          "type": "number"
+                        },
+                        "welcome": {
+                          "type": "number"
+                        },
+                        "clap": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "congrats",
+                        "welcome",
+                        "clap"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reactionTotal": {
+                      "type": "number"
+                    },
+                    "myReactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "congrats",
+                          "welcome",
+                          "clap"
+                        ]
+                      }
+                    },
+                    "commentCount": {
+                      "type": "number"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "subtitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "author",
+                          "createdAt",
+                          "hidden",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "body",
+                    "author",
+                    "subject",
+                    "photoUrl",
+                    "publishedAt",
+                    "hidden",
+                    "reactions",
+                    "reactionTotal",
+                    "myReactions",
+                    "commentCount",
+                    "comments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/feed/{id}/reactions": {
+      "post": {
+        "operationId": "Feed_react",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "congrats",
+                      "welcome",
+                      "clap"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new_joiner",
+                        "announcement",
+                        "general"
+                      ]
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "personId",
+                        "name",
+                        "firstName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "congrats": {
+                          "type": "number"
+                        },
+                        "welcome": {
+                          "type": "number"
+                        },
+                        "clap": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "congrats",
+                        "welcome",
+                        "clap"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reactionTotal": {
+                      "type": "number"
+                    },
+                    "myReactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "congrats",
+                          "welcome",
+                          "clap"
+                        ]
+                      }
+                    },
+                    "commentCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "body",
+                    "author",
+                    "subject",
+                    "photoUrl",
+                    "publishedAt",
+                    "hidden",
+                    "reactions",
+                    "reactionTotal",
+                    "myReactions",
+                    "commentCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/feed/{id}/comments": {
+      "post": {
+        "operationId": "Feed_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/feed/comments/{commentId}": {
+      "delete": {
+        "operationId": "Feed_deleteComment",
+        "parameters": [
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/me/conversation": {
+      "get": {
+        "operationId": "MyConversation_thread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contact": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "jobTitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "fromStaff": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "createdAt",
+                          "author",
+                          "mine",
+                          "fromStaff"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "contact",
+                    "messages"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/me/conversation/unread": {
+      "get": {
+        "operationId": "MyConversation_unread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unread": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "unread"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/me/conversation/messages": {
+      "post": {
+        "operationId": "MyConversation_send",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "fromStaff": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "body",
+                    "createdAt",
+                    "author",
+                    "mine",
+                    "fromStaff"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/admin/posts": {
+      "post": {
+        "operationId": "AdminCommunity_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "new_joiner",
+                      "announcement",
+                      "general"
+                    ]
+                  },
+                  "title": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "subjectPersonId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "photoFileId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "consentConfirmed": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new_joiner",
+                        "announcement",
+                        "general"
+                      ]
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "personId",
+                        "name",
+                        "firstName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "congrats": {
+                          "type": "number"
+                        },
+                        "welcome": {
+                          "type": "number"
+                        },
+                        "clap": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "congrats",
+                        "welcome",
+                        "clap"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reactionTotal": {
+                      "type": "number"
+                    },
+                    "myReactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "congrats",
+                          "welcome",
+                          "clap"
+                        ]
+                      }
+                    },
+                    "commentCount": {
+                      "type": "number"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "subtitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "author",
+                          "createdAt",
+                          "hidden",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "body",
+                    "author",
+                    "subject",
+                    "photoUrl",
+                    "publishedAt",
+                    "hidden",
+                    "reactions",
+                    "reactionTotal",
+                    "myReactions",
+                    "commentCount",
+                    "comments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/posts/{id}": {
+      "patch": {
+        "operationId": "AdminCommunity_moderatePost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hidden": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "hidden"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new_joiner",
+                        "announcement",
+                        "general"
+                      ]
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "personId",
+                        "name",
+                        "firstName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "congrats": {
+                          "type": "number"
+                        },
+                        "welcome": {
+                          "type": "number"
+                        },
+                        "clap": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "congrats",
+                        "welcome",
+                        "clap"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reactionTotal": {
+                      "type": "number"
+                    },
+                    "myReactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "congrats",
+                          "welcome",
+                          "clap"
+                        ]
+                      }
+                    },
+                    "commentCount": {
+                      "type": "number"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "subtitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "author",
+                          "createdAt",
+                          "hidden",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "body",
+                    "author",
+                    "subject",
+                    "photoUrl",
+                    "publishedAt",
+                    "hidden",
+                    "reactions",
+                    "reactionTotal",
+                    "myReactions",
+                    "commentCount",
+                    "comments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/comments/{id}": {
+      "patch": {
+        "operationId": "AdminCommunity_moderateComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hidden": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "hidden"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "hidden"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/people/{id}/welcome": {
+      "get": {
+        "operationId": "AdminCommunity_getWelcome",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobTitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "team": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hrContactId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "plan": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "locationLabel": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "arrivalTime": {
+                          "type": "string"
+                        },
+                        "meetingPoint": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bring": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "highlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "time",
+                              "title",
+                              "subtitle",
+                              "highlight"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "locationLabel",
+                        "address",
+                        "arrivalTime",
+                        "meetingPoint",
+                        "bring",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "jobTitle",
+                    "team",
+                    "hrContactId",
+                    "plan"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/people/{id}/first-day": {
+      "put": {
+        "operationId": "AdminCommunity_savePlan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "format": "date",
+                    "example": "2026-12-08",
+                    "type": "string"
+                  },
+                  "locationLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "address": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "arrivalTime": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                  },
+                  "meetingPoint": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "bring": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  },
+                  "items": {
+                    "default": [],
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "time": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "highlight": {
+                          "default": false,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "time",
+                        "title"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "date",
+                  "locationLabel",
+                  "arrivalTime"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobTitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "team": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hrContactId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "plan": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "locationLabel": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "arrivalTime": {
+                          "type": "string"
+                        },
+                        "meetingPoint": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bring": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "highlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "time",
+                              "title",
+                              "subtitle",
+                              "highlight"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "locationLabel",
+                        "address",
+                        "arrivalTime",
+                        "meetingPoint",
+                        "bring",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "jobTitle",
+                    "team",
+                    "hrContactId",
+                    "plan"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/people/{id}/welcome-profile": {
+      "patch": {
+        "operationId": "AdminCommunity_saveProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobTitle": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "team": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "hrContactId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobTitle": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "team": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hrContactId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "plan": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "locationLabel": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "arrivalTime": {
+                          "type": "string"
+                        },
+                        "meetingPoint": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bring": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "time": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "highlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "time",
+                              "title",
+                              "subtitle",
+                              "highlight"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "date",
+                        "locationLabel",
+                        "address",
+                        "arrivalTime",
+                        "meetingPoint",
+                        "bring",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "jobTitle",
+                    "team",
+                    "hrContactId",
+                    "plan"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: community"
+        ]
+      }
+    },
+    "/api/v1/admin/conversations": {
+      "get": {
+        "operationId": "AdminConversations_inbox",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "jobTitle": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "contact": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "jobTitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "jobTitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "lastMessage": {
+                            "type": "object",
+                            "properties": {
+                              "body": {
+                                "type": "string"
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              },
+                              "fromStaff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "body",
+                              "createdAt",
+                              "fromStaff"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "unread": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "jobTitle",
+                          "contact",
+                          "lastMessage",
+                          "unread"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "unreadTotal": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "unreadTotal"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/conversations/{personId}": {
+      "get": {
+        "operationId": "AdminConversations_thread",
+        "parameters": [
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "contact": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "jobTitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "fromStaff": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "createdAt",
+                          "author",
+                          "mine",
+                          "fromStaff"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "jobTitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "jobTitle"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "contact",
+                    "messages",
+                    "person"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/conversations/{personId}/messages": {
+      "post": {
+        "operationId": "AdminConversations_send",
+        "parameters": [
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "fromStaff": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "body",
+                    "createdAt",
+                    "author",
+                    "mine",
+                    "fromStaff"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: messages"
         ]
       }
     },

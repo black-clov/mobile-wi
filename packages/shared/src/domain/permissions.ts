@@ -26,10 +26,9 @@ const R: readonly Access[] = ['R'];
 const RW: readonly Access[] = ['R', 'W'];
 const RA: readonly Access[] = ['R', 'A'];
 
-/** Staff-side matrix. People (candidate/consultant) only ever act on their own records. */
+/** Staff-side matrix. Collaborators only ever act on their own records. */
 export const PERMISSIONS: Record<RoleCode, Matrix> = {
-  candidate: { own_profile: RW, applications: R, onboarding_documents: RW, job_openings: R },
-  consultant: {
+  collaborator: {
     own_profile: RW,
     applications: R,
     onboarding_documents: RW,

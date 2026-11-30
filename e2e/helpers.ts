@@ -3,9 +3,32 @@ import { expect, type Page } from '@playwright/test';
 export const PASSWORD = 'Wirky!2026demo';
 export const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
 export const MAILPIT = process.env.MAILPIT_URL ?? 'http://localhost:8025';
+export const API = process.env.E2E_API_URL ?? 'http://localhost:3000';
+/** Timesheets are parked (Boond runs them, ADR 0010); their tests run only when the feature is on. */
+export const TIMESHEETS_ON = process.env.EXPO_PUBLIC_FEATURE_TIMESHEETS === 'true';
+
+/**
+ * The app is French by default. Tests that read English labels first set the user's language through
+ * the API (the app applies the profile language at sign-in).
+ */
+export async function setUserLocale(email: string, locale: 'fr' | 'en') {
+  const login = await fetch(`${API}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: PASSWORD }),
+  });
+  const { accessToken } = (await login.json()) as { accessToken?: string };
+  if (!accessToken) throw new Error(`Cannot sign in ${email} to set the locale`);
+  await fetch(`${API}/api/v1/me`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ locale }),
+  });
+}
 
 /** Signs in on the PWA and accepts the privacy notice if shown. */
-export async function appLogin(page: Page, email: string) {
+export async function appLogin(page: Page, email: string, locale: 'fr' | 'en' = 'en') {
+  await setUserLocale(email, locale);
   await page.goto('/login');
   await page.getByLabel('Email').first().fill(email);
   await page

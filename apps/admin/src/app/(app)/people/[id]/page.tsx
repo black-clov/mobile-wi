@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ENTITIES, PERSON_STATUSES, updatePersonSchema } from '@wirky/shared';
-import { Check, Mail, Paperclip, Pencil, Trash2, Upload } from 'lucide-react';
+import { Check, Mail, MessagesSquare, Paperclip, Pencil, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
@@ -11,6 +11,7 @@ import { BackLink } from '@/components/back-link';
 import { DateText, Money } from '@/components/format';
 import { Empty, ErrorState, Loading } from '@/components/states';
 import { StatusBadge } from '@/components/status-badge';
+import { WelcomeSection } from '@/components/welcome-section';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardHeader, HeroCard } from '@/components/ui/card';
@@ -21,6 +22,7 @@ import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { useI18n } from '@/i18n';
 import { client, errorMessage, http, openFile, unwrap, uploadFile } from '@/lib/api';
 import { useCan } from '@/lib/auth';
+import { TIMESHEETS_ENABLED } from '@/lib/features';
 import { fmtDate, fmtNumber, initials } from '@/lib/format';
 import { useDeliveryManagers, useDocumentTypes, useTemplates } from '@/lib/lookups';
 import type { PersonDetail } from '@/lib/types';
@@ -528,26 +530,36 @@ export default function PersonPage() {
         <CardHeader
           title={t('people.profile')}
           actions={
-            can('people.edit') &&
-            !editing && (
-              <>
-                {!p.invitationAccepted && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => invite.mutate()}
-                    loading={invite.isPending}
-                  >
-                    <Mail className="size-4" aria-hidden />
-                    {t('people.resendInvite')}
+            <>
+              {can('messages.view') && !editing && (
+                <Link
+                  href={`/messages/${p.id}`}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-full border-[1.5px] border-accent bg-surface px-3 text-sm font-semibold text-accent-text hover:bg-accent-soft max-md:min-h-11"
+                >
+                  <MessagesSquare className="size-4" aria-hidden />
+                  {t('msg.write', { name: p.firstName })}
+                </Link>
+              )}
+              {can('people.edit') && !editing && (
+                <>
+                  {!p.invitationAccepted && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => invite.mutate()}
+                      loading={invite.isPending}
+                    >
+                      <Mail className="size-4" aria-hidden />
+                      {t('people.resendInvite')}
+                    </Button>
+                  )}
+                  <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+                    <Pencil className="size-4" aria-hidden />
+                    {t('common.edit')}
                   </Button>
-                )}
-                <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
-                  <Pencil className="size-4" aria-hidden />
-                  {t('common.edit')}
-                </Button>
-              </>
-            )
+                </>
+              )}
+            </>
           }
         />
         <CardBody>
@@ -623,9 +635,11 @@ export default function PersonPage() {
         )}
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <WelcomeSection personId={p.id} />
+
+      <div className={TIMESHEETS_ENABLED ? 'grid gap-6 xl:grid-cols-2' : 'grid gap-6'}>
         <Onboarding personId={p.id} />
-        <PersonTimesheets personId={p.id} />
+        {TIMESHEETS_ENABLED && <PersonTimesheets personId={p.id} />}
       </div>
       {can('people.documents') && <Documents personId={p.id} />}
       {can('audit.view') && (

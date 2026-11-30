@@ -4,9 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Clock, House, User } from '@/components/icons';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { features } from '@/lib/features';
 
 /** Screens that live inside the tab layout (so the bar stays visible) but have no tab of their own. */
 const HIDDEN = [
+  'first-day',
+  'feed/index',
+  'feed/[id]',
+  'messages',
+  'mission',
   'timesheets/[id]',
   'timesheets/history',
   'notifications',
@@ -16,8 +22,8 @@ const HIDDEN = [
 ];
 
 /**
- * Bottom tabs (section 5.1): Home · Timesheet · Profile in Release 1.
- * Requests (R2) and Missions (R3) are added when those modules exist. Candidates have no timesheet.
+ * Bottom tabs (V1 intranet): Accueil · Profil in step 1; Requests, Events, Community and My HR are added
+ * with steps 2 and 3. The timesheet tab is parked behind a feature flag.
  * Dark bar with a yellow active item, like the WIRKY Group website navigation.
  */
 export default function TabsLayout() {
@@ -25,7 +31,7 @@ export default function TabsLayout() {
   const { status, user } = useAuth();
   if (status === 'loading') return <Loading />;
   if (status !== 'signedIn' || !user) return <Redirect href="/login" />;
-  const isConsultant = user.roles.includes('consultant');
+  const isCollaborator = user.roles.includes('collaborator');
 
   return (
     <Tabs
@@ -56,7 +62,8 @@ export default function TabsLayout() {
         name="timesheet"
         options={{
           title: t('tabs.timesheet'),
-          href: isConsultant ? undefined : null,
+          // Parked: timesheets run in BoondManager (ADR 0010). Shown only with EXPO_PUBLIC_FEATURE_TIMESHEETS=true.
+          href: isCollaborator && features.timesheets ? undefined : null,
           tabBarIcon: ({ color }) => <Clock color={color} size={26} />,
         }}
       />

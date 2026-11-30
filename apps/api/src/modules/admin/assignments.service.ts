@@ -177,7 +177,7 @@ export class AssignmentsService {
       if (input.status === 'active') {
         await t.person.updateMany({
           where: { id: input.personId, status: 'onboarding' },
-          data: { status: 'consultant' },
+          data: { status: 'active' },
         });
       }
       await this.audit.log(

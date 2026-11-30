@@ -59,6 +59,8 @@ const meSchema = z.object({
   }),
   deletionRequestedAt: z.string().nullable(),
   totpEnabled: z.boolean(),
+  /** Staff only: note shown to the people they follow (welcome screen). */
+  welcomeNote: z.string().nullable(),
 });
 
 const homeSchema = z.object({
@@ -125,7 +127,7 @@ export class MeService {
       email: u.email,
       locale: u.locale,
       roles,
-      isStaff: roles.some((r) => !['candidate', 'consultant'].includes(r)),
+      isStaff: roles.some((r) => r !== 'collaborator'),
       firstName: names?.firstName ?? '',
       lastName: names?.lastName ?? '',
       phone: u.person?.phone ?? u.staffProfile?.phone ?? null,
@@ -148,6 +150,7 @@ export class MeService {
       },
       deletionRequestedAt: u.deletionRequestedAt?.toISOString() ?? null,
       totpEnabled: u.totpEnabled,
+      welcomeNote: u.staffProfile?.welcomeNote ?? null,
     };
   }
 
@@ -161,6 +164,12 @@ export class MeService {
       if (input.locale) data.locale = input.locale;
       if (input.notificationPrefs) data.notificationPrefs = input.notificationPrefs;
       await tx.user.update({ where: { id: userId }, data });
+      if (input.welcomeNote !== undefined && u.staffProfile) {
+        await tx.staffProfile.update({
+          where: { id: u.staffProfile.id },
+          data: { welcomeNote: input.welcomeNote },
+        });
+      }
       if (input.phone !== undefined) {
         if (u.person)
           await tx.person.update({ where: { id: u.person.id }, data: { phone: input.phone } });
@@ -336,14 +345,14 @@ export class MeController {
   }
 
   @Get('home')
-  @Roles('consultant', 'candidate')
+  @Roles('collaborator')
   @ApiZodResponse(homeSchema)
   home(@CurrentUser() user: AuthUser, @ReqLocale() locale: 'fr' | 'en') {
     return this.me.home(user, locale);
   }
 
   @Get('assignments')
-  @Roles('consultant')
+  @Roles('collaborator')
   @ApiZodResponse(
     z.array(
       z.object({

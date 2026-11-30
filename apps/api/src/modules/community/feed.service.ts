@@ -1,0 +1,254 @@
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import type { Prisma, ReactionKind } from '@prisma/client';
+import { REACTION_KINDS, type CreatePostInput } from '@wirky/shared';
+import { AuditService } from '../../common/audit';
+import { hasRole, type AuthUser } from '../../common/auth';
+import { PrismaService } from '../../common/prisma.service';
+import { StorageService } from '../../common/storage.service';
+import { fullName, notFound } from '../../common/util';
+import { FilesService } from '../documents/files.service';
+import { NotificationsService } from '../notifications/notifications.service';
+
+const postInclude = {
+  author: { include: { staffProfile: true } },
+  subjectPerson: true,
+  photo: true,
+  reactions: { select: { kind: true, userId: true } },
+  _count: { select: { comments: { where: { hiddenAt: null } } } },
+} satisfies Prisma.PostInclude;
+
+type PostWithRelations = Prisma.PostGetPayload<{ include: typeof postInclude }>;
+
+const userInclude = { staffProfile: true, person: true } satisfies Prisma.UserInclude;
+type UserWithProfile = Prisma.UserGetPayload<{ include: typeof userInclude }>;
+
+/** Display name and one-line description of a member ("Youssef A. · Delivery manager"). */
+function member(u: UserWithProfile | null) {
+  if (!u) return { userId: null, name: 'WIRKY', subtitle: null };
+  const profile = u.staffProfile ?? u.person;
+  const subtitle = u.staffProfile?.jobTitle ?? u.person?.jobTitle ?? u.person?.team ?? null;
+  return { userId: u.id, name: fullName(profile) || u.email, subtitle };
+}
+
+const isModerator = (user: AuthUser) => hasRole(user, 'hr', 'super_admin');
+
+/**
+ * Step 1 · company feed (V1 intranet, screens 3–4): staff publish, everyone reacts and comments.
+ * New-joiner posts need recorded consent; HR can hide posts and comments.
+ */
+@Injectable()
+export class FeedService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+    private readonly files: FilesService,
+    private readonly notifications: NotificationsService,
+    private readonly audit: AuditService,
+  ) {}
+
+  private async view(p: PostWithRelations, viewerId: string) {
+    const counts = Object.fromEntries(REACTION_KINDS.map((k) => [k, 0])) as Record<
+      ReactionKind,
+      number
+    >;
+    for (const r of p.reactions) counts[r.kind]++;
+    return {
+      id: p.id,
+      kind: p.kind,
+      title: p.title,
+      body: p.body,
+      author: p.author
+        ? member({ ...p.author, person: null })
+        : { userId: null, name: 'WIRKY', subtitle: null },
+      subject: p.subjectPerson
+        ? {
+            personId: p.subjectPerson.id,
+            name: fullName(p.subjectPerson),
+            firstName: p.subjectPerson.firstName,
+          }
+        : null,
+      photoUrl: p.photo ? await this.storage.presignGet(p.photo.storageKey) : null,
+      publishedAt: p.publishedAt.toISOString(),
+      hidden: !!p.hiddenAt,
+      reactions: counts,
+      reactionTotal: p.reactions.length,
+      myReactions: p.reactions.filter((r) => r.userId === viewerId).map((r) => r.kind),
+      commentCount: p._count.comments,
+    };
+  }
+
+  async list(user: AuthUser, cursor: string | undefined, limit: number, includeHidden = false) {
+    const rows = await this.prisma.post.findMany({
+      where: includeHidden && isModerator(user) ? {} : { hiddenAt: null },
+      include: postInclude,
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+    const hasMore = rows.length > limit;
+    const data = await Promise.all(
+      (hasMore ? rows.slice(0, limit) : rows).map((p) => this.view(p, user.userId)),
+    );
+    return { data, nextCursor: hasMore ? data[data.length - 1]!.id : null };
+  }
+
+  private async loadVisible(user: AuthUser, id: string) {
+    const post = await this.prisma.post.findUnique({ where: { id }, include: postInclude });
+    if (!post || (post.hiddenAt && !isModerator(user))) throw notFound('Post');
+    return post;
+  }
+
+  async get(user: AuthUser, id: string) {
+    const post = await this.loadVisible(user, id);
+    const comments = await this.prisma.postComment.findMany({
+      where: { postId: id, ...(isModerator(user) ? {} : { hiddenAt: null }) },
+      include: { author: { include: userInclude } },
+      orderBy: { createdAt: 'asc' },
+      take: 500,
+    });
+    return {
+      ...(await this.view(post, user.userId)),
+      comments: comments.map((c) => ({
+        id: c.id,
+        body: c.body,
+        author: member(c.author),
+        createdAt: c.createdAt.toISOString(),
+        hidden: !!c.hiddenAt,
+        mine: c.authorId === user.userId,
+      })),
+    };
+  }
+
+  /** Toggles one reaction of the current user (one of each kind at most). */
+  async react(user: AuthUser, id: string, kind: ReactionKind) {
+    await this.loadVisible(user, id);
+    const existing = await this.prisma.postReaction.findUnique({
+      where: { postId_userId_kind: { postId: id, userId: user.userId, kind } },
+    });
+    if (existing) await this.prisma.postReaction.delete({ where: { id: existing.id } });
+    else {
+      await this.prisma.postReaction
+        .create({ data: { postId: id, userId: user.userId, kind } })
+        .catch((e: { code?: string }) => {
+          if (e.code !== 'P2002') throw e; // double tap: already there
+        });
+    }
+    const post = await this.prisma.post.findUniqueOrThrow({ where: { id }, include: postInclude });
+    return this.view(post, user.userId);
+  }
+
+  async comment(user: AuthUser, id: string, body: string) {
+    const post = await this.loadVisible(user, id);
+    const c = await this.prisma.postComment.create({
+      data: { postId: id, authorId: user.userId, body },
+    });
+    // Tell the welcomed person that someone wrote to them (in-app only; they can mute it).
+    if (post.subjectPerson && post.subjectPerson.userId !== user.userId) {
+      const author = await this.prisma.user.findUniqueOrThrow({
+        where: { id: user.userId },
+        include: userInclude,
+      });
+      const name = member(author).name;
+      await this.notifications.notify(post.subjectPerson.userId, 'post_comment', {
+        fr: { title: 'Nouveau message de bienvenue', body: `${name} : ${body.slice(0, 120)}` },
+        en: { title: 'New welcome message', body: `${name}: ${body.slice(0, 120)}` },
+        link: `/feed/${id}`,
+      });
+    }
+    return { id: c.id };
+  }
+
+  // ───── Staff: publish and moderate ─────
+
+  async create(user: AuthUser, input: CreatePostInput, ip: string | null) {
+    let subjectUserId: string | null = null;
+    if (input.subjectPersonId) {
+      const subject = await this.prisma.person.findUnique({ where: { id: input.subjectPersonId } });
+      if (!subject || subject.deletedAt) throw notFound('Person');
+      subjectUserId = subject.userId;
+    }
+    if (input.photoFileId)
+      await this.files.confirm(input.photoFileId, user.userId, ['image/jpeg', 'image/png']);
+    const now = new Date();
+    const post = await this.prisma.post.create({
+      data: {
+        kind: input.kind,
+        authorId: user.userId,
+        title: input.title ?? null,
+        body: input.body,
+        subjectPersonId: input.subjectPersonId ?? null,
+        photoFileId: input.photoFileId ?? null,
+        consentRecordedById: input.kind === 'new_joiner' ? user.userId : null,
+        consentRecordedAt: input.kind === 'new_joiner' ? now : null,
+      },
+    });
+    await this.audit.log({
+      actorType: 'user',
+      actorId: user.userId,
+      action: 'post.publish',
+      entity: 'post',
+      entityId: post.id,
+      ip,
+      after: { ...input, body: undefined },
+    });
+    if (input.kind === 'new_joiner' && subjectUserId) {
+      await this.notifications.notify(subjectUserId, 'welcome_post', {
+        fr: {
+          title: 'Toute l’équipe vous souhaite la bienvenue',
+          body: 'Votre annonce de bienvenue est publiée.',
+        },
+        en: { title: 'The whole team welcomes you', body: 'Your welcome post is live.' },
+        link: `/feed/${post.id}`,
+      });
+    }
+    return this.get(user, post.id);
+  }
+
+  async moderatePost(user: AuthUser, id: string, hidden: boolean) {
+    const post = await this.prisma.post.findUnique({ where: { id } });
+    if (!post) throw notFound('Post');
+    await this.prisma.post.update({
+      where: { id },
+      data: { hiddenAt: hidden ? new Date() : null, hiddenById: hidden ? user.userId : null },
+    });
+    await this.audit.log({
+      actorType: 'user',
+      actorId: user.userId,
+      action: hidden ? 'post.hide' : 'post.unhide',
+      entity: 'post',
+      entityId: id,
+    });
+    return this.get(user, id);
+  }
+
+  async moderateComment(user: AuthUser, commentId: string, hidden: boolean) {
+    const c = await this.prisma.postComment.findUnique({ where: { id: commentId } });
+    if (!c) throw notFound('Comment');
+    await this.prisma.postComment.update({
+      where: { id: commentId },
+      data: { hiddenAt: hidden ? new Date() : null, hiddenById: hidden ? user.userId : null },
+    });
+    await this.audit.log({
+      actorType: 'user',
+      actorId: user.userId,
+      action: hidden ? 'comment.hide' : 'comment.unhide',
+      entity: 'post_comment',
+      entityId: commentId,
+      after: { postId: c.postId },
+    });
+    return { id: commentId, hidden };
+  }
+
+  /** Authors can delete their own comment; moderators can hide any comment. */
+  async deleteOwnComment(user: AuthUser, commentId: string) {
+    const c = await this.prisma.postComment.findUnique({ where: { id: commentId } });
+    if (!c || c.hiddenAt) throw notFound('Comment');
+    if (c.authorId !== user.userId)
+      throw new ForbiddenException({ title: 'You can only delete your own comments' });
+    await this.prisma.postComment.update({
+      where: { id: commentId },
+      data: { hiddenAt: new Date(), hiddenById: user.userId },
+    });
+    return { id: commentId, deleted: true };
+  }
+}

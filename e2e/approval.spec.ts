@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { appLogin, linkFrom, waitForMail } from './helpers';
+import { appLogin, linkFrom, TIMESHEETS_ON, waitForMail } from './helpers';
+
+test.skip(!TIMESHEETS_ON, 'Timesheets are parked (ADR 0010)');
 
 const KARIM = 'karim.approver@atlasbank.wirky.test';
 
@@ -9,7 +11,7 @@ test.describe.serial('client approval by email link (TS-05..TS-07)', () => {
     page,
     browser,
   }) => {
-    await appLogin(page, 'salma.consultant@wirky.test');
+    await appLogin(page, 'salma.benali@wirky.test');
     await page.goto('/timesheets/history');
     await page
       .getByRole('button', { name: /Rejected/ })
