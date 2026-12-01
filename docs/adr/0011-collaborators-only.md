@@ -25,5 +25,9 @@ managers and super admins.
 
 ## Consequences
 
-People move from `onboarding` to `active` when HR changes their status (or when an assignment starts, if timesheets
-are switched back on). An automatic switch on the first day can be added once WIRKY confirms the rule.
+A new hire moves from `onboarding` to `active` automatically the day after their first day (scheduled job
+`people.activate-new-hires`, hourly and idempotent). The arrival date is the first-day plan, else the onboarding
+checklist, else the hire date. Home shows the welcome screen up to and including the first day (with a "first
+day" message that day), then the feed, where an onboarding card stays while documents are missing. HR can still
+change the status by hand, for example to move an arrival. Long-standing collaborators never see the welcome
+screen.

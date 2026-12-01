@@ -13,6 +13,7 @@ const SCHEDULES: { name: string; every: number }[] = [
   { name: 'timesheets.reminders', every: 15 * 60_000 }, // TS-09
   { name: 'timesheets.escalations', every: 60 * 60_000 }, // TS-08
   { name: 'documents.expiry-reminders', every: 6 * 60 * 60_000 }, // DO-05
+  { name: 'people.activate-new-hires', every: 60 * 60_000 }, // ADR 0011: new hire → active after day one
 ];
 
 /** The `worker` process: same code as the API, consumes the queue and runs schedules (section 12.1). */

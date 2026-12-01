@@ -1087,6 +1087,14 @@
                     "welcomeNote": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "backupUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "awayUntil": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1104,7 +1112,9 @@
                     "privacy",
                     "deletionRequestedAt",
                     "totpEnabled",
-                    "welcomeNote"
+                    "welcomeNote",
+                    "backupUserId",
+                    "awayUntil"
                   ],
                   "additionalProperties": false
                 }
@@ -1159,7 +1169,9 @@
                             "onboarding_complete",
                             "welcome_post",
                             "post_comment",
-                            "hr_message"
+                            "hr_message",
+                            "request_new",
+                            "request_update"
                           ]
                         }
                       }
@@ -1169,6 +1181,18 @@
                     "nullable": true,
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "backupUserId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "awayUntil": {
+                    "nullable": true,
+                    "format": "date",
+                    "example": "2026-12-08",
+                    "type": "string"
                   }
                 }
               }
@@ -1310,6 +1334,14 @@
                     "welcomeNote": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "backupUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "awayUntil": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -1327,7 +1359,9 @@
                     "privacy",
                     "deletionRequestedAt",
                     "totpEnabled",
-                    "welcomeNote"
+                    "welcomeNote",
+                    "backupUserId",
+                    "awayUntil"
                   ],
                   "additionalProperties": false
                 }
@@ -8172,6 +8206,15 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "arrival": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "before",
+                        "today",
+                        "after"
+                      ]
+                    },
                     "hrContact": {
                       "nullable": true,
                       "type": "object",
@@ -8240,6 +8283,7 @@
                     "jobTitle",
                     "team",
                     "startDate",
+                    "arrival",
                     "hrContact",
                     "onboarding",
                     "hasFirstDayPlan"
@@ -8487,12 +8531,16 @@
                               },
                               "clap": {
                                 "type": "number"
+                              },
+                              "love": {
+                                "type": "number"
                               }
                             },
                             "required": [
                               "congrats",
                               "welcome",
-                              "clap"
+                              "clap",
+                              "love"
                             ],
                             "additionalProperties": false
                           },
@@ -8506,7 +8554,8 @@
                               "enum": [
                                 "congrats",
                                 "welcome",
-                                "clap"
+                                "clap",
+                                "love"
                               ]
                             }
                           },
@@ -8660,12 +8709,16 @@
                         },
                         "clap": {
                           "type": "number"
+                        },
+                        "love": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "congrats",
                         "welcome",
-                        "clap"
+                        "clap",
+                        "love"
                       ],
                       "additionalProperties": false
                     },
@@ -8679,7 +8732,8 @@
                         "enum": [
                           "congrats",
                           "welcome",
-                          "clap"
+                          "clap",
+                          "love"
                         ]
                       }
                     },
@@ -8798,7 +8852,8 @@
                     "enum": [
                       "congrats",
                       "welcome",
-                      "clap"
+                      "clap",
+                      "love"
                     ]
                   }
                 },
@@ -8899,12 +8954,16 @@
                         },
                         "clap": {
                           "type": "number"
+                        },
+                        "love": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "congrats",
                         "welcome",
-                        "clap"
+                        "clap",
+                        "love"
                       ],
                       "additionalProperties": false
                     },
@@ -8918,7 +8977,8 @@
                         "enum": [
                           "congrats",
                           "welcome",
-                          "clap"
+                          "clap",
+                          "love"
                         ]
                       }
                     },
@@ -9094,12 +9154,40 @@
                         "jobTitle": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "backup": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "userId": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "jobTitle": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "name",
+                            "jobTitle"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "awayUntil": {
+                          "nullable": true,
+                          "type": "string"
                         }
                       },
                       "required": [
                         "userId",
                         "name",
-                        "jobTitle"
+                        "jobTitle",
+                        "backup",
+                        "awayUntil"
                       ],
                       "additionalProperties": false
                     },
@@ -9439,12 +9527,16 @@
                         },
                         "clap": {
                           "type": "number"
+                        },
+                        "love": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "congrats",
                         "welcome",
-                        "clap"
+                        "clap",
+                        "love"
                       ],
                       "additionalProperties": false
                     },
@@ -9458,7 +9550,8 @@
                         "enum": [
                           "congrats",
                           "welcome",
-                          "clap"
+                          "clap",
+                          "love"
                         ]
                       }
                     },
@@ -9673,12 +9766,16 @@
                         },
                         "clap": {
                           "type": "number"
+                        },
+                        "love": {
+                          "type": "number"
                         }
                       },
                       "required": [
                         "congrats",
                         "welcome",
-                        "clap"
+                        "clap",
+                        "love"
                       ],
                       "additionalProperties": false
                     },
@@ -9692,7 +9789,8 @@
                         "enum": [
                           "congrats",
                           "welcome",
-                          "clap"
+                          "clap",
+                          "love"
                         ]
                       }
                     },
@@ -9885,6 +9983,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "hireDate": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "plan": {
                       "nullable": true,
                       "type": "object",
@@ -9957,6 +10059,7 @@
                     "jobTitle",
                     "team",
                     "hrContactId",
+                    "hireDate",
                     "plan"
                   ],
                   "additionalProperties": false
@@ -10091,6 +10194,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "hireDate": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "plan": {
                       "nullable": true,
                       "type": "object",
@@ -10163,6 +10270,7 @@
                     "jobTitle",
                     "team",
                     "hrContactId",
+                    "hireDate",
                     "plan"
                   ],
                   "additionalProperties": false
@@ -10216,6 +10324,12 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "hireDate": {
+                    "nullable": true,
+                    "format": "date",
+                    "example": "2026-12-08",
+                    "type": "string"
                   }
                 }
               }
@@ -10239,6 +10353,10 @@
                       "type": "string"
                     },
                     "hrContactId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hireDate": {
                       "nullable": true,
                       "type": "string"
                     },
@@ -10314,6 +10432,7 @@
                     "jobTitle",
                     "team",
                     "hrContactId",
+                    "hireDate",
                     "plan"
                   ],
                   "additionalProperties": false
@@ -10372,12 +10491,40 @@
                               "jobTitle": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "backup": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "userId": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "jobTitle": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "userId",
+                                  "name",
+                                  "jobTitle"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "awayUntil": {
+                                "nullable": true,
+                                "type": "string"
                               }
                             },
                             "required": [
                               "userId",
                               "name",
-                              "jobTitle"
+                              "jobTitle",
+                              "backup",
+                              "awayUntil"
                             ],
                             "additionalProperties": false
                           },
@@ -10474,12 +10621,40 @@
                         "jobTitle": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "backup": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "userId": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "jobTitle": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "userId",
+                            "name",
+                            "jobTitle"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "awayUntil": {
+                          "nullable": true,
+                          "type": "string"
                         }
                       },
                       "required": [
                         "userId",
                         "name",
-                        "jobTitle"
+                        "jobTitle",
+                        "backup",
+                        "awayUntil"
                       ],
                       "additionalProperties": false
                     },
@@ -10668,6 +10843,3659 @@
         ],
         "tags": [
           "admin: messages"
+        ]
+      }
+    },
+    "/api/v1/me/request-types": {
+      "get": {
+        "operationId": "MyRequests_catalogue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "hr",
+                          "admin",
+                          "it"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "instantDocument": {
+                        "type": "boolean"
+                      },
+                      "askDate": {
+                        "type": "boolean"
+                      },
+                      "popular": {
+                        "type": "boolean"
+                      },
+                      "steps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "category",
+                      "label",
+                      "description",
+                      "instantDocument",
+                      "askDate",
+                      "popular",
+                      "steps"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/me/requests": {
+      "get": {
+        "operationId": "MyRequests_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "reference": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "hr",
+                              "admin",
+                              "it"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "category",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "done",
+                          "rejected",
+                          "cancelled"
+                        ]
+                      },
+                      "step": {
+                        "type": "number"
+                      },
+                      "steps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "details": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "date": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "docLocale": {
+                        "type": "string",
+                        "enum": [
+                          "fr",
+                          "en"
+                        ]
+                      },
+                      "hasDocument": {
+                        "type": "boolean"
+                      },
+                      "person": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "assignee": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "userId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "userId",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string"
+                      },
+                      "closedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "reference",
+                      "type",
+                      "status",
+                      "step",
+                      "steps",
+                      "details",
+                      "date",
+                      "docLocale",
+                      "hasDocument",
+                      "person",
+                      "assignee",
+                      "createdAt",
+                      "updatedAt",
+                      "closedAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      },
+      "post": {
+        "operationId": "MyRequests_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "typeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "details": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "date": {
+                    "format": "date",
+                    "example": "2026-12-08",
+                    "type": "string"
+                  },
+                  "docLocale": {
+                    "default": "fr",
+                    "type": "string",
+                    "enum": [
+                      "fr",
+                      "en"
+                    ]
+                  }
+                },
+                "required": [
+                  "typeId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/me/requests/{id}": {
+      "get": {
+        "operationId": "MyRequests_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/me/requests/{id}/comments": {
+      "post": {
+        "operationId": "MyRequests_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/me/requests/{id}/cancel": {
+      "post": {
+        "operationId": "MyRequests_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/me/requests/{id}/document": {
+      "get": {
+        "operationId": "MyRequests_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests": {
+      "get": {
+        "operationId": "AdminRequests_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "done",
+                "rejected",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "hr",
+                "admin",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "mine",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "reference": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "category": {
+                                "type": "string",
+                                "enum": [
+                                  "hr",
+                                  "admin",
+                                  "it"
+                                ]
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code",
+                              "category",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "done",
+                              "rejected",
+                              "cancelled"
+                            ]
+                          },
+                          "step": {
+                            "type": "number"
+                          },
+                          "steps": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "details": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "date": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "docLocale": {
+                            "type": "string",
+                            "enum": [
+                              "fr",
+                              "en"
+                            ]
+                          },
+                          "hasDocument": {
+                            "type": "boolean"
+                          },
+                          "person": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "assignee": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "closedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reference",
+                          "type",
+                          "status",
+                          "step",
+                          "steps",
+                          "details",
+                          "date",
+                          "docLocale",
+                          "hasDocument",
+                          "person",
+                          "assignee",
+                          "createdAt",
+                          "updatedAt",
+                          "closedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "openCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "openCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}": {
+      "get": {
+        "operationId": "AdminRequests_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/advance": {
+      "post": {
+        "operationId": "AdminRequests_advance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/reject": {
+      "post": {
+        "operationId": "AdminRequests_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/assign": {
+      "post": {
+        "operationId": "AdminRequests_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assigneeId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "assigneeId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/comments": {
+      "post": {
+        "operationId": "AdminRequests_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/document": {
+      "post": {
+        "operationId": "AdminRequests_attach",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "fileId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      },
+      "get": {
+        "operationId": "AdminRequests_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/requests/{id}/generate": {
+      "post": {
+        "operationId": "AdminRequests_generate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "reference": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "hr",
+                            "admin",
+                            "it"
+                          ]
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "category",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "rejected",
+                        "cancelled"
+                      ]
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "details": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "date": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "docLocale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "hasDocument": {
+                      "type": "boolean"
+                    },
+                    "person": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "assignee": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "closedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "note": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "actor": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "staff": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "staff"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "step",
+                          "note",
+                          "createdAt",
+                          "actor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "attestationGaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "reference",
+                    "type",
+                    "status",
+                    "step",
+                    "steps",
+                    "details",
+                    "date",
+                    "docLocale",
+                    "hasDocument",
+                    "person",
+                    "assignee",
+                    "createdAt",
+                    "updatedAt",
+                    "closedAt",
+                    "events",
+                    "attestationGaps"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/request-types": {
+      "get": {
+        "operationId": "AdminRequests_types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "hr",
+                          "admin",
+                          "it"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "instantDocument": {
+                        "type": "boolean"
+                      },
+                      "askDate": {
+                        "type": "boolean"
+                      },
+                      "popular": {
+                        "type": "boolean"
+                      },
+                      "steps": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "labelFr": {
+                        "type": "string"
+                      },
+                      "labelEn": {
+                        "type": "string"
+                      },
+                      "descriptionFr": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "handlerRole": {
+                        "type": "string",
+                        "enum": [
+                          "collaborator",
+                          "recruiter",
+                          "hr",
+                          "delivery_manager",
+                          "finance",
+                          "super_admin"
+                        ]
+                      },
+                      "active": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "category",
+                      "label",
+                      "description",
+                      "instantDocument",
+                      "askDate",
+                      "popular",
+                      "steps",
+                      "labelFr",
+                      "labelEn",
+                      "descriptionFr",
+                      "descriptionEn",
+                      "handlerRole",
+                      "active"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/request-types/{id}": {
+      "patch": {
+        "operationId": "AdminRequests_updateType",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "labelFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "labelEn": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "instantDocument": {
+                    "type": "boolean"
+                  },
+                  "popular": {
+                    "type": "boolean"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "hr",
+                        "admin",
+                        "it"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "instantDocument": {
+                      "type": "boolean"
+                    },
+                    "askDate": {
+                      "type": "boolean"
+                    },
+                    "popular": {
+                      "type": "boolean"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "labelFr": {
+                      "type": "string"
+                    },
+                    "labelEn": {
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "handlerRole": {
+                      "type": "string",
+                      "enum": [
+                        "collaborator",
+                        "recruiter",
+                        "hr",
+                        "delivery_manager",
+                        "finance",
+                        "super_admin"
+                      ]
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "category",
+                    "label",
+                    "description",
+                    "instantDocument",
+                    "askDate",
+                    "popular",
+                    "steps",
+                    "labelFr",
+                    "labelEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "handlerRole",
+                    "active"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/attestation-settings": {
+      "get": {
+        "operationId": "AdminRequests_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "legalName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "address": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "city": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "registration": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "signatoryName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "signatoryTitle": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "entity": {
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "legalName",
+                      "address",
+                      "city",
+                      "registration",
+                      "signatoryName",
+                      "signatoryTitle",
+                      "id",
+                      "entity"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/admin/attestation-settings/{entity}": {
+      "put": {
+        "operationId": "AdminRequests_saveSettings",
+        "parameters": [
+          {
+            "name": "entity",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "legalName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "address": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "registration": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "signatoryName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "signatoryTitle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "legalName",
+                  "address",
+                  "city",
+                  "signatoryName",
+                  "signatoryTitle"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "legalName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "address": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "city": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "registration": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "signatoryName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "signatoryTitle": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "entity": {
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "legalName",
+                    "address",
+                    "city",
+                    "registration",
+                    "signatoryName",
+                    "signatoryTitle",
+                    "id",
+                    "entity"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: requests"
         ]
       }
     },

@@ -23,8 +23,9 @@ describe('dates', () => {
     expect(eachDay('2026-12-30', '2027-01-02')).toHaveLength(4);
   });
   it('reads date and hour in a time zone', () => {
+    // A zone with a fixed offset (UTC+9, no DST): Morocco's offset depends on the tz data version.
     const now = new Date('2026-12-08T23:30:00Z');
-    expect(todayInZone('Africa/Casablanca', now)).toBe('2026-12-09');
+    expect(todayInZone('Asia/Tokyo', now)).toBe('2026-12-09');
     expect(todayInZone('UTC', now)).toBe('2026-12-08');
     expect(hourInZone('Europe/Lisbon', new Date('2026-12-08T14:05:00Z'))).toBe(14);
   });

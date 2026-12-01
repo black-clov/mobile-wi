@@ -117,7 +117,12 @@ function ProfileForm({
   editable,
 }: {
   personId: string;
-  initial: { jobTitle: string | null; team: string | null; hrContactId: string | null };
+  initial: {
+    jobTitle: string | null;
+    team: string | null;
+    hrContactId: string | null;
+    hireDate: string | null;
+  };
   staff: UserRow[];
   editable: boolean;
 }) {
@@ -126,6 +131,7 @@ function ProfileForm({
   const [jobTitle, setJobTitle] = useState(initial.jobTitle ?? '');
   const [team, setTeam] = useState(initial.team ?? '');
   const [hrContactId, setHrContactId] = useState(initial.hrContactId ?? '');
+  const [hireDate, setHireDate] = useState(initial.hireDate ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -138,6 +144,7 @@ function ProfileForm({
       jobTitle: orNull(jobTitle),
       team: orNull(team),
       hrContactId: orNull(hrContactId),
+      hireDate: orNull(hireDate),
     });
     if (!parsed.success) return setErrors(issuesToErrors(parsed.error.issues));
     setErrors({});
@@ -166,7 +173,7 @@ function ProfileForm({
       </h3>
       <form
         noValidate
-        className="grid gap-4 sm:grid-cols-3"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
@@ -204,8 +211,20 @@ function ProfileForm({
               ))}
           </Select>
         </Field>
+        <Field
+          label={t('welcome.hireDate')}
+          help={t('welcome.hireDateHelp')}
+          error={errors.hireDate}
+        >
+          <Input
+            type="date"
+            value={hireDate}
+            disabled={!editable}
+            onChange={(e) => setHireDate(e.target.value)}
+          />
+        </Field>
         {editable && (
-          <div className="flex flex-col gap-2 sm:col-span-3">
+          <div className="flex flex-col gap-2 sm:col-span-2 lg:col-span-4">
             <FormError message={formError} />
             <FormSuccess message={saved ? t('welcome.profileSaved') : null} />
             <div>

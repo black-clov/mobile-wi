@@ -35,6 +35,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - name: Chromium for PDF rendering (attestations)
+        run: pnpm exec playwright install --with-deps chromium
       - name: Unit and API integration tests (real PostgreSQL, one fresh database per test file)
         run: pnpm test
         env:

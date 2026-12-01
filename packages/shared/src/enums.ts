@@ -102,6 +102,8 @@ export const NOTIFICATION_TYPES = [
   'welcome_post',
   'post_comment',
   'hr_message',
+  'request_new',
+  'request_update',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -133,11 +135,29 @@ export const TIMEZONE_BY_ENTITY: Record<Entity, string> = {
 };
 
 /** Step 1 – feed (V1 intranet). */
+/**
+ * Step 2 · request catalogue areas and request lifecycle. Salary topics (pay dates, advances, payslips)
+ * stay with Finance outside the app (ADR 0012).
+ */
+export const REQUEST_CATEGORIES = ['hr', 'admin', 'it'] as const;
+export type RequestCategory = (typeof REQUEST_CATEGORIES)[number];
+export const REQUEST_STATUSES = ['open', 'done', 'rejected', 'cancelled'] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+/** Staff roles a request type can be routed to. */
+export const REQUEST_HANDLER_ROLES = ['hr', 'super_admin'] as const;
+
 export const POST_KINDS = ['new_joiner', 'announcement', 'general'] as const;
 export type PostKind = (typeof POST_KINDS)[number];
 
-export const REACTION_KINDS = ['congrats', 'welcome', 'clap'] as const;
+export const REACTION_KINDS = ['congrats', 'welcome', 'clap', 'love'] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
+/** How each reaction is shown, like on social media (the word stays as the accessible label). */
+export const REACTION_EMOJI: Record<ReactionKind, string> = {
+  congrats: '🎉',
+  welcome: '👋',
+  clap: '👏',
+  love: '❤️',
+};
 
 /** Roles that can see the company feed: every collaborator (new hires included) and staff. */
 export const FEED_ROLES: readonly RoleCode[] = [

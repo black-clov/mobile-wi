@@ -22,7 +22,7 @@ import { CurrentUser, requirePerson, Roles, type AuthUser } from '../../common/a
 import { Clock } from '../../common/clock';
 import { ReqLocale } from '../../common/locale';
 import { PrismaService } from '../../common/prisma.service';
-import { fullName, iso, isoOrNull } from '../../common/util';
+import { dbDate, fullName, iso, isoOrNull, notFound } from '../../common/util';
 import { ApiZodBody, ApiZodResponse, zod } from '../../common/zod';
 import { AuthModule } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';
@@ -61,6 +61,9 @@ const meSchema = z.object({
   totpEnabled: z.boolean(),
   /** Staff only: note shown to the people they follow (welcome screen). */
   welcomeNote: z.string().nullable(),
+  /** Staff only: backup while away, and until when. */
+  backupUserId: z.string().nullable(),
+  awayUntil: z.string().nullable(),
 });
 
 const homeSchema = z.object({
@@ -151,6 +154,8 @@ export class MeService {
       deletionRequestedAt: u.deletionRequestedAt?.toISOString() ?? null,
       totpEnabled: u.totpEnabled,
       welcomeNote: u.staffProfile?.welcomeNote ?? null,
+      backupUserId: u.staffProfile?.backupUserId ?? null,
+      awayUntil: isoOrNull(u.staffProfile?.awayUntil),
     };
   }
 
@@ -164,11 +169,22 @@ export class MeService {
       if (input.locale) data.locale = input.locale;
       if (input.notificationPrefs) data.notificationPrefs = input.notificationPrefs;
       await tx.user.update({ where: { id: userId }, data });
-      if (input.welcomeNote !== undefined && u.staffProfile) {
-        await tx.staffProfile.update({
-          where: { id: u.staffProfile.id },
-          data: { welcomeNote: input.welcomeNote },
-        });
+      if (u.staffProfile) {
+        const staffData: Prisma.StaffProfileUncheckedUpdateInput = {};
+        if (input.welcomeNote !== undefined) staffData.welcomeNote = input.welcomeNote;
+        if (input.awayUntil !== undefined)
+          staffData.awayUntil = input.awayUntil ? dbDate(input.awayUntil) : null;
+        if (input.backupUserId !== undefined) {
+          if (input.backupUserId) {
+            const backup = await tx.user.findFirst({
+              where: { id: input.backupUserId, isActive: true, staffProfile: { isNot: null } },
+            });
+            if (!backup || backup.id === userId) throw notFound('Backup');
+          }
+          staffData.backupUserId = input.backupUserId;
+        }
+        if (Object.keys(staffData).length)
+          await tx.staffProfile.update({ where: { id: u.staffProfile.id }, data: staffData });
       }
       if (input.phone !== undefined) {
         if (u.person)

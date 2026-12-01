@@ -189,7 +189,7 @@ export default function Profile() {
         <Text style={type.small}>{t('profile.notificationsHelp')}</Text>
         {m.mutableNotificationTypes
           // Staff-only type, and timesheet reminders while timesheets are parked (ADR 0010).
-          .filter((x) => x !== 'document_to_review')
+          .filter((x) => x !== 'document_to_review' && x !== 'request_new')
           .filter((x) => features.timesheets || x !== 'timesheet_reminder')
           .map((nt) => (
             <View

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Clock } from '../../src/common/clock';
 import { bearer, createHarness, type Harness } from './harness';
 
 let h: Harness;
@@ -122,7 +123,7 @@ describe('Step 1 · company feed', () => {
     ]);
     const welcome = res.body.data[0];
     expect(welcome.subject).toMatchObject({ name: 'Yassine Berrada' });
-    expect(welcome.reactions).toEqual({ congrats: 7, welcome: 4, clap: 2 });
+    expect(welcome.reactions).toEqual({ congrats: 7, welcome: 4, clap: 2, love: 3 });
     expect(welcome.commentCount).toBe(3);
     expect(welcome.myReactions).toEqual(['congrats']);
   });
@@ -302,5 +303,37 @@ describe('Step 1 · company feed', () => {
       .set(bearer(admin))
       .expect(200);
     expect(log.body.data.map((e: { action: string }) => e.action)).toContain('post.hide');
+  });
+});
+
+describe('ADR 0011 · a new hire becomes active the day after their first day', () => {
+  it('shows the arrival as before / today, then switches to active automatically', async () => {
+    const clock = h.get(Clock);
+    const salma = await h.login('salma.elamrani@wirky.test');
+    const welcome = async () =>
+      (await h.http().get('/api/v1/me/welcome').set(bearer(salma)).expect(200)).body;
+    const status = async () =>
+      (await h.http().get('/api/v1/me').set(bearer(salma)).expect(200)).body.person.status;
+
+    const before = await welcome();
+    expect(before.arrival).toBe('before');
+    const days = Math.round(
+      (Date.parse(before.startDate) - Date.parse(clock.today())) / 86_400_000,
+    );
+    try {
+      clock.travel(days * 86_400_000);
+      expect((await welcome()).arrival).toBe('today');
+      await h.runJob('people.activate-new-hires');
+      expect(await status()).toBe('onboarding');
+
+      clock.travel(86_400_000);
+      expect((await welcome()).arrival).toBe('after');
+      expect(await h.runJob('people.activate-new-hires')).toMatchObject({ activated: 1 });
+      expect(await status()).toBe('active');
+      // Idempotent: running again changes nothing.
+      expect(await h.runJob('people.activate-new-hires')).toMatchObject({ activated: 0 });
+    } finally {
+      clock.reset();
+    }
   });
 });

@@ -11,6 +11,9 @@ import {
   FileCheck2,
   FileSpreadsheet,
   Gauge,
+  Inbox,
+  Stamp,
+  ListOrdered,
   History,
   LayoutDashboard,
   ListChecks,
@@ -36,6 +39,7 @@ import { fmtDateTime, initials } from '@/lib/format';
 import { TIMESHEETS_ENABLED } from '@/lib/features';
 import { can, type Perm } from '@/lib/roles';
 import { useInbox } from '@/lib/messages';
+import { useRequestQueue } from '@/lib/requests';
 import { logout } from '@/lib/session';
 import { PrivacyGate } from './privacy-gate';
 import { Loading } from './states';
@@ -61,6 +65,7 @@ const MAIN: NavItem[] = [
         } as NavItem,
       ]
     : []),
+  { href: '/requests', label: 'nav.requests', icon: Inbox, perm: 'requests.view' },
   { href: '/messages', label: 'nav.messages', icon: MessagesSquare, perm: 'messages.view' },
   { href: '/feed', label: 'nav.feed', icon: Newspaper, perm: 'feed.manage' },
   { href: '/people', label: 'nav.people', icon: Users, perm: 'people.view' },
@@ -88,6 +93,18 @@ const SETTINGS: NavItem[] = [
     perm: 'templates.manage',
   },
   {
+    href: '/settings/request-types',
+    label: 'nav.requestTypes',
+    icon: ListOrdered,
+    perm: 'requests.settings',
+  },
+  {
+    href: '/settings/attestations',
+    label: 'nav.attestations',
+    icon: Stamp,
+    perm: 'requests.settings',
+  },
+  {
     href: '/settings/email-templates',
     label: 'nav.emailTemplates',
     icon: Mail,
@@ -110,6 +127,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useSession();
   const inbox = useInbox(30_000, can(user?.roles, 'messages.view'));
   const unreadMessages = inbox.data?.unreadTotal ?? 0;
+  const openRequests =
+    useRequestQueue({ status: 'open' }, 30_000, can(user?.roles, 'requests.view')).data
+      ?.openCount ?? 0;
   const link = (item: NavItem) => {
     if (!can(user?.roles, item.perm)) return null;
     const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -127,6 +147,12 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         >
           <Icon className="size-5 shrink-0" aria-hidden />
           <span className="flex-1">{t(item.label)}</span>
+          {item.href === '/requests' && openRequests > 0 && (
+            <span className="grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink">
+              <span aria-hidden>{openRequests > 99 ? '99+' : openRequests}</span>
+              <span className="sr-only">{t('req.openCount', { count: openRequests })}</span>
+            </span>
+          )}
           {item.href === '/messages' && unreadMessages > 0 && (
             <span className="grid min-w-6 place-items-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink">
               <span aria-hidden>{unreadMessages > 99 ? '99+' : unreadMessages}</span>

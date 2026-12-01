@@ -73,6 +73,9 @@ export const updateMeSchema = z.object({
   notificationPrefs: notificationPrefsSchema.optional(),
   /** Staff only: the short message shown to the people they follow (welcome screen). */
   welcomeNote: z.string().trim().max(300).nullable().optional(),
+  /** Staff only: who answers the people they follow while they are away, and until when. */
+  backupUserId: uuid.nullable().optional(),
+  awayUntil: isoDate.nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({
@@ -301,4 +304,41 @@ export const welcomeProfileSchema = z.object({
   jobTitle: z.string().trim().max(120).nullable().optional(),
   team: z.string().trim().max(120).nullable().optional(),
   hrContactId: uuid.nullable().optional(),
+  /** Printed on attestations. */
+  hireDate: isoDate.nullable().optional(),
+});
+
+// ───── Step 2 · requests ─────
+
+export const createRequestSchema = z.object({
+  typeId: uuid,
+  details: z.string().trim().max(2000).optional(),
+  date: isoDate.optional(),
+  docLocale: z.enum(LOCALES).default('fr'),
+});
+export type CreateRequestInput = z.infer<typeof createRequestSchema>;
+
+export const requestCommentSchema = z.object({ body: z.string().trim().min(1).max(2000) });
+export const requestAdvanceSchema = z.object({ note: z.string().trim().max(2000).optional() });
+export const requestRejectSchema = z.object({ reason: z.string().trim().min(1).max(2000) });
+export const requestAssignSchema = z.object({ assigneeId: uuid.nullable() });
+export const requestDocumentSchema = z.object({ fileId: uuid });
+
+export const requestTypeUpdateSchema = z.object({
+  labelFr: z.string().trim().min(1).max(120).optional(),
+  labelEn: z.string().trim().min(1).max(120).optional(),
+  descriptionFr: z.string().trim().max(300).nullable().optional(),
+  descriptionEn: z.string().trim().max(300).nullable().optional(),
+  instantDocument: z.boolean().optional(),
+  popular: z.boolean().optional(),
+  active: z.boolean().optional(),
+});
+
+export const attestationSettingsSchema = z.object({
+  legalName: z.string().trim().min(1).max(160),
+  address: z.string().trim().min(1).max(300),
+  city: z.string().trim().min(1).max(80),
+  registration: z.string().trim().max(200).nullable().optional(),
+  signatoryName: z.string().trim().min(1).max(120),
+  signatoryTitle: z.string().trim().min(1).max(120),
 });

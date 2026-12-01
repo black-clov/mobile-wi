@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { REACTION_KINDS } from '@wirky/shared';
 import { colors, fonts } from '@wirky/design-tokens';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -16,16 +15,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Send } from '@/components/icons';
 import { PostBody, PostMedia } from '@/components/PostCard';
-import {
-  Avatar,
-  BackHeader,
-  Banner,
-  Chip,
-  ErrorView,
-  Loading,
-  styles,
-  type,
-} from '@/components/ui';
+import { ReactionBar } from '@/components/ReactionBar';
+import { Avatar, BackHeader, Banner, ErrorView, Loading, styles, type } from '@/components/ui';
 import { api, errorMessage, unwrap } from '@/lib/api';
 import { feedKey, postKey, type ReactionKind } from '@/lib/community';
 import { formatPostTime, initials } from '@/lib/format';
@@ -60,6 +51,14 @@ export default function PostDetail() {
 
   const react = async (kind: ReactionKind) => {
     setError(null);
+    // Show the change at once; the server answer (or an error) settles it.
+    const had = p.myReactions.includes(kind);
+    qc.setQueryData(postKey(id), {
+      ...p,
+      myReactions: had ? p.myReactions.filter((k) => k !== kind) : [...p.myReactions, kind],
+      reactions: { ...p.reactions, [kind]: p.reactions[kind] + (had ? -1 : 1) },
+      reactionTotal: p.reactionTotal + (had ? -1 : 1),
+    });
     try {
       const updated = await unwrap(
         api.POST('/api/v1/feed/{id}/reactions', { params: { path: { id } }, body: { kind } }),
@@ -67,6 +66,7 @@ export default function PostDetail() {
       qc.setQueryData(postKey(id), { ...p, ...updated });
       void qc.invalidateQueries({ queryKey: feedKey });
     } catch (e) {
+      qc.setQueryData(postKey(id), p);
       setError(errorMessage(e, t('common.error')));
     }
   };
@@ -135,19 +135,7 @@ export default function PostDetail() {
             </View>
           </View>
 
-          <View
-            style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
-            accessibilityRole="toolbar"
-          >
-            {REACTION_KINDS.map((k) => (
-              <Chip
-                key={k}
-                label={`${t(`feed.reactions.${k}`)} · ${p.reactions[k]}`}
-                selected={p.myReactions.includes(k)}
-                onPress={() => void react(k)}
-              />
-            ))}
-          </View>
+          <ReactionBar counts={p.reactions} mine={p.myReactions} onToggle={(k) => void react(k)} />
           {error ? <Banner tone="danger">{error}</Banner> : null}
 
           <Text style={type.label}>{t('feed.comments', { count: p.comments.length })}</Text>

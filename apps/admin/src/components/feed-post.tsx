@@ -1,6 +1,7 @@
 'use client';
 
 import type { operations } from '@wirky/api-client';
+import { REACTION_EMOJI, REACTION_KINDS } from '@wirky/shared';
 import { Eye, EyeOff, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useI18n, type MessageKey } from '@/i18n';
@@ -70,9 +71,18 @@ export function FeedPost({
           ))}
         <p className="whitespace-pre-line text-sm">{post.body}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-          <span>
-            {t('feed.reaction.congrats')} {post.reactions.congrats} · {t('feed.reaction.welcome')}{' '}
-            {post.reactions.welcome} · {t('feed.reaction.clap')} {post.reactions.clap}
+          <span className="inline-flex items-center gap-3">
+            {REACTION_KINDS.map((k) => (
+              <span
+                key={k}
+                className="inline-flex items-center gap-1"
+                title={t(`feed.reaction.${k}`)}
+              >
+                <span aria-hidden>{REACTION_EMOJI[k]}</span>
+                <span className="sr-only">{t(`feed.reaction.${k}`)}</span>
+                <span className="tabular-nums">{post.reactions[k]}</span>
+              </span>
+            ))}
           </span>
           {link ? (
             <Link

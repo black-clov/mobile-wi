@@ -187,3 +187,29 @@ test.describe('HR messaging · back-office inbox', () => {
     expect(thread.messages.at(-1)).toMatchObject({ body: answer, fromStaff: true });
   });
 });
+
+test.describe('Step 2 · back-office request queue', () => {
+  test('the super admin hands over IT equipment; Finance has no request queue', async ({
+    browser,
+  }) => {
+    const admin = await staffLogin(browser, 'super.admin@wirky.test');
+    await admin
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Requests/ })
+      .click();
+    await expect(admin).toHaveURL(/\/requests/);
+    await admin
+      .getByRole('main')
+      .getByRole('link', { name: /D-\d{4}-0042/ })
+      .click();
+    await expect(admin.getByText('Salma Benali').first()).toBeVisible();
+    await admin.getByRole('button', { name: /^Finish: Handed over/ }).click();
+    await expect(admin.getByText('Done').first()).toBeVisible();
+
+    // Salary topics stay with Finance outside the app: no request queue for Finance.
+    const fin = await staffLogin(browser, 'finance@wirky.test');
+    await expect(
+      fin.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /Requests/ }),
+    ).toHaveCount(0);
+  });
+});

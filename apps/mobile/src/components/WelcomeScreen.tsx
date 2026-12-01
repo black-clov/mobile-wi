@@ -39,12 +39,16 @@ export function WelcomeScreen({ data }: { data: Welcome }) {
             <Text
               style={[type.body, { color: colors.textOnDarkMuted, fontSize: 17, lineHeight: 25 }]}
             >
-              {data.startDate
-                ? t(data.jobTitle ? 'welcome.startsOn' : 'welcome.startsOnNoJob', {
-                    date: formatFullDate(data.startDate),
+              {data.arrival === 'today'
+                ? t(data.jobTitle ? 'welcome.firstDayToday' : 'welcome.firstDayTodayNoJob', {
                     job: data.jobTitle,
                   })
-                : t('welcome.noDate')}
+                : data.startDate
+                  ? t(data.jobTitle ? 'welcome.startsOn' : 'welcome.startsOnNoJob', {
+                      date: formatFullDate(data.startDate),
+                      job: data.jobTitle,
+                    })
+                  : t('welcome.noDate')}
             </Text>
           </View>
 

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { colors } from '@wirky/design-tokens';
+import { router, type Href } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,11 +13,20 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Send } from '@/components/icons';
-import { Avatar, BackHeader, Banner, ErrorView, Loading, styles, type } from '@/components/ui';
+import { CalendarDays, FileText, Send } from '@/components/icons';
+import {
+  Avatar,
+  BackHeader,
+  Banner,
+  Button,
+  ErrorView,
+  Loading,
+  styles,
+  type,
+} from '@/components/ui';
 import { api, errorMessage, unwrap } from '@/lib/api';
 import { conversationKey } from '@/lib/community';
-import { formatPostTime, initials } from '@/lib/format';
+import { formatDate, formatPostTime, initials } from '@/lib/format';
 
 /** Messages refresh every few seconds while the screen is open. */
 const POLL_MS = 5000;
@@ -71,8 +81,6 @@ export default function Messages() {
         <BackHeader title={t('messages.title')} />
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
             gap: 12,
             paddingHorizontal: 20,
             paddingBottom: 12,
@@ -80,10 +88,47 @@ export default function Messages() {
             borderBottomColor: colors.border,
           }}
         >
-          <Avatar text={initials(contactName)} />
-          <View style={{ flex: 1 }}>
-            <Text style={type.bodyStrong}>{contactName}</Text>
-            {contact?.jobTitle ? <Text style={type.small}>{contact.jobTitle}</Text> : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Avatar text={initials(contactName)} />
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>{contactName}</Text>
+              {contact?.jobTitle ? <Text style={type.small}>{contact.jobTitle}</Text> : null}
+              {contact?.backup && !contact.awayUntil ? (
+                <Text style={type.small}>
+                  {t('messages.backup', { name: contact.backup.name })}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          {contact?.awayUntil && contact.backup ? (
+            <Banner tone="info">
+              {t('messages.away', {
+                name: contactName.split(' ')[0],
+                date: formatDate(contact.awayUntil),
+                backup: contact.backup.name,
+              })}
+            </Banner>
+          ) : null}
+          {/* Screen 8 shortcuts: request a document, book a call (both are tracked requests). */}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('messages.askDocument')}
+                variant="outline"
+                compact
+                icon={<FileText size={18} color={colors.text} />}
+                onPress={() => router.push('/requests/new?category=hr' as Href)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('messages.bookCall')}
+                variant="outline"
+                compact
+                icon={<CalendarDays size={18} color={colors.text} />}
+                onPress={() => router.push('/requests/new?code=hr_call' as Href)}
+              />
+            </View>
           </View>
         </View>
 
