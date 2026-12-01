@@ -3,8 +3,8 @@
 Collaborator intranet for WIRKY Group (PWA, native later) plus a web back-office for WIRKY staff, in French by
 default. WIRKY already runs timesheets and invoicing in **BoondManager**, so V1 focuses on what Boond doesn't do
 (ADR 0010): **step 1 – welcome and onboarding** (welcome screen, first-day plan, onboarding documents and contracts,
-company feed with welcome posts, reactions and comments, and a private in-app chat with the HR contact) is built; step 2 (requests, attestations, HR contact) and
-step 3 (events, tombola, community) follow. The original Release 1 timesheet module is parked behind a feature flag.
+company feed with welcome posts, reactions and comments, and a private in-app chat with the HR contact) is built; **step 2 – requests** (catalogue in HR, Administration and IT; salary topics stay with Finance outside the app, instant attestation de
+travail, requests tracked step by step, HR contact backup) is built; step 3 (events, tombola, community) follows. The original Release 1 timesheet module is parked behind a feature flag.
 
 | Path                          | What                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
@@ -68,7 +68,8 @@ onboarding at 4 of 6 like the mock-up.
 
 ## Status
 
-**V1 intranet (ADR 0010):** step 1 done (welcome, first day, feed, moderation, in-app HR chat, French default). Steps 2–3 to come.
+**V1 intranet (ADR 0010):** step 1 done (welcome, first day, feed, moderation, in-app HR chat, French default); step 2 done
+(requests, instant attestations, tracking, backup — ADR 0012). Step 3 to come.
 Timesheets: set `EXPO_PUBLIC_FEATURE_TIMESHEETS=true` / `NEXT_PUBLIC_FEATURE_TIMESHEETS=true` to show them again.
 
 ### Original Release 1 milestones (section 15)

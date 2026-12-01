@@ -13,8 +13,8 @@ test.describe('Step 1 · welcome and first day', () => {
     // The checklist summary (content depends on what other tests already uploaded).
     await expect(page.getByText('Avant votre premier jour')).toBeVisible();
     await expect(page.getByText(/Reste à faire|Votre dossier est complet/)).toBeVisible();
-    // A new hire is already a collaborator (ADR 0011): Accueil and Profil tabs, and the feed is one tap away.
-    await expect(page.getByRole('tab')).toHaveCount(2);
+    // A new hire is already a collaborator (ADR 0011): Accueil, Demandes, Profil; the feed is one tap away.
+    await expect(page.getByRole('tab')).toHaveCount(3);
     await page.getByRole('button', { name: /Le fil WIRKY/ }).click();
     await expect(page.getByText(/Souhaitons la bienvenue à/).first()).toBeVisible();
     await page.getByRole('tab', { name: 'Accueil' }).click();
@@ -41,10 +41,21 @@ test.describe('Step 1 · company feed', () => {
         .or(page.getByText('Bienvenue Yassine'))
         .first(),
     ).toBeVisible();
-    const reaction = page.getByRole('radio', { name: /^Bienvenue · \d+$/ });
-    const before = Number((await reaction.textContent())?.split('·')[1]);
+    // Reactions are emojis (👋 = Bienvenue); tapping again removes the reaction.
+    const reaction = page.getByRole('button', { name: /^Bienvenue, \d+$/ });
+    const before = Number((await reaction.getAttribute('aria-label'))?.split(', ')[1]);
+    await expect(reaction).toHaveAttribute('aria-pressed', 'false');
     await reaction.click();
-    await expect(page.getByRole('radio', { name: `Bienvenue · ${before + 1}` })).toBeVisible();
+    const added = page.getByRole('button', { name: `Bienvenue, ${before + 1}` });
+    await expect(added).toHaveAttribute('aria-pressed', 'true');
+    await expect(added).toContainText('👋');
+    await added.click();
+    await expect(page.getByRole('button', { name: `Bienvenue, ${before}` })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await page.getByRole('button', { name: `Bienvenue, ${before}` }).click();
+    await expect(page.getByRole('button', { name: `Bienvenue, ${before + 1}` })).toBeVisible();
 
     const message = `Bienvenue Yassine ! (e2e ${Date.now()})`;
     await page.getByLabel('Écrire un message de bienvenue…').fill(message);

@@ -50,7 +50,12 @@ const memberSchema = z.object({
   name: z.string(),
   subtitle: z.string().nullable(),
 });
-const reactionCounts = z.object({ congrats: z.number(), welcome: z.number(), clap: z.number() });
+const reactionCounts = z.object({
+  congrats: z.number(),
+  welcome: z.number(),
+  clap: z.number(),
+  love: z.number(),
+});
 
 export const postViewSchema = z.object({
   id: z.string(),
@@ -105,6 +110,7 @@ const welcomeSchema = z.object({
   jobTitle: z.string().nullable(),
   team: z.string().nullable(),
   startDate: z.string().nullable(),
+  arrival: z.enum(['before', 'today', 'after']).nullable(),
   hrContact: z
     .object({
       userId: z.string(),
@@ -128,6 +134,7 @@ const adminWelcomeSchema = z.object({
   jobTitle: z.string().nullable(),
   team: z.string().nullable(),
   hrContactId: z.string().nullable(),
+  hireDate: z.string().nullable(),
   plan: planSchema.nullable(),
 });
 
@@ -139,8 +146,14 @@ const messageViewSchema = z.object({
   mine: z.boolean(),
   fromStaff: z.boolean(),
 });
-const contactSchema = z
-  .object({ userId: z.string(), name: z.string(), jobTitle: z.string().nullable() })
+const staffRef = z.object({
+  userId: z.string(),
+  name: z.string(),
+  jobTitle: z.string().nullable(),
+});
+/** The HR contact; awayUntil is set while they are away and their backup answers. */
+const contactSchema = staffRef
+  .extend({ backup: staffRef.nullable(), awayUntil: z.string().nullable() })
   .nullable();
 const myThreadSchema = z.object({ contact: contactSchema, messages: z.array(messageViewSchema) });
 const staffThreadSchema = myThreadSchema.extend({

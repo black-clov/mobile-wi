@@ -1,7 +1,7 @@
 import { colors, fonts } from '@wirky/design-tokens';
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Clock, House, User } from '@/components/icons';
+import { ClipboardList, Clock, House, User } from '@/components/icons';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { features } from '@/lib/features';
@@ -12,6 +12,8 @@ const HIDDEN = [
   'feed/index',
   'feed/[id]',
   'messages',
+  'requests/[id]',
+  'requests/new',
   'mission',
   'timesheets/[id]',
   'timesheets/history',
@@ -22,8 +24,7 @@ const HIDDEN = [
 ];
 
 /**
- * Bottom tabs (V1 intranet): Accueil · Profil in step 1; Requests, Events, Community and My HR are added
- * with steps 2 and 3. The timesheet tab is parked behind a feature flag.
+ * Bottom tabs (V1 intranet): Accueil · Demandes · Profil; Events and Community come with step 3. The timesheet tab is parked behind a feature flag.
  * Dark bar with a yellow active item, like the WIRKY Group website navigation.
  */
 export default function TabsLayout() {
@@ -56,6 +57,14 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.home'),
           tabBarIcon: ({ color }) => <House color={color} size={26} />,
+        }}
+      />
+      <Tabs.Screen
+        name="requests/index"
+        options={{
+          title: t('tabs.requests'),
+          href: isCollaborator ? undefined : null,
+          tabBarIcon: ({ color }) => <ClipboardList color={color} size={26} />,
         }}
       />
       <Tabs.Screen

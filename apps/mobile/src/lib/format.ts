@@ -73,7 +73,10 @@ export function formatFullDate(iso: string) {
 }
 
 /** Post time: "Aujourd'hui, 10:45", "Hier, 18:02" or "12 déc., 09:15". */
-export function formatPostTime(isoDateTime: string, t: (k: string, o?: Record<string, unknown>) => string) {
+export function formatPostTime(
+  isoDateTime: string,
+  t: (k: string, o?: Record<string, unknown>) => string,
+) {
   const d = new Date(isoDateTime);
   const time = new Intl.DateTimeFormat(intl(), { hour: '2-digit', minute: '2-digit' }).format(d);
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();

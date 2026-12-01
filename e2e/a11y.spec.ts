@@ -35,7 +35,14 @@ test('welcome, first day, feed, post, notifications and profile are accessible',
   await page.getByRole('button', { name: 'Dire bienvenue' }).first().click();
   await expect(page.getByLabel('Écrire un message de bienvenue…')).toBeVisible();
   expect(await audit(page), 'post').toEqual([]);
-  for (const path of ['/notifications', '/profile', '/onboarding', '/messages']) {
+  for (const path of [
+    '/notifications',
+    '/profile',
+    '/onboarding',
+    '/messages',
+    '/requests',
+    '/requests/new?category=it',
+  ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await audit(page), path).toEqual([]);

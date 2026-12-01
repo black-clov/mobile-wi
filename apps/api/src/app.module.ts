@@ -17,6 +17,7 @@ import { env } from './config/env';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.controller';
 import { CommunityModule } from './modules/community/community.module';
+import { RequestsModule } from './modules/requests/requests.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
@@ -68,6 +69,7 @@ import { TimesheetsModule } from './modules/timesheets/timesheets.module';
     DocumentsModule,
     AdminModule,
     CommunityModule,
+    RequestsModule,
     HealthModule,
   ],
   providers: [

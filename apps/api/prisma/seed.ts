@@ -838,6 +838,11 @@ async function main() {
       ...reactors
         .slice(0, 2)
         .map((userId) => ({ postId: welcomePost.id, userId, kind: 'clap' as const })),
+      ...[delivery.id, consultants[2]!.userId, consultants[3]!.userId].map((userId) => ({
+        postId: welcomePost.id,
+        userId,
+        kind: 'love' as const,
+      })),
     ],
   });
   await prisma.postComment.createMany({
@@ -899,6 +904,162 @@ async function main() {
         readAt: new Date(),
       },
     ],
+  });
+
+  // ── Step 2 (V1 intranet): request catalogue, attestation details, hire dates, HR backup
+  for (const [i, p] of consultants.entries()) {
+    await prisma.person.update({
+      where: { id: p.id },
+      data: { hireDate: d(addDays(today, -(400 + i * 90))) },
+    });
+  }
+  await prisma.person.update({ where: { id: candidate.id }, data: { hireDate: d(firstDay) } });
+  // Nadia's colleague Leila answers for her when she is away.
+  await prisma.staffProfile.update({
+    where: { userId: nadia.id },
+    data: { backupUserId: hrUser.id },
+  });
+  const toFill = '[à compléter par les RH]';
+  await prisma.attestationSettings.createMany({
+    data: [
+      {
+        entity: 'WIRKY_MA',
+        legalName: 'WIRKY Morocco',
+        address: `Adresse ${toFill}`,
+        city: 'Casablanca',
+        registration: `RC ${toFill} · ICE ${toFill}`,
+        signatoryName: 'Leila Haddad',
+        signatoryTitle: 'Responsable RH',
+      },
+      {
+        entity: 'WIRKY_PT',
+        legalName: 'WIRKY Portugal',
+        address: `Morada ${toFill}`,
+        city: 'Lisboa',
+        registration: `NIPC ${toFill}`,
+        signatoryName: 'Leila Haddad',
+        signatoryTitle: 'Responsable RH',
+      },
+    ],
+  });
+  const sent = { fr: 'Envoyée', en: 'Sent' };
+  const requestTypes: Prisma.RequestTypeCreateManyInput[] = [
+    {
+      code: 'work_certificate',
+      category: 'hr',
+      labelFr: 'Attestation de travail',
+      labelEn: 'Employment certificate',
+      descriptionFr: 'PDF prêt en quelques secondes.',
+      descriptionEn: 'PDF ready in seconds.',
+      instantDocument: true,
+      popular: true,
+      stepsFr: [sent.fr, 'Prête'],
+      stepsEn: [sent.en, 'Ready'],
+    },
+    {
+      code: 'hr_call',
+      category: 'hr',
+      labelFr: 'Rendez-vous avec mon contact RH',
+      labelEn: 'Call with my HR contact',
+      descriptionFr: 'Proposez une date, votre contact RH confirme.',
+      descriptionEn: 'Suggest a date, your HR contact confirms.',
+      askDate: true,
+      stepsFr: [sent.fr, 'Confirmé'],
+      stepsEn: [sent.en, 'Confirmed'],
+    },
+    {
+      code: 'access_badge',
+      category: 'admin',
+      labelFr: 'Badge d’accès aux bureaux',
+      labelEn: 'Office access badge',
+      popular: true,
+      stepsFr: [sent.fr, 'En préparation', 'À récupérer à l’accueil'],
+      stepsEn: [sent.en, 'Being prepared', 'Ready at reception'],
+    },
+    {
+      code: 'personal_details',
+      category: 'admin',
+      labelFr: 'Changement d’adresse ou de RIB',
+      labelEn: 'Change of address or bank details',
+      descriptionFr: 'Les RH vous recontactent pour le justificatif.',
+      descriptionEn: 'HR will contact you for the proof.',
+      stepsFr: [sent.fr, 'Prise en charge par les RH', 'Mis à jour'],
+      stepsEn: [sent.en, 'Being handled by HR', 'Updated'],
+    },
+    {
+      code: 'it_equipment',
+      category: 'it',
+      labelFr: 'Matériel informatique (PC, écran…)',
+      labelEn: 'IT equipment (laptop, screen…)',
+      descriptionFr: 'Suivi étape par étape jusqu’à la remise.',
+      descriptionEn: 'Tracked step by step until handed over.',
+      popular: true,
+      handlerRole: 'super_admin',
+      stepsFr: [sent.fr, 'Validée', 'Commandée', 'Remise'],
+      stepsEn: [sent.en, 'Approved', 'Ordered', 'Handed over'],
+    },
+    {
+      code: 'it_access',
+      category: 'it',
+      labelFr: 'Accès et mots de passe',
+      labelEn: 'Access and passwords',
+      handlerRole: 'super_admin',
+      stepsFr: [sent.fr, 'Prise en charge', 'Résolue'],
+      stepsEn: [sent.en, 'Being handled', 'Solved'],
+    },
+  ];
+  await prisma.requestType.createMany({
+    data: requestTypes.map((t, position) => ({ ...t, position })),
+  });
+  const typeByCode = Object.fromEntries(
+    (await prisma.requestType.findMany()).map((t) => [t.code, t]),
+  );
+  const adminUser = await prisma.user.findUniqueOrThrow({
+    where: { email: 'super.admin@wirky.test' },
+  });
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
+  const refPrefix = `D-${today.slice(2, 4)}${today.slice(5, 7)}`;
+  // Salma Benali: new equipment in progress (screen 7, tracked step by step) and a badge already done.
+  await prisma.request.create({
+    data: {
+      reference: `${refPrefix}-0042`,
+      personId: salma.id,
+      typeId: typeByCode.it_equipment!.id,
+      step: 2,
+      details: 'Second écran pour le télétravail.',
+      assigneeId: adminUser.id,
+      createdAt: ago(4),
+      events: {
+        create: [
+          { kind: 'created', step: 0, actorId: salma.userId, createdAt: ago(4) },
+          { kind: 'step', step: 1, actorId: adminUser.id, createdAt: ago(3) },
+          {
+            kind: 'step',
+            step: 2,
+            actorId: adminUser.id,
+            note: 'Livraison prévue la semaine prochaine.',
+            createdAt: ago(1),
+          },
+        ],
+      },
+    },
+  });
+  await prisma.request.create({
+    data: {
+      reference: `${refPrefix}-0017`,
+      personId: salma.id,
+      typeId: typeByCode.access_badge!.id,
+      status: 'done',
+      step: 2,
+      closedAt: ago(12),
+      createdAt: ago(20),
+      events: {
+        create: [
+          { kind: 'created', step: 0, actorId: salma.userId, createdAt: ago(20) },
+          { kind: 'done', step: 2, actorId: hrUser.id, createdAt: ago(12) },
+        ],
+      },
+    },
   });
 
   // ── Analytics events so the KPI page has data

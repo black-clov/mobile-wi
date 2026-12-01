@@ -141,18 +141,21 @@ model User {
   updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt              DateTime? @map("deleted_at") @db.Timestamptz
 
-  roles          UserRole[]
-  person         Person?
-  staffProfile   StaffProfile?
-  refreshTokens  RefreshToken[]
-  tokens         UserToken[]
-  notifications  Notification[]
-  managedPeople  Person[]       @relation("PersonManager")
-  followedPeople Person[]       @relation("PersonHrContact")
-  postsAuthored  Post[]         @relation("PostAuthor")
-  reactions      PostReaction[]
-  comments       PostComment[]
-  messages       Message[]      @relation("MessageAuthor")
+  roles            UserRole[]
+  person           Person?
+  staffProfile     StaffProfile?
+  refreshTokens    RefreshToken[]
+  tokens           UserToken[]
+  notifications    Notification[]
+  managedPeople    Person[]       @relation("PersonManager")
+  followedPeople   Person[]       @relation("PersonHrContact")
+  postsAuthored    Post[]         @relation("PostAuthor")
+  reactions        PostReaction[]
+  comments         PostComment[]
+  messages         Message[]      @relation("MessageAuthor")
+  requestsAssigned Request[]      @relation("RequestAssignee")
+  requestEvents    RequestEvent[]
+  backupFor        StaffProfile[] @relation("StaffBackup")
 
   @@map("users")
 }
@@ -172,17 +175,22 @@ model UserRole {
 }
 
 model StaffProfile {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @unique @map("user_id") @db.Uuid
-  firstName   String   @map("first_name")
-  lastName    String   @map("last_name")
-  phone       String?
-  jobTitle    String?  @map("job_title")
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @unique @map("user_id") @db.Uuid
+  firstName    String    @map("first_name")
+  lastName     String    @map("last_name")
+  phone        String?
+  jobTitle     String?   @map("job_title")
   /// Short personal message shown to the people this staff member follows (welcome screen)
-  welcomeNote String?  @map("welcome_note")
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  welcomeNote  String?   @map("welcome_note")
+  /// Who answers the people this staff member follows while they are away
+  backupUserId String?   @map("backup_user_id") @db.Uuid
+  /// Away until this date included; messages then also reach the backup
+  awayUntil    DateTime? @map("away_until") @db.Date
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  backup       User?     @relation("StaffBackup", fields: [backupUserId], references: [id])
 
   @@map("staff_profiles")
 }
@@ -236,6 +244,8 @@ model Person {
   /// Job title shown on the welcome screen and in attestations (from Boond once integrated)
   jobTitle       String?      @map("job_title")
   team           String?
+  /// Hire date printed on attestations (from Boond once integrated)
+  hireDate       DateTime?    @map("hire_date") @db.Date
   /// WIRKY staff member who follows this person ("your HR contact")
   hrContactId    String?      @map("hr_contact_id") @db.Uuid
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
@@ -247,6 +257,7 @@ model Person {
   hrContact    User?                 @relation("PersonHrContact", fields: [hrContactId], references: [id])
   firstDay     FirstDayPlan?
   conversation Conversation?
+  requests     Request[]
   posts        Post[]                @relation("PostSubject")
   assignments  Assignment[]
   documents    Document[]
@@ -445,6 +456,7 @@ model File {
   documents    Document[]
   timesheetPdf Timesheet? @relation("TimesheetPdf")
   posts        Post[]
+  requests     Request[]
 
   @@map("files")
 }
@@ -609,6 +621,7 @@ enum ReactionKind {
   congrats
   welcome
   clap
+  love
 }
 
 /// The new joiner's first day: where, when, what to bring and the schedule (prepared by HR).
@@ -734,4 +747,108 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+/// Salary topics (pay dates, advances, payslips) stay with Finance outside the app (ADR 0012).
+enum RequestCategory {
+  hr
+  admin
+  it
+}
+
+enum RequestStatus {
+  open
+  done
+  rejected
+  cancelled
+}
+
+/// Step 2 · request catalogue managed by HR (attestations, salary advance, IT equipment…).
+model RequestType {
+  id              String          @id @default(uuid()) @db.Uuid
+  code            String          @unique
+  category        RequestCategory
+  labelFr         String          @map("label_fr")
+  labelEn         String          @map("label_en")
+  descriptionFr   String?         @map("description_fr")
+  descriptionEn   String?         @map("description_en")
+  /// Generated at once as a PDF when the person's data is complete (attestation de travail)
+  instantDocument Boolean         @default(false) @map("instant_document")
+  /// Staff role that handles it (hr, or super_admin for IT)
+  handlerRole     RoleCode        @default(hr) @map("handler_role")
+  askDate         Boolean         @default(false) @map("ask_date")
+  /// Tracking steps; the first means "sent", the last means "done"
+  stepsFr         String[]        @map("steps_fr")
+  stepsEn         String[]        @map("steps_en")
+  popular         Boolean         @default(false)
+  active          Boolean         @default(true)
+  position        Int             @default(0)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  requests        Request[]
+
+  @@map("request_types")
+}
+
+model Request {
+  id         String         @id @default(uuid()) @db.Uuid
+  /// Human reference, e.g. D-2612-0042 (also printed on attestations)
+  reference  String         @unique
+  personId   String         @map("person_id") @db.Uuid
+  typeId     String         @map("type_id") @db.Uuid
+  status     RequestStatus  @default(open)
+  /// Index in the type's steps
+  step       Int            @default(0)
+  details    String?
+  date       DateTime?      @db.Date
+  /// Language of the requested document
+  docLocale  Locale         @default(fr) @map("doc_locale")
+  assigneeId String?        @map("assignee_id") @db.Uuid
+  fileId     String?        @map("file_id") @db.Uuid
+  closedAt   DateTime?      @map("closed_at") @db.Timestamptz
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  person     Person         @relation(fields: [personId], references: [id], onDelete: Cascade)
+  type       RequestType    @relation(fields: [typeId], references: [id])
+  assignee   User?          @relation("RequestAssignee", fields: [assigneeId], references: [id])
+  file       File?          @relation(fields: [fileId], references: [id])
+  events     RequestEvent[]
+
+  @@index([personId, createdAt])
+  @@index([status, createdAt])
+  @@map("requests")
+}
+
+/// Timeline of a request: created, step, comment, assigned, done, rejected, cancelled, document.
+model RequestEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  requestId String   @map("request_id") @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid
+  kind      String
+  step      Int?
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor     User?    @relation(fields: [actorId], references: [id])
+
+  @@index([requestId, createdAt])
+  @@map("request_events")
+}
+
+/// Legal details printed on attestations, per WIRKY entity (filled in by HR in the back-office).
+model AttestationSettings {
+  id             String   @id @default(uuid()) @db.Uuid
+  entity         Entity   @unique
+  legalName      String   @map("legal_name")
+  address        String
+  city           String
+  /// Registration line, e.g. "RC … · ICE …"
+  registration   String?
+  signatoryName  String   @map("signatory_name")
+  signatoryTitle String   @map("signatory_title")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("attestation_settings")
 }

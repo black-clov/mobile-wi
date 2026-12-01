@@ -30,3 +30,11 @@ export { default as Megaphone } from 'lucide-react-native/dist/esm/icons/megapho
 export { default as MessageCircle } from 'lucide-react-native/dist/esm/icons/message-circle';
 export { default as PartyPopper } from 'lucide-react-native/dist/esm/icons/party-popper';
 export { default as Send } from 'lucide-react-native/dist/esm/icons/send';
+export { default as Building2 } from 'lucide-react-native/dist/esm/icons/building-2';
+export { default as CalendarDays } from 'lucide-react-native/dist/esm/icons/calendar';
+export { default as ClipboardList } from 'lucide-react-native/dist/esm/icons/clipboard-list';
+export { default as Download } from 'lucide-react-native/dist/esm/icons/download';
+export { default as FileCheck } from 'lucide-react-native/dist/esm/icons/file-check';
+export { default as Laptop } from 'lucide-react-native/dist/esm/icons/laptop';
+export { default as Users } from 'lucide-react-native/dist/esm/icons/users';
+export type { LucideIcon } from 'lucide-react-native';

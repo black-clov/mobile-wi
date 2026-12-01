@@ -1396,6 +1396,294 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/request-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyRequests_catalogue'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyRequests_mine'];
+    put?: never;
+    post: operations['MyRequests_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyRequests_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/requests/{id}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyRequests_comment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/requests/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyRequests_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/requests/{id}/document': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyRequests_document'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminRequests_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminRequests_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/advance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminRequests_advance'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminRequests_reject'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminRequests_assign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/comments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminRequests_comment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/document': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminRequests_document'];
+    put?: never;
+    post: operations['AdminRequests_attach'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/requests/{id}/generate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminRequests_generate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/request-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminRequests_types'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/request-types/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch: operations['AdminRequests_updateType'];
+    trace?: never;
+  };
+  '/api/v1/admin/attestation-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminRequests_settings'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/attestation-settings/{entity}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['AdminRequests_saveSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -1914,6 +2202,8 @@ export interface operations {
             deletionRequestedAt: string | null;
             totpEnabled: boolean;
             welcomeNote: string | null;
+            backupUserId: string | null;
+            awayUntil: string | null;
           };
         };
       };
@@ -1943,9 +2233,18 @@ export interface operations {
               | 'welcome_post'
               | 'post_comment'
               | 'hr_message'
+              | 'request_new'
+              | 'request_update'
             )[];
           };
           welcomeNote?: string | null;
+          /** Format: uuid */
+          backupUserId?: string | null;
+          /**
+           * Format: date
+           * @example 2026-12-08
+           */
+          awayUntil?: string | null;
         };
       };
     };
@@ -1992,6 +2291,8 @@ export interface operations {
             deletionRequestedAt: string | null;
             totpEnabled: boolean;
             welcomeNote: string | null;
+            backupUserId: string | null;
+            awayUntil: string | null;
           };
         };
       };
@@ -4575,6 +4876,8 @@ export interface operations {
             jobTitle: string | null;
             team: string | null;
             startDate: string | null;
+            /** @enum {string|null} */
+            arrival: 'before' | 'today' | 'after' | null;
             hrContact: {
               userId: string;
               name: string;
@@ -4670,9 +4973,10 @@ export interface operations {
                 congrats: number;
                 welcome: number;
                 clap: number;
+                love: number;
               };
               reactionTotal: number;
-              myReactions: ('congrats' | 'welcome' | 'clap')[];
+              myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
               commentCount: number;
             }[];
             nextCursor: string | null;
@@ -4720,9 +5024,10 @@ export interface operations {
               congrats: number;
               welcome: number;
               clap: number;
+              love: number;
             };
             reactionTotal: number;
-            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
             commentCount: number;
             comments: {
               id: string;
@@ -4754,7 +5059,7 @@ export interface operations {
       content: {
         'application/json': {
           /** @enum {string} */
-          kind: 'congrats' | 'welcome' | 'clap';
+          kind: 'congrats' | 'welcome' | 'clap' | 'love';
         };
       };
     };
@@ -4787,9 +5092,10 @@ export interface operations {
               congrats: number;
               welcome: number;
               clap: number;
+              love: number;
             };
             reactionTotal: number;
-            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
             commentCount: number;
           };
         };
@@ -4868,6 +5174,12 @@ export interface operations {
               userId: string;
               name: string;
               jobTitle: string | null;
+              backup: {
+                userId: string;
+                name: string;
+                jobTitle: string | null;
+              } | null;
+              awayUntil: string | null;
             } | null;
             messages: {
               id: string;
@@ -4993,9 +5305,10 @@ export interface operations {
               congrats: number;
               welcome: number;
               clap: number;
+              love: number;
             };
             reactionTotal: number;
-            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
             commentCount: number;
             comments: {
               id: string;
@@ -5059,9 +5372,10 @@ export interface operations {
               congrats: number;
               welcome: number;
               clap: number;
+              love: number;
             };
             reactionTotal: number;
-            myReactions: ('congrats' | 'welcome' | 'clap')[];
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
             commentCount: number;
             comments: {
               id: string;
@@ -5130,6 +5444,7 @@ export interface operations {
             jobTitle: string | null;
             team: string | null;
             hrContactId: string | null;
+            hireDate: string | null;
             plan: {
               date: string;
               locationLabel: string;
@@ -5193,6 +5508,7 @@ export interface operations {
             jobTitle: string | null;
             team: string | null;
             hrContactId: string | null;
+            hireDate: string | null;
             plan: {
               date: string;
               locationLabel: string;
@@ -5228,6 +5544,11 @@ export interface operations {
           team?: string | null;
           /** Format: uuid */
           hrContactId?: string | null;
+          /**
+           * Format: date
+           * @example 2026-12-08
+           */
+          hireDate?: string | null;
         };
       };
     };
@@ -5241,6 +5562,7 @@ export interface operations {
             jobTitle: string | null;
             team: string | null;
             hrContactId: string | null;
+            hireDate: string | null;
             plan: {
               date: string;
               locationLabel: string;
@@ -5283,6 +5605,12 @@ export interface operations {
                 userId: string;
                 name: string;
                 jobTitle: string | null;
+                backup: {
+                  userId: string;
+                  name: string;
+                  jobTitle: string | null;
+                } | null;
+                awayUntil: string | null;
               } | null;
               lastMessage: {
                 body: string;
@@ -5318,6 +5646,12 @@ export interface operations {
               userId: string;
               name: string;
               jobTitle: string | null;
+              backup: {
+                userId: string;
+                name: string;
+                jobTitle: string | null;
+              } | null;
+              awayUntil: string | null;
             } | null;
             messages: {
               id: string;
@@ -5372,6 +5706,1101 @@ export interface operations {
             };
             mine: boolean;
             fromStaff: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyRequests_catalogue: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            code: string;
+            /** @enum {string} */
+            category: 'hr' | 'admin' | 'it';
+            label: string;
+            description: string | null;
+            instantDocument: boolean;
+            askDate: boolean;
+            popular: boolean;
+            steps: string[];
+          }[];
+        };
+      };
+    };
+  };
+  MyRequests_mine: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+          }[];
+        };
+      };
+    };
+  };
+  MyRequests_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          typeId: string;
+          details?: string;
+          /**
+           * Format: date
+           * @example 2026-12-08
+           */
+          date?: string;
+          /**
+           * @default fr
+           * @enum {string}
+           */
+          docLocale?: 'fr' | 'en';
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyRequests_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyRequests_comment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyRequests_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyRequests_document: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_list: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'done' | 'rejected' | 'cancelled';
+        category?: 'hr' | 'admin' | 'it';
+        mine?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              id: string;
+              reference: string;
+              type: {
+                id: string;
+                code: string;
+                /** @enum {string} */
+                category: 'hr' | 'admin' | 'it';
+                label: string;
+              };
+              /** @enum {string} */
+              status: 'open' | 'done' | 'rejected' | 'cancelled';
+              step: number;
+              steps: string[];
+              details: string | null;
+              date: string | null;
+              /** @enum {string} */
+              docLocale: 'fr' | 'en';
+              hasDocument: boolean;
+              person: {
+                id: string;
+                name: string;
+              };
+              assignee: {
+                userId: string;
+                name: string;
+              } | null;
+              createdAt: string;
+              updatedAt: string;
+              closedAt: string | null;
+            }[];
+            openCount: number;
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_advance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          note?: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_assign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          assigneeId: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_comment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_document: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_attach: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          fileId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_generate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            reference: string;
+            type: {
+              id: string;
+              code: string;
+              /** @enum {string} */
+              category: 'hr' | 'admin' | 'it';
+              label: string;
+            };
+            /** @enum {string} */
+            status: 'open' | 'done' | 'rejected' | 'cancelled';
+            step: number;
+            steps: string[];
+            details: string | null;
+            date: string | null;
+            /** @enum {string} */
+            docLocale: 'fr' | 'en';
+            hasDocument: boolean;
+            person: {
+              id: string;
+              name: string;
+            };
+            assignee: {
+              userId: string;
+              name: string;
+            } | null;
+            createdAt: string;
+            updatedAt: string;
+            closedAt: string | null;
+            events: {
+              id: string;
+              kind: string;
+              step: number | null;
+              note: string | null;
+              createdAt: string;
+              actor: {
+                name: string;
+                staff: boolean;
+              } | null;
+            }[];
+            attestationGaps: string[];
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_types: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            code: string;
+            /** @enum {string} */
+            category: 'hr' | 'admin' | 'it';
+            label: string;
+            description: string | null;
+            instantDocument: boolean;
+            askDate: boolean;
+            popular: boolean;
+            steps: string[];
+            labelFr: string;
+            labelEn: string;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            /** @enum {string} */
+            handlerRole:
+              | 'collaborator'
+              | 'recruiter'
+              | 'hr'
+              | 'delivery_manager'
+              | 'finance'
+              | 'super_admin';
+            active: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  AdminRequests_updateType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          labelFr?: string;
+          labelEn?: string;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          instantDocument?: boolean;
+          popular?: boolean;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            code: string;
+            /** @enum {string} */
+            category: 'hr' | 'admin' | 'it';
+            label: string;
+            description: string | null;
+            instantDocument: boolean;
+            askDate: boolean;
+            popular: boolean;
+            steps: string[];
+            labelFr: string;
+            labelEn: string;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            /** @enum {string} */
+            handlerRole:
+              | 'collaborator'
+              | 'recruiter'
+              | 'hr'
+              | 'delivery_manager'
+              | 'finance'
+              | 'super_admin';
+            active: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminRequests_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            legalName: string;
+            address: string;
+            city: string;
+            registration: string | null;
+            signatoryName: string;
+            signatoryTitle: string;
+            id: string;
+            /** @enum {string} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT';
+          }[];
+        };
+      };
+    };
+  };
+  AdminRequests_saveSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        entity: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          legalName: string;
+          address: string;
+          city: string;
+          registration?: string | null;
+          signatoryName: string;
+          signatoryTitle: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            legalName: string;
+            address: string;
+            city: string;
+            registration: string | null;
+            signatoryName: string;
+            signatoryTitle: string;
+            id: string;
+            /** @enum {string} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT';
           };
         };
       };

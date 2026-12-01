@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Bell,
   CalendarClock,
+  ClipboardList,
   FileSignature,
   FileText,
   MessageCircle,
@@ -30,6 +31,9 @@ export function NotificationIcon({ type, size = 24 }: { type: string; size?: num
       return <FileSignature size={size} color={colors.accentText} />;
     case 'welcome_post':
       return <PartyPopper size={size} color={colors.accentText} />;
+    case 'request_update':
+    case 'request_new':
+      return <ClipboardList size={size} color={colors.accentText} />;
     case 'post_comment':
     case 'hr_message':
       return <MessageCircle size={size} color={colors.accentText} />;

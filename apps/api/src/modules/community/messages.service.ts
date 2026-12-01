@@ -4,7 +4,7 @@ import { AuditService } from '../../common/audit';
 import { hasRole, type AuthUser } from '../../common/auth';
 import { Clock } from '../../common/clock';
 import { PrismaService } from '../../common/prisma.service';
-import { fullName, notFound } from '../../common/util';
+import { dbDate, fullName, isoOrNull, notFound } from '../../common/util';
 import { NotificationsService } from '../notifications/notifications.service';
 
 /** Messages shown per thread (most recent ones). */
@@ -12,7 +12,9 @@ const THREAD_LIMIT = 200;
 
 const personInclude = {
   user: { select: { isActive: true } },
-  hrContact: { include: { staffProfile: true } },
+  hrContact: {
+    include: { staffProfile: { include: { backup: { include: { staffProfile: true } } } } },
+  },
 } satisfies Prisma.PersonInclude;
 type PersonWithContact = Prisma.PersonGetPayload<{ include: typeof personInclude }>;
 
@@ -24,13 +26,25 @@ type MessageWithAuthor = Prisma.MessageGetPayload<{ include: typeof messageInclu
 /** HR admins can read and answer every thread; other staff only those of the people they follow. */
 const isHrAdmin = (user: AuthUser) => hasRole(user, 'hr', 'super_admin');
 
-function contactView(p: PersonWithContact) {
+/** The HR contact, their backup, and whether the backup is answering today. */
+function contactView(p: PersonWithContact, today: string) {
   const c = p.hrContact;
   if (!c || !c.isActive) return null;
+  const sp = c.staffProfile;
+  const backup = sp?.backup?.isActive ? sp.backup : null;
+  const awayUntil = isoOrNull(sp?.awayUntil);
   return {
     userId: c.id,
-    name: fullName(c.staffProfile) || c.email,
-    jobTitle: c.staffProfile?.jobTitle ?? null,
+    name: fullName(sp) || c.email,
+    jobTitle: sp?.jobTitle ?? null,
+    backup: backup
+      ? {
+          userId: backup.id,
+          name: fullName(backup.staffProfile) || backup.email,
+          jobTitle: backup.staffProfile?.jobTitle ?? null,
+        }
+      : null,
+    awayUntil: awayUntil && awayUntil >= today ? awayUntil : null,
   };
 }
 
@@ -87,7 +101,9 @@ export class MessagesService {
   /** Staff record-level check: other people's threads answer 404. */
   private async loadPersonForStaff(user: AuthUser, personId: string) {
     const person = await this.loadPerson(personId);
-    if (!isHrAdmin(user) && person.hrContactId !== user.userId) throw notFound('Person');
+    const isBackup = person.hrContact?.staffProfile?.backupUserId === user.userId;
+    if (!isHrAdmin(user) && person.hrContactId !== user.userId && !isBackup)
+      throw notFound('Person');
     return person;
   }
 
@@ -101,7 +117,7 @@ export class MessagesService {
       where: { personId },
       data: { personReadAt: this.clock.now() },
     });
-    return { contact: contactView(person), messages };
+    return { contact: contactView(person, this.clock.today()), messages };
   }
 
   async myUnread(personId: string) {
@@ -126,13 +142,22 @@ export class MessagesService {
   // ───── Staff side ─────
 
   async inbox(user: AuthUser) {
+    const today = this.clock.today();
+    // Own people, plus those of colleagues away today who chose this user as backup.
+    const mine: Prisma.PersonWhereInput = {
+      OR: [
+        { hrContactId: user.userId },
+        {
+          hrContact: {
+            staffProfile: { backupUserId: user.userId, awayUntil: { gte: dbDate(today) } },
+          },
+        },
+      ],
+    };
     const rows = await this.prisma.conversation.findMany({
       where: {
         lastMessageAt: { not: null },
-        person: {
-          deletedAt: null,
-          ...(isHrAdmin(user) ? {} : { hrContactId: user.userId }),
-        },
+        person: { deletedAt: null, ...(isHrAdmin(user) ? {} : mine) },
       },
       include: {
         person: { include: personInclude },
@@ -155,7 +180,7 @@ export class MessagesService {
           personId: c.personId,
           name: fullName(c.person),
           jobTitle: c.person.jobTitle,
-          contact: contactView(c.person),
+          contact: contactView(c.person, today),
           lastMessage: {
             body: last.body,
             createdAt: last.createdAt.toISOString(),
@@ -178,7 +203,7 @@ export class MessagesService {
     });
     return {
       person: { id: person.id, name: fullName(person), jobTitle: person.jobTitle },
-      contact: contactView(person),
+      contact: contactView(person, this.clock.today()),
       messages,
     };
   }
@@ -248,9 +273,13 @@ export class MessagesService {
           en: { title: `Message from ${fullName(person)}`, body: preview },
           link: `/messages/${person.id}`,
         };
-        const contact = contactView(person);
-        if (contact) await this.notifications.notify(contact.userId, 'hr_message', content);
-        else await this.notifications.notifyRoles(['hr'], 'hr_message', content);
+        const contact = contactView(person, this.clock.today());
+        if (contact) {
+          await this.notifications.notify(contact.userId, 'hr_message', content);
+          // While the contact is away, their backup answers.
+          if (contact.awayUntil && contact.backup)
+            await this.notifications.notify(contact.backup.userId, 'hr_message', content);
+        } else await this.notifications.notifyRoles(['hr'], 'hr_message', content);
       }
     }
     return this.view(m, user.userId, person.userId);

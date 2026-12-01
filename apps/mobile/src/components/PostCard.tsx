@@ -5,6 +5,7 @@ import { Image, Pressable, Text, View } from 'react-native';
 import type { PostView } from '@/lib/community';
 import { formatPostTime, initials } from '@/lib/format';
 import { Cake, Megaphone } from './icons';
+import { ReactionSummary } from './ReactionBar';
 import { Card, styles, type } from './ui';
 
 /** Renders the body with the welcomed person's name in bold, as in the mock-up. */
@@ -110,9 +111,10 @@ export function PostCard({ post }: { post: PostView }) {
       </Pressable>
       <PostMedia post={post} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 }}>
-        <Text style={[type.muted, { flex: 1 }]}>
-          {t('feed.stats', { reactions: post.reactionTotal, comments: post.commentCount })}
-        </Text>
+        <View style={{ flex: 1, gap: 2 }}>
+          <ReactionSummary counts={post.reactions} total={post.reactionTotal} />
+          <Text style={type.small}>{t('feed.comments', { count: post.commentCount })}</Text>
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={post.kind === 'new_joiner' ? t('feed.sayWelcome') : t('feed.comment')}
