@@ -67,6 +67,8 @@ export const postViewSchema = z.object({
   photoUrl: z.string().nullable(),
   /** The event an announcement is about (step 3). */
   eventId: z.string().nullable(),
+  /** The tombola an announcement is about (step 3). */
+  tombolaId: z.string().nullable(),
   publishedAt: z.string(),
   hidden: z.boolean(),
   reactions: reactionCounts,

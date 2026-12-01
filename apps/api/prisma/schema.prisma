@@ -157,6 +157,7 @@ model User {
   requestEvents    RequestEvent[]
   backupFor        StaffProfile[] @relation("StaffBackup")
   eventsCreated    Event[]        @relation("EventCreator")
+  tombolasCreated  Tombola[]      @relation("TombolaCreator")
 
   @@map("users")
 }
@@ -253,17 +254,18 @@ model Person {
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz
 
-  user         User                  @relation(fields: [userId], references: [id])
-  manager      User?                 @relation("PersonManager", fields: [managerId], references: [id])
-  hrContact    User?                 @relation("PersonHrContact", fields: [hrContactId], references: [id])
-  firstDay     FirstDayPlan?
-  conversation Conversation?
-  requests     Request[]
-  posts        Post[]                @relation("PostSubject")
-  assignments  Assignment[]
-  documents    Document[]
-  checklists   OnboardingChecklist[]
-  events       EventRegistration[]
+  user           User                  @relation(fields: [userId], references: [id])
+  manager        User?                 @relation("PersonManager", fields: [managerId], references: [id])
+  hrContact      User?                 @relation("PersonHrContact", fields: [hrContactId], references: [id])
+  firstDay       FirstDayPlan?
+  conversation   Conversation?
+  requests       Request[]
+  posts          Post[]                @relation("PostSubject")
+  assignments    Assignment[]
+  documents      Document[]
+  checklists     OnboardingChecklist[]
+  events         EventRegistration[]
+  tombolaTickets TombolaEntry[]
 
   @@index([managerId])
   @@map("people")
@@ -673,6 +675,8 @@ model Post {
   photoFileId         String?   @map("photo_file_id") @db.Uuid
   /// The event an announcement is about (step 3)
   eventId             String?   @map("event_id") @db.Uuid
+  /// The tombola an announcement is about (step 3)
+  tombolaId           String?   @map("tombola_id") @db.Uuid
   /// Who confirmed the person agreed to be announced, and when (privacy)
   consentRecordedById String?   @map("consent_recorded_by") @db.Uuid
   consentRecordedAt   DateTime? @map("consent_recorded_at") @db.Timestamptz
@@ -686,6 +690,7 @@ model Post {
   subjectPerson Person?        @relation("PostSubject", fields: [subjectPersonId], references: [id])
   photo         File?          @relation(fields: [photoFileId], references: [id])
   event         Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  tombola       Tombola?       @relation(fields: [tombolaId], references: [id], onDelete: SetNull)
   reactions     PostReaction[]
   comments      PostComment[]
 
@@ -926,4 +931,82 @@ model EventRegistration {
   @@index([eventId, status, createdAt])
   @@index([personId])
   @@map("event_registrations")
+}
+
+// ───── Step 3 · tombola (screen 10, ADR 0014) ─────
+
+/// The end-of-year tombola. Free; one ticket per collaborator (onboarding or active). HR draws the prizes in
+/// order; the draw is committed in advance (SHA-256 of a secret seed) and can be checked once the seed is revealed.
+model Tombola {
+  id                 String    @id @default(uuid()) @db.Uuid
+  titleFr            String    @map("title_fr")
+  titleEn            String?   @map("title_en")
+  descriptionFr      String?   @map("description_fr")
+  descriptionEn      String?   @map("description_en")
+  /// Who can take part; null = every WIRKY entity
+  entity             Entity?
+  entriesCloseAt     DateTime  @map("entries_close_at") @db.Timestamptz
+  drawAt             DateTime  @map("draw_at") @db.Timestamptz
+  /// Draft until HR opens it
+  openedAt           DateTime? @map("opened_at") @db.Timestamptz
+  /// SHA-256 (hex) of the seed, shown to everyone from the opening
+  seedCommitment     String?   @map("seed_commitment")
+  /// The seed, AES-256-GCM encrypted until it is revealed
+  seedCipher         String?   @map("seed_cipher")
+  /// Revealed (hex) once every prize is drawn
+  seedRevealed       String?   @map("seed_revealed")
+  /// Eligible ticket numbers, frozen at the first draw (ascending)
+  drawTickets        Int[]     @map("draw_tickets")
+  ticketsFrozenAt    DateTime? @map("tickets_frozen_at") @db.Timestamptz
+  winnersAnnouncedAt DateTime? @map("winners_announced_at") @db.Timestamptz
+  createdById        String    @map("created_by") @db.Uuid
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  createdBy User           @relation("TombolaCreator", fields: [createdById], references: [id])
+  prizes    TombolaPrize[]
+  entries   TombolaEntry[]
+  posts     Post[]
+
+  @@index([drawAt])
+  @@map("tombolas")
+}
+
+/// A prize, drawn in order of position (1 first).
+model TombolaPrize {
+  id              String        @id @default(uuid()) @db.Uuid
+  tombolaId       String        @map("tombola_id") @db.Uuid
+  position        Int
+  labelFr         String        @map("label_fr")
+  labelEn         String?       @map("label_en")
+  winnerEntryId   String?       @unique @map("winner_entry_id") @db.Uuid
+  drawnAt         DateTime?     @map("drawn_at") @db.Timestamptz
+  drawnById       String?       @map("drawn_by") @db.Uuid
+  /// The winner agreed (true) or refused (false) to be named in the feed; null = not answered
+  announceConsent Boolean?      @map("announce_consent")
+  consentAt       DateTime?     @map("consent_at") @db.Timestamptz
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  tombola         Tombola       @relation(fields: [tombolaId], references: [id], onDelete: Cascade)
+  winner          TombolaEntry? @relation(fields: [winnerEntryId], references: [id])
+
+  @@unique([tombolaId, position])
+  @@map("tombola_prizes")
+}
+
+/// One collaborator's ticket.
+model TombolaEntry {
+  id           String        @id @default(uuid()) @db.Uuid
+  tombolaId    String        @map("tombola_id") @db.Uuid
+  personId     String        @map("person_id") @db.Uuid
+  ticketNumber Int           @map("ticket_number")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  tombola      Tombola       @relation(fields: [tombolaId], references: [id], onDelete: Cascade)
+  person       Person        @relation(fields: [personId], references: [id])
+  prize        TombolaPrize?
+
+  @@unique([tombolaId, personId])
+  @@unique([tombolaId, ticketNumber])
+  @@map("tombola_entries")
 }

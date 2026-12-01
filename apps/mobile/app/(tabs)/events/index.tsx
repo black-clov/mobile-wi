@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
-import { ChevronRight, MapPin } from '@/components/icons';
+import { ChevronRight, MapPin, Ticket } from '@/components/icons';
 import { Card, Chip, ErrorView, Loading, Pill, Screen, type } from '@/components/ui';
 import {
   EVENT_ICONS,
@@ -13,6 +13,7 @@ import {
   useMyEvents,
   type MyEvent,
 } from '@/lib/events';
+import { useMyTombola } from '@/lib/tombola';
 
 /** Date tile: navy fill with the day in WIRKY yellow (yellow only on dark, ADR 0009). */
 function DateTile({ e }: { e: MyEvent }) {
@@ -56,6 +57,7 @@ export default function Events() {
   const { t } = useTranslation();
   const [when, setWhen] = useState<'upcoming' | 'past'>('upcoming');
   const q = useMyEvents(when);
+  const tombola = useMyTombola();
 
   return (
     <Screen>
@@ -65,6 +67,42 @@ export default function Events() {
         </Text>
         <Text style={type.muted}>{t('events.subtitle')}</Text>
       </View>
+
+      {tombola.data ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${tombola.data.title}, ${
+            tombola.data.myTicketLabel
+              ? t('tombola.ticket', { ticket: tombola.data.myTicketLabel })
+              : t('tombola.enterShort')
+          }`}
+          onPress={() => router.push('/tombola' as Href)}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+            padding: 16,
+            borderRadius: 16,
+            backgroundColor: colors.navy,
+            opacity: pressed ? 0.9 : 1,
+          })}
+        >
+          <Ticket size={28} color={colors.accentOnDark} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[type.bodyStrong, { color: colors.textOnDark }]}>
+              {tombola.data.title}
+            </Text>
+            <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.textOnDarkMuted }}>
+              {tombola.data.myTicketLabel
+                ? t('tombola.ticket', { ticket: tombola.data.myTicketLabel })
+                : tombola.data.canEnter
+                  ? t('tombola.enterShort')
+                  : t(`tombola.status.${tombola.data.status}`)}
+            </Text>
+          </View>
+          <ChevronRight size={20} color={colors.textOnDark} />
+        </Pressable>
+      ) : null}
 
       <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
         <Chip

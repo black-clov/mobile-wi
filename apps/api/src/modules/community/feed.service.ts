@@ -69,6 +69,7 @@ export class FeedService {
         : null,
       photoUrl: p.photo ? await this.storage.presignGet(p.photo.storageKey) : null,
       eventId: p.eventId,
+      tombolaId: p.tombolaId,
       publishedAt: p.publishedAt.toISOString(),
       hidden: !!p.hiddenAt,
       reactions: counts,

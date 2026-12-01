@@ -43,4 +43,6 @@ export { default as Hourglass } from 'lucide-react-native/dist/esm/icons/hourgla
 export { default as Lightbulb } from 'lucide-react-native/dist/esm/icons/lightbulb';
 export { default as Trophy } from 'lucide-react-native/dist/esm/icons/trophy';
 export { default as Utensils } from 'lucide-react-native/dist/esm/icons/utensils';
+export { default as Gift } from 'lucide-react-native/dist/esm/icons/gift';
+export { default as Ticket } from 'lucide-react-native/dist/esm/icons/ticket';
 export type { LucideIcon } from 'lucide-react-native';

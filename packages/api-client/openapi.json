@@ -1172,7 +1172,8 @@
                             "hr_message",
                             "request_new",
                             "request_update",
-                            "event_update"
+                            "event_update",
+                            "tombola_win"
                           ]
                         }
                       }
@@ -8520,6 +8521,10 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "tombolaId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "publishedAt": {
                             "type": "string"
                           },
@@ -8578,6 +8583,7 @@
                           "subject",
                           "photoUrl",
                           "eventId",
+                          "tombolaId",
                           "publishedAt",
                           "hidden",
                           "reactions",
@@ -8703,6 +8709,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "tombolaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -8815,6 +8825,7 @@
                     "subject",
                     "photoUrl",
                     "eventId",
+                    "tombolaId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -8953,6 +8964,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "tombolaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9011,6 +9026,7 @@
                     "subject",
                     "photoUrl",
                     "eventId",
+                    "tombolaId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9531,6 +9547,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "tombolaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9643,6 +9663,7 @@
                     "subject",
                     "photoUrl",
                     "eventId",
+                    "tombolaId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9775,6 +9796,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "tombolaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9887,6 +9912,7 @@
                     "subject",
                     "photoUrl",
                     "eventId",
+                    "tombolaId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -16443,6 +16469,2416 @@
         ],
         "tags": [
           "admin: events"
+        ]
+      }
+    },
+    "/api/v1/me/tombola": {
+      "get": {
+        "operationId": "MyTombola_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tombola": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "entity": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "WIRKY_MA",
+                            "WIRKY_PT"
+                          ]
+                        },
+                        "entriesCloseAt": {
+                          "type": "string"
+                        },
+                        "drawAt": {
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "draft",
+                            "open",
+                            "closed",
+                            "drawn"
+                          ]
+                        },
+                        "participantCount": {
+                          "type": "number"
+                        },
+                        "winnersAnnounced": {
+                          "type": "boolean"
+                        },
+                        "fairness": {
+                          "type": "object",
+                          "properties": {
+                            "commitment": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "seed": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "tickets": {
+                              "nullable": true,
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "required": [
+                            "commitment",
+                            "seed",
+                            "tickets"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "myTicket": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "myTicketLabel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "canEnter": {
+                          "type": "boolean"
+                        },
+                        "prizes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "position": {
+                                "type": "number"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "drawn": {
+                                "type": "boolean"
+                              },
+                              "winningTicket": {
+                                "nullable": true,
+                                "type": "number"
+                              },
+                              "winnerName": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "mine": {
+                                "type": "boolean"
+                              },
+                              "myConsent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "position",
+                              "label",
+                              "drawn",
+                              "winningTicket",
+                              "winnerName",
+                              "mine",
+                              "myConsent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "description",
+                        "entity",
+                        "entriesCloseAt",
+                        "drawAt",
+                        "timeZone",
+                        "status",
+                        "participantCount",
+                        "winnersAnnounced",
+                        "fairness",
+                        "myTicket",
+                        "myTicketLabel",
+                        "canEnter",
+                        "prizes"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "tombola"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tombola"
+        ]
+      }
+    },
+    "/api/v1/me/tombola/{id}": {
+      "get": {
+        "operationId": "MyTombola_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "myTicket": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "myTicketLabel": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "canEnter": {
+                      "type": "boolean"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "drawn": {
+                            "type": "boolean"
+                          },
+                          "winningTicket": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "winnerName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "myConsent": {
+                            "nullable": true,
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "drawn",
+                          "winningTicket",
+                          "winnerName",
+                          "mine",
+                          "myConsent"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "myTicket",
+                    "myTicketLabel",
+                    "canEnter",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tombola"
+        ]
+      }
+    },
+    "/api/v1/me/tombola/{id}/ticket": {
+      "put": {
+        "operationId": "MyTombola_enter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "myTicket": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "myTicketLabel": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "canEnter": {
+                      "type": "boolean"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "drawn": {
+                            "type": "boolean"
+                          },
+                          "winningTicket": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "winnerName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "myConsent": {
+                            "nullable": true,
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "drawn",
+                          "winningTicket",
+                          "winnerName",
+                          "mine",
+                          "myConsent"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "myTicket",
+                    "myTicketLabel",
+                    "canEnter",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tombola"
+        ]
+      }
+    },
+    "/api/v1/me/tombola/{id}/prizes/{prizeId}/consent": {
+      "put": {
+        "operationId": "MyTombola_consent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prizeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "announce": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "announce"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "myTicket": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "myTicketLabel": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "canEnter": {
+                      "type": "boolean"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "drawn": {
+                            "type": "boolean"
+                          },
+                          "winningTicket": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "winnerName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
+                          "myConsent": {
+                            "nullable": true,
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "drawn",
+                          "winningTicket",
+                          "winnerName",
+                          "mine",
+                          "myConsent"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "myTicket",
+                    "myTicketLabel",
+                    "canEnter",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "tombola"
+        ]
+      }
+    },
+    "/api/v1/admin/tombolas": {
+      "get": {
+        "operationId": "AdminTombola_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "entity": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      },
+                      "entriesCloseAt": {
+                        "type": "string"
+                      },
+                      "drawAt": {
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "draft",
+                          "open",
+                          "closed",
+                          "drawn"
+                        ]
+                      },
+                      "participantCount": {
+                        "type": "number"
+                      },
+                      "winnersAnnounced": {
+                        "type": "boolean"
+                      },
+                      "fairness": {
+                        "type": "object",
+                        "properties": {
+                          "commitment": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "seed": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "tickets": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "commitment",
+                          "seed",
+                          "tickets"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "titleFr": {
+                        "type": "string"
+                      },
+                      "titleEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionFr": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "openedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "prizes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "position": {
+                              "type": "number"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "labelFr": {
+                              "type": "string"
+                            },
+                            "labelEn": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "drawnAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "winner": {
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "ticket": {
+                                  "type": "number"
+                                },
+                                "consent": {
+                                  "nullable": true,
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "name",
+                                "ticket",
+                                "consent"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "position",
+                            "label",
+                            "labelFr",
+                            "labelEn",
+                            "drawnAt",
+                            "winner"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "description",
+                      "entity",
+                      "entriesCloseAt",
+                      "drawAt",
+                      "timeZone",
+                      "status",
+                      "participantCount",
+                      "winnersAnnounced",
+                      "fairness",
+                      "titleFr",
+                      "titleEn",
+                      "descriptionFr",
+                      "descriptionEn",
+                      "openedAt",
+                      "prizes"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      },
+      "post": {
+        "operationId": "AdminTombola_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "titleEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "entriesCloseAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "drawAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "prizes": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "labelFr": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "labelEn": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "labelFr"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "titleFr",
+                  "entriesCloseAt",
+                  "drawAt",
+                  "prizes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      }
+    },
+    "/api/v1/admin/tombolas/{id}": {
+      "get": {
+        "operationId": "AdminTombola_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      },
+      "put": {
+        "operationId": "AdminTombola_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titleFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "titleEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "entriesCloseAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "drawAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "prizes": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "labelFr": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "labelEn": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 160
+                        }
+                      },
+                      "required": [
+                        "labelFr"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "titleFr",
+                  "entriesCloseAt",
+                  "drawAt",
+                  "prizes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminTombola_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      }
+    },
+    "/api/v1/admin/tombolas/{id}/open": {
+      "post": {
+        "operationId": "AdminTombola_open",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "announce": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      }
+    },
+    "/api/v1/admin/tombolas/{id}/draw": {
+      "post": {
+        "operationId": "AdminTombola_draw",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
+        ]
+      }
+    },
+    "/api/v1/admin/tombolas/{id}/announce": {
+      "post": {
+        "operationId": "AdminTombola_announce",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "entriesCloseAt": {
+                      "type": "string"
+                    },
+                    "drawAt": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "draft",
+                        "open",
+                        "closed",
+                        "drawn"
+                      ]
+                    },
+                    "participantCount": {
+                      "type": "number"
+                    },
+                    "winnersAnnounced": {
+                      "type": "boolean"
+                    },
+                    "fairness": {
+                      "type": "object",
+                      "properties": {
+                        "commitment": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "seed": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tickets": {
+                          "nullable": true,
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "commitment",
+                        "seed",
+                        "tickets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "openedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "prizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "labelFr": {
+                            "type": "string"
+                          },
+                          "labelEn": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "drawnAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "winner": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "personId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "ticket": {
+                                "type": "number"
+                              },
+                              "consent": {
+                                "nullable": true,
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "personId",
+                              "name",
+                              "ticket",
+                              "consent"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "position",
+                          "label",
+                          "labelFr",
+                          "labelEn",
+                          "drawnAt",
+                          "winner"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "entity",
+                    "entriesCloseAt",
+                    "drawAt",
+                    "timeZone",
+                    "status",
+                    "participantCount",
+                    "winnersAnnounced",
+                    "fairness",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "openedAt",
+                    "prizes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: tombola"
         ]
       }
     },

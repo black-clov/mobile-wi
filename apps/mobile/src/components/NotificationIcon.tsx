@@ -31,6 +31,7 @@ export function NotificationIcon({ type, size = 24 }: { type: string; size?: num
       return <FileSignature size={size} color={colors.accentText} />;
     case 'welcome_post':
     case 'event_update':
+    case 'tombola_win':
       return <PartyPopper size={size} color={colors.accentText} />;
     case 'request_update':
     case 'request_new':

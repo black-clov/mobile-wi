@@ -76,6 +76,17 @@ export function PostCard({ post }: { post: PostView }) {
           <Text style={type.muted}>{post.body}</Text>
         </Pressable>
         {/* Sibling of the post button, not inside it (no nested controls, NF-06). */}
+        {post.tombolaId ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/tombola' as Href)}
+            style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+          >
+            <Text style={[type.bodyStrong, { textDecorationLine: 'underline' }]}>
+              {t('tombola.open')}
+            </Text>
+          </Pressable>
+        ) : null}
         {post.eventId ? (
           <Pressable
             accessibilityRole="link"

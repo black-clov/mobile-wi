@@ -241,3 +241,37 @@ test.describe('Step 3 · back-office events', () => {
     await expect(hr.getByText('Salle indisponible.')).toBeVisible();
   });
 });
+
+test.describe('Step 3 · back-office tombola', () => {
+  test('HR prepares a draft and opens it: the draw is locked from then on', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Tombola/ })
+      .click();
+    await expect(
+      hr.getByText('Tombola de fin d’année').or(hr.getByText('End-of-year tombola')),
+    ).toBeVisible();
+    await hr.getByRole('link', { name: /New tombola/ }).click();
+
+    const title = `Tombola e2e ${Date.now()}`;
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    await hr.getByRole('textbox', { name: 'Title (French)', exact: true }).fill(title);
+    await hr.getByRole('textbox', { name: 'Entries close on', exact: true }).fill(day(20));
+    await hr.getByRole('textbox', { name: 'Draw on', exact: true }).fill(day(21));
+    await hr.getByRole('textbox', { name: 'Prize 1 (French)' }).fill('Lot e2e');
+    await hr.getByRole('button', { name: 'Add a prize' }).click();
+    await hr.getByRole('textbox', { name: 'Prize 2 (French)' }).fill('Deuxième lot e2e');
+    await hr.getByRole('button', { name: 'Save the draft' }).click();
+
+    await expect(hr.getByRole('heading', { name: title })).toBeVisible();
+    await expect(hr.getByText('Draft', { exact: true })).toBeVisible();
+    await expect(hr.getByText('Set when the tombola opens')).toBeVisible();
+    await hr.getByRole('button', { name: 'Open the tombola' }).click();
+    await hr.getByRole('checkbox', { name: 'Announce it in the feed' }).uncheck();
+    await hr.getByRole('dialog').getByRole('button', { name: 'Open the tombola' }).click();
+    await expect(hr.getByText('Open', { exact: true })).toBeVisible();
+    await expect(hr.getByText(/^[0-9a-f]{64}$/)).toBeVisible();
+    await expect(hr.getByText('Hidden until the last prize is drawn')).toBeVisible();
+  });
+});

@@ -1201,6 +1201,53 @@ async function main() {
     [rita],
   );
 
+  // ── Step 3: the end-of-year tombola (screen 10). Draw live on 19 December, as the feed post says.
+  // Prizes are demo data. The seed commitment is real: the draw can be checked once it is revealed.
+  const drawYear = Number(today.slice(0, 4)) + (today.slice(5) > '12-18' ? 1 : 0);
+  const tombolaSeed = randomBytes(32);
+  const tombola = await prisma.tombola.create({
+    data: {
+      titleFr: 'Tombola de fin d’année',
+      titleEn: 'End-of-year tombola',
+      descriptionFr:
+        'Gratuite pour tous les collaborateurs. Tirage au sort en direct le 19 décembre.',
+      descriptionEn: 'Free for every collaborator. Live draw on 19 December.',
+      entity: null,
+      entriesCloseAt: zonedTimeToInstant(`${drawYear}-12-18`, '23:59', 'Africa/Casablanca'),
+      drawAt: zonedTimeToInstant(`${drawYear}-12-19`, '17:00', 'Africa/Casablanca'),
+      openedAt: hoursAgo(26),
+      seedCommitment: createHash('sha256').update(tombolaSeed).digest('hex'),
+      seedCipher: encrypt(tombolaSeed.toString('hex')),
+      createdById: hrUser.id,
+      prizes: {
+        create: [
+          {
+            position: 1,
+            labelFr: 'Une tablette (lot de démonstration)',
+            labelEn: 'A tablet (demo prize)',
+          },
+          { position: 2, labelFr: 'Un week-end pour deux', labelEn: 'A weekend for two' },
+          { position: 3, labelFr: 'Des écouteurs sans fil', labelEn: 'Wireless earbuds' },
+          { position: 4, labelFr: 'Un bon d’achat librairie', labelEn: 'A bookshop voucher' },
+          { position: 5, labelFr: 'Un panier gourmand', labelEn: 'A gourmet hamper' },
+        ],
+      },
+    },
+  });
+  for (const [i, p] of [omar, ines, salma, mehdi, newHire, rita].entries())
+    await prisma.tombolaEntry.create({
+      data: {
+        tombolaId: tombola.id,
+        personId: p.id,
+        ticketNumber: i + 1,
+        createdAt: hoursAgo(25 - i),
+      },
+    });
+  await prisma.post.updateMany({
+    where: { title: 'La tombola de fin d’année est ouverte' },
+    data: { tombolaId: tombola.id },
+  });
+
   // ── Analytics events so the KPI page has data
   const userIds = (await prisma.person.findMany({ select: { userId: true } })).map((p) => p.userId);
   await prisma.analyticsEvent.createMany({

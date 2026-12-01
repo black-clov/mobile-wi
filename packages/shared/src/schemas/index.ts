@@ -397,3 +397,38 @@ export const cancelEventSchema = z.object({ reason: z.string().trim().min(1).max
 export const eventListQuerySchema = z.object({
   when: z.enum(['upcoming', 'past']).default('upcoming'),
 });
+
+// ───── Step 3 · tombola (screen 10, ADR 0014) ─────
+
+const tombolaFields = z.object({
+  titleFr: z.string().trim().min(1).max(120),
+  titleEn: optionalText(120),
+  descriptionFr: optionalText(2000),
+  descriptionEn: optionalText(2000),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  entriesCloseAt: instant,
+  drawAt: instant,
+  /** In draw order: the first prize is drawn first. */
+  prizes: z
+    .array(
+      z.object({
+        labelFr: z.string().trim().min(1).max(160),
+        labelEn: optionalText(160),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+/** HR creates or edits a tombola (the whole form, prizes included). */
+export const tombolaInputSchema = tombolaFields.refine(
+  (t) => Date.parse(t.entriesCloseAt) <= Date.parse(t.drawAt),
+  { message: 'Entries must close before the draw', path: ['entriesCloseAt'] },
+);
+export type TombolaInput = z.infer<typeof tombolaInputSchema>;
+export const openTombolaSchema = z.object({
+  /** Also publish an announcement in the feed. */
+  announce: z.boolean().default(true),
+});
+/** The winner chooses whether they are named in the feed. */
+export const tombolaConsentSchema = z.object({ announce: z.boolean() });

@@ -1780,6 +1780,150 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/tombola': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyTombola_current'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyTombola_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}/ticket': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyTombola_enter'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}/prizes/{prizeId}/consent': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyTombola_consent'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminTombola_list'];
+    put?: never;
+    post: operations['AdminTombola_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminTombola_get'];
+    put: operations['AdminTombola_update'];
+    post?: never;
+    delete: operations['AdminTombola_remove'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/open': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_open'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/draw': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_draw'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/announce': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_announce'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -2332,6 +2476,7 @@ export interface operations {
               | 'request_new'
               | 'request_update'
               | 'event_update'
+              | 'tombola_win'
             )[];
           };
           welcomeNote?: string | null;
@@ -5065,6 +5210,7 @@ export interface operations {
               } | null;
               photoUrl: string | null;
               eventId: string | null;
+              tombolaId: string | null;
               publishedAt: string;
               hidden: boolean;
               reactions: {
@@ -5117,6 +5263,7 @@ export interface operations {
             } | null;
             photoUrl: string | null;
             eventId: string | null;
+            tombolaId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5186,6 +5333,7 @@ export interface operations {
             } | null;
             photoUrl: string | null;
             eventId: string | null;
+            tombolaId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5400,6 +5548,7 @@ export interface operations {
             } | null;
             photoUrl: string | null;
             eventId: string | null;
+            tombolaId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5468,6 +5617,7 @@ export interface operations {
             } | null;
             photoUrl: string | null;
             eventId: string | null;
+            tombolaId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -7466,6 +7616,710 @@ export interface operations {
               /** @enum {string} */
               status: 'going' | 'waitlist';
               registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_current: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tombola: {
+              id: string;
+              title: string;
+              description: string | null;
+              /** @enum {string|null} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+              entriesCloseAt: string;
+              drawAt: string;
+              timeZone: string;
+              /** @enum {string} */
+              status: 'draft' | 'open' | 'closed' | 'drawn';
+              participantCount: number;
+              winnersAnnounced: boolean;
+              fairness: {
+                commitment: string | null;
+                seed: string | null;
+                tickets: number[] | null;
+              };
+              myTicket: number | null;
+              myTicketLabel: string | null;
+              canEnter: boolean;
+              prizes: {
+                id: string;
+                position: number;
+                label: string;
+                drawn: boolean;
+                winningTicket: number | null;
+                winnerName: string | null;
+                mine: boolean;
+                myConsent: boolean | null;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  MyTombola_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_enter: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_consent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        prizeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          announce: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          }[];
+        };
+      };
+    };
+  };
+  AdminTombola_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          entriesCloseAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          drawAt: string;
+          prizes: {
+            labelFr: string;
+            labelEn?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          entriesCloseAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          drawAt: string;
+          prizes: {
+            labelFr: string;
+            labelEn?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            deleted: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_open: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default true */
+          announce?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_draw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_announce: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
             }[];
           };
         };

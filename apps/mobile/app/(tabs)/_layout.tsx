@@ -15,6 +15,7 @@ const HIDDEN = [
   'requests/[id]',
   'requests/new',
   'events/[id]',
+  'tombola',
   'mission',
   'timesheets/[id]',
   'timesheets/history',

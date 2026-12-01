@@ -1,4 +1,4 @@
-# 0014. Step 3 – events, tombola and community (lot 1: events)
+# 0014. Step 3 – events, tombola and community (lots 1 and 2)
 
 - Status: accepted (scope and tombola rules approved by the project owner) · 2026-12-01
 
@@ -42,9 +42,43 @@ are fictional; the seed uses demo data.
 - **Audit**: create, update, cancel, register and leave are audited without the description text.
 - **Privacy**: collaborators see how many people are coming, not who. Only staff see the list of names.
 
+## Lot 2 · tombola
+
+- **Lifecycle**: HR prepares a draft (texts, who takes part, closing time of entries, draw time, prizes in draw
+  order) that only the back-office sees, then opens it. HR can edit it until entries close; who takes part is
+  fixed at the opening. Drafts can be deleted; an opened tombola cannot (database trigger).
+- **Taking part**: a collaborator with status `onboarding` or `active`, of the tombola's entity (or of any entity
+  when it is for everyone), taps "Je participe" once and gets the next ticket number (`0001`, `0002`…). People
+  choose to take part rather than being entered automatically. Tickets are numbered under a row lock, so two
+  people never get the same number.
+- **Verifiable draw (commit then reveal)**:
+  1. At the opening, the server draws a secret 32-byte seed. Only its SHA-256 (the "fingerprint") is published,
+     on screen 10 and in the back-office. The seed is stored AES-256-GCM encrypted.
+  2. At the first draw (after entries close), the eligible tickets are frozen in ascending order. People who
+     left WIRKY or were deleted meanwhile are left out. The frozen list is published.
+  3. Prize _n_ goes to the ticket at index `HMAC-SHA256(seed, "wirky-tombola:" + n)` (first 6 bytes, big-endian)
+     modulo the number of tickets still in the draw. That ticket then leaves the draw. HR clicks once per prize,
+     in order, for the live draw; clicking cannot change the result, which depends only on the seed and the
+     frozen tickets.
+  4. After the last prize (or when tickets run out), the seed is published. Anyone can check that its SHA-256 is
+     the fingerprint and recompute the winners (`replayDraw` in `@wirky/shared`; a test checks it against an
+     independent implementation).
+  - Database triggers forbid changing the fingerprint, the seed, the frozen tickets or a drawn winner, and adding
+    or removing tickets once frozen. Drawing again after the last prize answers 409.
+- **Winners**: each winner gets an in-app notification (`tombola_win`) and answers on screen 10 whether they may
+  be named. HR publishes the results in the feed once. Winners who agreed are named; the others appear by
+  ticket number only. Answers can change until the results are published. In the app, other people see a
+  winner's name only if that winner agreed.
+- **Who manages it**: HR and super admins only. Other staff do not see the tombola back-office (winners' names
+  before publication).
+- **Audit**: create, update, delete, open, each ticket, each draw (prize and ticket), consent and publication.
+
 ## Open points for WIRKY
 
 - Reminders the day before an event, and an attendee export for catering (CSV).
 - Whether staff (who have no collaborator profile) should be able to register too.
 - Dietary needs for meals (e.g. the ftour): a free-text field would be health-related data, so it needs a
   decision on consent and retention first.
+- Tombola: WIRKY should confirm with its legal advisers that a free internal tombola needs no declaration in
+  Morocco and Portugal, and how prizes are treated for tax (benefits in kind).
+- Tombola: whether the results should also show the frozen ticket list in the app (today: API and back-office).

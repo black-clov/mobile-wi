@@ -19,6 +19,7 @@ import { AuthModule } from './modules/auth/auth.controller';
 import { CommunityModule } from './modules/community/community.module';
 import { RequestsModule } from './modules/requests/requests.module';
 import { EventsModule } from './modules/events/events.module';
+import { TombolaModule } from './modules/tombola/tombola.module';
 import { DocumentsModule } from './modules/documents/documents.module';
 import { HealthModule } from './modules/health/health.module';
 import { MeModule } from './modules/me/me.module';
@@ -72,6 +73,7 @@ import { TimesheetsModule } from './modules/timesheets/timesheets.module';
     CommunityModule,
     RequestsModule,
     EventsModule,
+    TombolaModule,
     HealthModule,
   ],
   providers: [

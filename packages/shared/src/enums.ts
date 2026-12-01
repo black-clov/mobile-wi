@@ -105,6 +105,7 @@ export const NOTIFICATION_TYPES = [
   'request_new',
   'request_update',
   'event_update',
+  'tombola_win',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -186,3 +187,7 @@ export const EVENT_REGISTRATION_STATUSES = ['going', 'waitlist'] as const;
 export type EventRegistrationStatus = (typeof EVENT_REGISTRATION_STATUSES)[number];
 /** Roles that create, change and cancel events. */
 export const EVENT_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];
+/** Roles that create, open and draw the tombola (ADR 0014). */
+export const TOMBOLA_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];
+/** People who can take part in the tombola. */
+export const TOMBOLA_ELIGIBLE_STATUSES: readonly PersonStatus[] = ['onboarding', 'active'];
