@@ -183,8 +183,10 @@ test.describe('HR messaging · back-office inbox', () => {
     await nadia.getByRole('button', { name: 'Send' }).click();
     await expect(nadia.getByText(answer)).toBeVisible();
 
-    const thread = await salma.thread();
-    expect(thread.messages.at(-1)).toMatchObject({ body: answer, fromStaff: true });
+    // The inbox shows the answer at once; wait until the API has stored it before reading the thread.
+    await expect
+      .poll(async () => (await salma.thread()).messages.at(-1))
+      .toMatchObject({ body: answer, fromStaff: true });
   });
 });
 
@@ -211,5 +213,91 @@ test.describe('Step 2 · back-office request queue', () => {
     await expect(
       fin.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /Requests/ }),
     ).toHaveCount(0);
+  });
+});
+
+test.describe('Step 3 · back-office events', () => {
+  test('HR creates an event announced in the feed, then cancels it', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Events/ })
+      .click();
+    await expect(hr.getByText('Tech quiz: AI and cloud')).toBeVisible();
+    await hr.getByRole('link', { name: /New event/ }).click();
+
+    const title = `Atelier e2e ${Date.now()}`;
+    const day = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+    await hr.getByLabel('Title (French)').fill(title);
+    await hr.getByRole('textbox', { name: 'Date', exact: true }).fill(day);
+    await hr.getByLabel('Start').fill('12:30');
+    await hr.getByRole('textbox', { name: 'Place', exact: true }).fill('Salle Atlas');
+    await hr.getByRole('spinbutton', { name: /^Places/ }).fill('10');
+    await hr.getByRole('button', { name: 'Create the event' }).click();
+
+    await expect(hr.getByRole('heading', { name: title })).toBeVisible();
+    await expect(hr.getByText('0 / 10 places').first()).toBeVisible();
+    await hr.getByRole('button', { name: 'Cancel the event' }).first().click();
+    await hr.getByLabel('Reason shown to people').fill('Salle indisponible.');
+    await hr.getByRole('dialog').getByRole('button', { name: 'Cancel the event' }).click();
+    await expect(hr.getByText('Salle indisponible.')).toBeVisible();
+  });
+});
+
+test.describe('Step 3 · back-office tombola', () => {
+  test('HR prepares a draft and opens it: the draw is locked from then on', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Tombola/ })
+      .click();
+    await expect(
+      hr.getByText('Tombola de fin d’année').or(hr.getByText('End-of-year tombola')),
+    ).toBeVisible();
+    await hr.getByRole('link', { name: /New tombola/ }).click();
+
+    const title = `Tombola e2e ${Date.now()}`;
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    await hr.getByRole('textbox', { name: 'Title (French)', exact: true }).fill(title);
+    await hr.getByRole('textbox', { name: 'Entries close on', exact: true }).fill(day(20));
+    await hr.getByRole('textbox', { name: 'Draw on', exact: true }).fill(day(21));
+    await hr.getByRole('textbox', { name: 'Prize 1 (French)' }).fill('Lot e2e');
+    await hr.getByRole('button', { name: 'Add a prize' }).click();
+    await hr.getByRole('textbox', { name: 'Prize 2 (French)' }).fill('Deuxième lot e2e');
+    await hr.getByRole('button', { name: 'Save the draft' }).click();
+
+    await expect(hr.getByRole('heading', { name: title })).toBeVisible();
+    await expect(hr.getByText('Draft', { exact: true })).toBeVisible();
+    await expect(hr.getByText('Set when the tombola opens')).toBeVisible();
+    await hr.getByRole('button', { name: 'Open the tombola' }).click();
+    await hr.getByRole('checkbox', { name: 'Announce it in the feed' }).uncheck();
+    await hr.getByRole('dialog').getByRole('button', { name: 'Open the tombola' }).click();
+    await expect(hr.getByText('Open', { exact: true })).toBeVisible();
+    await expect(hr.getByText(/^[0-9a-f]{64}$/)).toBeVisible();
+    await expect(hr.getByText('Hidden until the last prize is drawn')).toBeVisible();
+  });
+});
+
+test.describe('Step 3 · back-office clubs', () => {
+  test('HR sees club members, creates a club and posts club news', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /Clubs/ }).click();
+    await hr.getByRole('link', { name: 'Football club' }).click();
+    await expect(hr.getByText('Members (3)')).toBeVisible();
+    await expect(hr.getByText('Omar Chraibi')).toBeVisible();
+
+    await hr.getByRole('link', { name: /Post club news/ }).click();
+    const body = `Entraînement jeudi (e2e ${Date.now()})`;
+    await hr.getByRole('textbox', { name: 'Text', exact: true }).fill(body);
+    await hr.getByRole('button', { name: /Publish/ }).click();
+    await expect(hr.getByText(body)).toBeVisible();
+
+    await hr.goto('/clubs');
+    await hr.getByRole('button', { name: 'New club' }).click();
+    const name = `Club e2e ${Date.now()}`;
+    await hr.getByRole('textbox', { name: 'Name (French)', exact: true }).fill(name);
+    await hr.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(hr.getByRole('heading', { name })).toBeVisible();
+    await expect(hr.getByText('Nobody has joined yet.')).toBeVisible();
   });
 });

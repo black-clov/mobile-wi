@@ -1,4 +1,5 @@
 import { colors, fonts } from '@wirky/design-tokens';
+import { KUDOS_EMOJI } from '@wirky/shared';
 import { router, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, Text, View } from 'react-native';
@@ -66,21 +67,51 @@ export function PostCard({ post }: { post: PostView }) {
 
   if (post.kind === 'announcement') {
     return (
-      <Pressable accessibilityRole="button" onPress={open}>
-        <Card style={{ gap: 6 }}>
+      <Card style={{ gap: 6 }}>
+        <Pressable accessibilityRole="button" onPress={open} style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Megaphone size={18} color={colors.text} />
             <Text style={type.label}>{t('feed.announcement')}</Text>
           </View>
           {post.title ? <Text style={type.h3}>{post.title}</Text> : null}
           <Text style={type.muted}>{post.body}</Text>
-        </Card>
-      </Pressable>
+        </Pressable>
+        {/* Sibling of the post button, not inside it (no nested controls, NF-06). */}
+        {post.tombolaId ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/tombola' as Href)}
+            style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+          >
+            <Text style={[type.bodyStrong, { textDecorationLine: 'underline' }]}>
+              {t('tombola.open')}
+            </Text>
+          </Pressable>
+        ) : null}
+        {post.eventId ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push(`/events/${post.eventId}` as Href)}
+            style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+          >
+            <Text style={[type.bodyStrong, { textDecorationLine: 'underline' }]}>
+              {t('events.open')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </Card>
     );
   }
 
   const author = post.author;
-  const kindLabel = post.kind === 'new_joiner' ? t('feed.newJoiner') : t('feed.post');
+  const kindLabel =
+    post.kind === 'new_joiner'
+      ? t('feed.newJoiner')
+      : post.kind === 'kudos' && post.kudosKind
+        ? `${KUDOS_EMOJI[post.kudosKind]} ${t(`community.kudosKinds.${post.kudosKind}`)}`
+        : post.kind === 'club' && post.club
+          ? post.club.name
+          : t('feed.post');
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
       <Pressable accessibilityRole="button" onPress={open} style={{ padding: 18, gap: 12 }}>
@@ -106,6 +137,9 @@ export function PostCard({ post }: { post: PostView }) {
             </Text>
           </View>
         </View>
+        {post.kind === 'kudos' && post.subject ? (
+          <Text style={type.h3}>{t('community.kudosTo', { name: post.subject.name })}</Text>
+        ) : null}
         {post.title ? <Text style={type.h3}>{post.title}</Text> : null}
         <PostBody post={post} />
       </Pressable>

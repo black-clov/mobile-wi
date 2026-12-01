@@ -19,9 +19,11 @@ import {
   todayInZone,
   workingDays,
   type DayValue,
+  zonedTimeToInstant,
 } from '@wirky/shared';
 import * as argon2 from 'argon2';
 import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { crc32, deflateSync } from 'node:zlib';
 
 loadEnv({ path: resolvePath(__dirname, '../../../.env'), quiet: true });
 
@@ -79,11 +81,58 @@ function samplePdf(title: string): Buffer {
   return Buffer.from(out, 'latin1');
 }
 
+/**
+ * Demo "team photo" for the club post: an illustration in brand colours (a navy pitch with yellow lines),
+ * generated here so no real photo of anyone is ever seeded.
+ */
+function samplePitchPng(width = 480, height = 270): Buffer {
+  const navy = [0x17, 0x17, 0x17];
+  const yellow = [0xfd, 0xbb, 0x30];
+  const rows: Buffer[] = [];
+  const cx = width / 2;
+  const cy = height / 2;
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x++) {
+      const r = Math.hypot(x - cx, y - cy);
+      const line =
+        x < 12 || x >= width - 12 || y < 12 || y >= height - 12
+          ? (x >= 8 && x < 12) ||
+            (x >= width - 12 && x < width - 8) ||
+            (y >= 8 && y < 12) ||
+            (y >= height - 12 && y < height - 8)
+          : Math.abs(x - cx) < 2 || Math.abs(r - 48) < 2 || r < 5;
+      row.set(line ? yellow : navy, 1 + x * 3);
+    }
+    rows.push(row);
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(Buffer.concat(rows))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 let storageOk = true;
-async function storeFile(uploadedById: string | null, name: string, title: string) {
+async function storeFile(uploadedById: string | null, name: string, title: string, image?: Buffer) {
   const id = randomUUID();
-  const key = `seed/${id}.pdf`;
-  const body = samplePdf(title);
+  const ext = image ? 'png' : 'pdf';
+  const mimeType = image ? 'image/png' : 'application/pdf';
+  const key = `seed/${id}.${ext}`;
+  const body = image ?? samplePdf(title);
   if (storageOk) {
     try {
       await s3.send(
@@ -91,7 +140,7 @@ async function storeFile(uploadedById: string | null, name: string, title: strin
           Bucket: process.env.S3_BUCKET,
           Key: key,
           Body: body,
-          ContentType: 'application/pdf',
+          ContentType: mimeType,
         }),
       );
     } catch (e) {
@@ -106,7 +155,7 @@ async function storeFile(uploadedById: string | null, name: string, title: strin
       id,
       storageKey: key,
       originalName: name,
-      mimeType: 'application/pdf',
+      mimeType,
       sizeBytes: body.length,
       sha256: createHash('sha256').update(body).digest('hex'),
       uploadedById,
@@ -1059,6 +1108,274 @@ async function main() {
           { kind: 'done', step: 2, actorId: hrUser.id, createdAt: ago(12) },
         ],
       },
+    },
+  });
+
+  // ── Step 3 (V1 intranet): events (screen 9). Demo data only: names, places and dates are fictional.
+  const casa = (days: number, time: string) =>
+    zonedTimeToInstant(addDays(today, days), time, 'Africa/Casablanca');
+  const lisbon = (days: number, time: string) =>
+    zonedTimeToInstant(addDays(today, days), time, 'Europe/Lisbon');
+  const [omar, ines, mehdi, rita] = consultants.slice(1) as [
+    typeof salma,
+    typeof salma,
+    typeof salma,
+    typeof salma,
+  ];
+  const event = (
+    data: Omit<Prisma.EventUncheckedCreateInput, 'createdById'>,
+    going: { id: string }[] = [],
+    waitlist: { id: string }[] = [],
+  ) =>
+    prisma.event.create({
+      data: {
+        ...data,
+        createdById: hrUser.id,
+        registrations: {
+          create: [
+            ...going.map((p, i) => ({
+              personId: p.id,
+              status: 'going' as const,
+              createdAt: hoursAgo(48 - i),
+            })),
+            ...waitlist.map((p, i) => ({
+              personId: p.id,
+              status: 'waitlist' as const,
+              createdAt: hoursAgo(20 - i),
+            })),
+          ],
+        },
+      },
+    });
+  await event(
+    {
+      category: 'celebration',
+      titleFr: 'Gâteau de bienvenue pour Salma',
+      titleEn: 'Welcome cake for Salma',
+      descriptionFr: 'Venez souhaiter la bienvenue à Salma El Amrani autour d’un gâteau.',
+      descriptionEn: 'Come and welcome Salma El Amrani over some cake.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(10, '16:00'),
+      endsAt: casa(10, '16:30'),
+      locationLabel: 'Cafétéria, siège Casablanca',
+    },
+    [omar, ines],
+  );
+  await event(
+    {
+      category: 'afterwork',
+      titleFr: 'Afterwork de décembre',
+      titleEn: 'December afterwork',
+      descriptionFr:
+        'Un verre et des jeux pour finir la semaine ensemble. Boissons sans alcool prévues.',
+      descriptionEn: 'Drinks and games to end the week together. Alcohol-free drinks provided.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(4, '18:30'),
+      endsAt: casa(4, '21:00'),
+      locationLabel: 'Rooftop, Casablanca',
+      address: 'Adresse de démonstration',
+      capacity: 30,
+      registrationClosesAt: casa(3, '12:00'),
+    },
+    [salma, mehdi, newHire],
+  );
+  await event(
+    {
+      category: 'learning',
+      titleFr: 'Quiz tech : IA et cloud',
+      titleEn: 'Tech quiz: AI and cloud',
+      descriptionFr: 'Équipes de quatre, en salle ou en ligne. Lots pour l’équipe gagnante.',
+      descriptionEn: 'Teams of four, in the room or online. Prizes for the winning team.',
+      entity: null,
+      startsAt: casa(7, '12:30'),
+      endsAt: casa(7, '13:30'),
+      locationLabel: 'Salle Atlas et en ligne',
+      capacity: 4,
+    },
+    [omar, ines, mehdi, rita],
+    [newHire],
+  );
+  const ftour = await event(
+    {
+      category: 'meal',
+      titleFr: 'Ftour du Ramadan',
+      titleEn: 'Ramadan ftour',
+      descriptionFr:
+        'Rompons le jeûne ensemble. Ouvert à tous les collaborateurs, jeûneurs ou non.',
+      descriptionEn: 'Let’s break the fast together. Open to every collaborator, fasting or not.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(21, '18:15'),
+      endsAt: casa(21, '20:30'),
+      locationLabel: 'Restaurant à Casablanca (lieu de démonstration)',
+      capacity: 60,
+      registrationClosesAt: casa(18, '18:00'),
+    },
+    [ines],
+  );
+  await prisma.post.create({
+    data: {
+      kind: 'announcement',
+      authorId: hrUser.id,
+      title: ftour.titleFr,
+      body: ftour.descriptionFr!,
+      eventId: ftour.id,
+      // Older than the welcome post, which stays at the top of the feed (step 1 screens).
+      publishedAt: hoursAgo(30),
+    },
+  });
+  await event(
+    {
+      category: 'sport',
+      titleFr: 'Tournoi de baby-foot',
+      titleEn: 'Table football tournament',
+      entity: 'WIRKY_MA',
+      startsAt: casa(-12, '17:30'),
+      endsAt: casa(-12, '19:30'),
+      locationLabel: 'Espace détente, siège Casablanca',
+      capacity: 16,
+    },
+    [salma, omar, mehdi],
+  );
+  await event(
+    {
+      category: 'meal',
+      titleFr: 'Dîner de Noël à Lisbonne',
+      titleEn: 'Christmas dinner in Lisbon',
+      entity: 'WIRKY_PT',
+      startsAt: lisbon(9, '19:30'),
+      locationLabel: 'Lisbonne (lieu de démonstration)',
+      capacity: 20,
+    },
+    [rita],
+  );
+
+  // ── Step 3: the end-of-year tombola (screen 10). Draw live on 19 December, as the feed post says.
+  // Prizes are demo data. The seed commitment is real: the draw can be checked once it is revealed.
+  const drawYear = Number(today.slice(0, 4)) + (today.slice(5) > '12-18' ? 1 : 0);
+  const tombolaSeed = randomBytes(32);
+  const tombola = await prisma.tombola.create({
+    data: {
+      titleFr: 'Tombola de fin d’année',
+      titleEn: 'End-of-year tombola',
+      descriptionFr:
+        'Gratuite pour tous les collaborateurs. Tirage au sort en direct le 19 décembre.',
+      descriptionEn: 'Free for every collaborator. Live draw on 19 December.',
+      entity: null,
+      entriesCloseAt: zonedTimeToInstant(`${drawYear}-12-18`, '23:59', 'Africa/Casablanca'),
+      drawAt: zonedTimeToInstant(`${drawYear}-12-19`, '17:00', 'Africa/Casablanca'),
+      openedAt: hoursAgo(26),
+      seedCommitment: createHash('sha256').update(tombolaSeed).digest('hex'),
+      seedCipher: encrypt(tombolaSeed.toString('hex')),
+      createdById: hrUser.id,
+      prizes: {
+        create: [
+          {
+            position: 1,
+            labelFr: 'Une tablette (lot de démonstration)',
+            labelEn: 'A tablet (demo prize)',
+          },
+          { position: 2, labelFr: 'Un week-end pour deux', labelEn: 'A weekend for two' },
+          { position: 3, labelFr: 'Des écouteurs sans fil', labelEn: 'Wireless earbuds' },
+          { position: 4, labelFr: 'Un bon d’achat librairie', labelEn: 'A bookshop voucher' },
+          { position: 5, labelFr: 'Un panier gourmand', labelEn: 'A gourmet hamper' },
+        ],
+      },
+    },
+  });
+  for (const [i, p] of [omar, ines, salma, mehdi, newHire, rita].entries())
+    await prisma.tombolaEntry.create({
+      data: {
+        tombolaId: tombola.id,
+        personId: p.id,
+        ticketNumber: i + 1,
+        createdAt: hoursAgo(25 - i),
+      },
+    });
+  await prisma.post.updateMany({
+    where: { title: 'La tombola de fin d’année est ouverte' },
+    data: { tombolaId: tombola.id },
+  });
+
+  // ── Step 3: community (screen 11): clubs, a club post and kudos. Demo data only.
+  const club = (
+    position: number,
+    data: Omit<Prisma.ClubUncheckedCreateInput, 'createdById' | 'position'>,
+    members: { id: string }[],
+  ) =>
+    prisma.club.create({
+      data: {
+        ...data,
+        position,
+        createdById: hrUser.id,
+        members: { create: members.map((m) => ({ personId: m.id })) },
+      },
+    });
+  const football = await club(
+    1,
+    {
+      icon: 'football',
+      nameFr: 'Club football',
+      nameEn: 'Football club',
+      descriptionFr: 'Match à cinq tous les jeudis soir. Tous niveaux bienvenus.',
+      descriptionEn: 'Five-a-side every Thursday evening. All levels welcome.',
+      entity: 'WIRKY_MA',
+    },
+    [omar, mehdi, salma],
+  );
+  await club(
+    2,
+    {
+      icon: 'gaming',
+      nameFr: 'Club gaming',
+      nameEn: 'Gaming club',
+      descriptionFr: 'Tournois en ligne le vendredi midi, entre Casablanca et Lisbonne.',
+      descriptionEn: 'Online tournaments on Friday lunchtime, between Casablanca and Lisbon.',
+      entity: null,
+    },
+    [ines, rita],
+  );
+  await club(
+    3,
+    {
+      icon: 'running',
+      nameFr: 'Club running',
+      nameEn: 'Running club',
+      descriptionFr: 'Sortie le samedi matin, 5 ou 10 km au choix.',
+      descriptionEn: 'Saturday morning run, 5 or 10 km.',
+      entity: 'WIRKY_MA',
+    },
+    [ines],
+  );
+  const pitch = await storeFile(hrUser.id, 'club-football.png', '', samplePitchPng());
+  await prisma.post.create({
+    data: {
+      kind: 'club',
+      authorId: hrUser.id,
+      clubId: football.id,
+      title: 'Victoire 5–3 pour l’équipe WIRKY !',
+      body: 'Belle soirée au tournoi inter-entreprises. Prochain match jeudi, venez nombreux.',
+      photoFileId: pitch.id,
+      publishedAt: hoursAgo(40),
+    },
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'kudos',
+      authorId: omar.userId,
+      subjectPersonId: ines.id,
+      kudosKind: 'helping_hand',
+      body: 'Merci Inès pour ton aide sur la mise en production de vendredi !',
+      publishedAt: hoursAgo(34),
+    },
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'kudos',
+      authorId: salma.userId,
+      subjectPersonId: mehdi.id,
+      kudosKind: 'teamwork',
+      body: 'Bravo pour la démo client, un vrai travail d’équipe.',
+      publishedAt: hoursAgo(50),
     },
   });
 

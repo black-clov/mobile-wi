@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { colors, fonts } from '@wirky/design-tokens';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Send } from '@/components/icons';
+import { Send, Trash2 } from '@/components/icons';
 import { PostBody, PostMedia } from '@/components/PostCard';
 import { ReactionBar } from '@/components/ReactionBar';
 import { Avatar, BackHeader, Banner, ErrorView, Loading, styles, type } from '@/components/ui';
@@ -103,7 +103,20 @@ export default function PostDetail() {
   const title =
     p.subject && p.kind === 'new_joiner'
       ? t('feed.welcomeTitle', { name: p.subject.firstName })
-      : (p.title ?? t('feed.post'));
+      : p.subject && p.kind === 'kudos'
+        ? t('community.kudosTo', { name: p.subject.name })
+        : (p.title ?? t('feed.post'));
+  /** Step 3: authors delete their own kudos. */
+  const removeKudos = async () => {
+    setError(null);
+    try {
+      await unwrap(api.DELETE('/api/v1/feed/{id}', { params: { path: { id } } }));
+      await qc.invalidateQueries({ queryKey: feedKey });
+      router.navigate('/community');
+    } catch (e) {
+      setError(errorMessage(e, t('common.error')));
+    }
+  };
   const placeholder = p.kind === 'new_joiner' ? t('feed.writeWelcome') : t('feed.writeComment');
 
   return (
@@ -132,6 +145,24 @@ export default function PostDetail() {
                 {p.author.name} · {formatPostTime(p.publishedAt, t)}
               </Text>
               <PostBody post={p} />
+              {p.kind === 'kudos' && p.mine ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => void removeKudos()}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 6,
+                    minHeight: 44,
+                    alignSelf: 'flex-start',
+                  }}
+                >
+                  <Trash2 size={18} color={colors.danger} />
+                  <Text style={[type.bodyStrong, { color: colors.danger }]}>
+                    {t('community.deleteKudos')}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           </View>
 

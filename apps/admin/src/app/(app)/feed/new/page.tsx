@@ -1,10 +1,15 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createPostSchema, MAX_UPLOAD_BYTES, POST_KINDS, type PostKind } from '@wirky/shared';
+import {
+  createPostSchema,
+  MAX_UPLOAD_BYTES,
+  STAFF_POST_KINDS,
+  type StaffPostKind,
+} from '@wirky/shared';
 import { ImagePlus, Trash2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { BackLink } from '@/components/back-link';
 import { PageHeader } from '@/components/states';
 import { Button } from '@/components/ui/button';
@@ -32,11 +37,19 @@ function usePeopleSearch(search: string) {
 }
 
 /** V1 step 1 · HR publishes a post; a new-joiner post needs the person and their recorded consent. */
-export default function NewPostPage() {
+function NewPostForm() {
   const t = useT();
   const router = useRouter();
   const qc = useQueryClient();
-  const [kind, setKind] = useState<PostKind>('new_joiner');
+  const params = useSearchParams();
+  const [kind, setKind] = useState<StaffPostKind>(
+    params.get('kind') === 'club' ? 'club' : 'new_joiner',
+  );
+  const [clubId, setClubId] = useState(params.get('clubId') ?? '');
+  const clubs = useQuery({
+    queryKey: ['clubs', 'list'],
+    queryFn: () => unwrap(client.GET('/api/v1/admin/clubs')),
+  });
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [search, setSearch] = useState('');
@@ -75,6 +88,7 @@ export default function NewPostPage() {
       body,
       subjectPersonId: newJoiner ? subjectPersonId || null : null,
       photoFileId: null as string | null,
+      clubId: kind === 'club' ? clubId || null : null,
       consentConfirmed: newJoiner ? consent : false,
     };
     const check = createPostSchema.safeParse(candidate);
@@ -117,8 +131,8 @@ export default function NewPostPage() {
             }}
           >
             <Field label={t('feed.form.kind')} error={errors.kind}>
-              <Select value={kind} onChange={(e) => setKind(e.target.value as PostKind)}>
-                {POST_KINDS.map((k) => (
+              <Select value={kind} onChange={(e) => setKind(e.target.value as StaffPostKind)}>
+                {STAFF_POST_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {t(`feed.kind.${k}` as MessageKey)}
                   </option>
@@ -129,6 +143,20 @@ export default function NewPostPage() {
               <Input value={title} maxLength={160} onChange={(e) => setTitle(e.target.value)} />
             </Field>
 
+            {kind === 'club' && (
+              <Field label={t('feed.form.club')} error={errors.clubId} required>
+                <Select value={clubId} onChange={(e) => setClubId(e.target.value)}>
+                  <option value="">{t('feed.form.clubNone')}</option>
+                  {clubs.data
+                    ?.filter((c) => !c.archived)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            )}
             {newJoiner && (
               <>
                 <Field label={t('feed.form.subjectSearch')}>
@@ -223,5 +251,13 @@ export default function NewPostPage() {
         </CardBody>
       </Card>
     </div>
+  );
+}
+
+export default function NewPostPage() {
+  return (
+    <Suspense>
+      <NewPostForm />
+    </Suspense>
   );
 }

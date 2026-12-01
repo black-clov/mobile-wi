@@ -1,7 +1,7 @@
 import { colors, fonts } from '@wirky/design-tokens';
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Clock, House, User } from '@/components/icons';
+import { ClipboardList, Clock, HeartHandshake, House, PartyPopper, User } from '@/components/icons';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { features } from '@/lib/features';
@@ -14,6 +14,9 @@ const HIDDEN = [
   'messages',
   'requests/[id]',
   'requests/new',
+  'events/[id]',
+  'tombola',
+  'community/kudos',
   'mission',
   'timesheets/[id]',
   'timesheets/history',
@@ -24,7 +27,7 @@ const HIDDEN = [
 ];
 
 /**
- * Bottom tabs (V1 intranet): Accueil · Demandes · Profil; Events and Community come with step 3. The timesheet tab is parked behind a feature flag.
+ * Bottom tabs (V1 intranet): Accueil · Demandes · Événements · Communauté · Profil. The timesheet tab is parked behind a feature flag.
  * Dark bar with a yellow active item, like the WIRKY Group website navigation.
  */
 export default function TabsLayout() {
@@ -48,7 +51,9 @@ export default function TabsLayout() {
           paddingTop: 8,
           paddingBottom: 10,
         },
-        tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 13 },
+        // Five tabs: a smaller label and no side padding keep "Événements" and "Communauté" whole.
+        tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 11, letterSpacing: -0.3 },
+        tabBarItemStyle: { paddingHorizontal: 0 },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
@@ -65,6 +70,22 @@ export default function TabsLayout() {
           title: t('tabs.requests'),
           href: isCollaborator ? undefined : null,
           tabBarIcon: ({ color }) => <ClipboardList color={color} size={26} />,
+        }}
+      />
+      <Tabs.Screen
+        name="events/index"
+        options={{
+          title: t('tabs.events'),
+          href: isCollaborator ? undefined : null,
+          tabBarIcon: ({ color }) => <PartyPopper color={color} size={26} />,
+        }}
+      />
+      <Tabs.Screen
+        name="community/index"
+        options={{
+          title: t('tabs.community'),
+          href: isCollaborator ? undefined : null,
+          tabBarIcon: ({ color }) => <HeartHandshake color={color} size={26} />,
         }}
       />
       <Tabs.Screen

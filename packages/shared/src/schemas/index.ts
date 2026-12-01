@@ -18,8 +18,11 @@ import {
   WORK_LOCATIONS,
   WORK_MODES,
   ASSIGNMENT_STATUSES,
-  POST_KINDS,
   REACTION_KINDS,
+  EVENT_CATEGORIES,
+  STAFF_POST_KINDS,
+  KUDOS_KINDS,
+  CLUB_ICONS,
 } from '../enums';
 import { isISODate } from '../domain/dates';
 
@@ -276,17 +279,24 @@ export type FirstDayPlanInput = z.infer<typeof firstDayPlanSchema>;
 
 export const createPostSchema = z
   .object({
-    kind: z.enum(POST_KINDS),
+    /** Staff kinds only: kudos are sent by collaborators (kudosSchema). */
+    kind: z.enum(STAFF_POST_KINDS),
     title: z.string().trim().max(160).nullable().optional(),
     body: z.string().trim().min(1).max(4000),
     subjectPersonId: uuid.nullable().optional(),
     photoFileId: uuid.nullable().optional(),
+    /** Required for a club post (step 3). */
+    clubId: uuid.nullable().optional(),
     /** Required for a new-joiner post: the person agreed to be announced (privacy). */
     consentConfirmed: z.boolean().default(false),
   })
   .refine((p) => p.kind !== 'new_joiner' || !!p.subjectPersonId, {
     message: 'A new-joiner post needs the person it welcomes',
     path: ['subjectPersonId'],
+  })
+  .refine((p) => p.kind !== 'club' || !!p.clubId, {
+    message: 'A club post needs its club',
+    path: ['clubId'],
   })
   .refine((p) => p.kind !== 'new_joiner' || p.consentConfirmed, {
     message: 'Confirm that the person agreed to be announced',
@@ -342,3 +352,118 @@ export const attestationSettingsSchema = z.object({
   signatoryName: z.string().trim().min(1).max(120),
   signatoryTitle: z.string().trim().min(1).max(120),
 });
+
+// ───── Step 3 · events (screen 9, ADR 0014) ─────
+
+const instant = z.iso
+  .datetime({ offset: true })
+  .meta({ format: 'date-time', example: '2026-12-10T18:30:00+01:00' });
+const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
+
+const eventFields = z.object({
+  category: z.enum(EVENT_CATEGORIES),
+  titleFr: z.string().trim().min(1).max(120),
+  /** Shown in English; the French title is used when empty. */
+  titleEn: optionalText(120),
+  descriptionFr: optionalText(2000),
+  descriptionEn: optionalText(2000),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  startsAt: instant,
+  endsAt: instant.nullable().optional(),
+  locationLabel: z.string().trim().min(1).max(120),
+  address: optionalText(300),
+  /** Places; null = unlimited. */
+  capacity: z.int().min(1).max(5000).nullable().optional(),
+  registrationClosesAt: instant.nullable().optional(),
+  photoFileId: uuid.nullable().optional(),
+});
+type EventFields = z.infer<typeof eventFields>;
+const eventRules = <T extends EventFields>(s: z.ZodType<T>) =>
+  s
+    .refine((e) => !e.endsAt || Date.parse(e.endsAt) >= Date.parse(e.startsAt), {
+      message: 'The end must be after the start',
+      path: ['endsAt'],
+    })
+    .refine(
+      (e) =>
+        !e.registrationClosesAt || Date.parse(e.registrationClosesAt) <= Date.parse(e.startsAt),
+      {
+        message: 'Registration must close before the event starts',
+        path: ['registrationClosesAt'],
+      },
+    );
+
+/** HR updates an event (the whole form is sent). */
+export const eventInputSchema = eventRules(eventFields);
+export type EventInput = z.infer<typeof eventInputSchema>;
+/** HR creates an event; "announce" also publishes it in the feed. */
+export const createEventSchema = eventRules(
+  eventFields.extend({ announce: z.boolean().default(false) }),
+);
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export const cancelEventSchema = z.object({ reason: z.string().trim().min(1).max(500) });
+export const eventListQuerySchema = z.object({
+  when: z.enum(['upcoming', 'past']).default('upcoming'),
+});
+
+// ───── Step 3 · tombola (screen 10, ADR 0014) ─────
+
+const tombolaFields = z.object({
+  titleFr: z.string().trim().min(1).max(120),
+  titleEn: optionalText(120),
+  descriptionFr: optionalText(2000),
+  descriptionEn: optionalText(2000),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  entriesCloseAt: instant,
+  drawAt: instant,
+  /** In draw order: the first prize is drawn first. */
+  prizes: z
+    .array(
+      z.object({
+        labelFr: z.string().trim().min(1).max(160),
+        labelEn: optionalText(160),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+/** HR creates or edits a tombola (the whole form, prizes included). */
+export const tombolaInputSchema = tombolaFields.refine(
+  (t) => Date.parse(t.entriesCloseAt) <= Date.parse(t.drawAt),
+  { message: 'Entries must close before the draw', path: ['entriesCloseAt'] },
+);
+export type TombolaInput = z.infer<typeof tombolaInputSchema>;
+export const openTombolaSchema = z.object({
+  /** Also publish an announcement in the feed. */
+  announce: z.boolean().default(true),
+});
+/** The winner chooses whether they are named in the feed. */
+export const tombolaConsentSchema = z.object({ announce: z.boolean() });
+
+// ───── Step 3 · community: kudos and clubs (screen 11, ADR 0014) ─────
+
+/** A collaborator thanks a colleague on the wall. */
+export const kudosSchema = z.object({
+  colleagueId: uuid,
+  kind: z.enum(KUDOS_KINDS),
+  body: z.string().trim().min(1).max(500),
+});
+export type KudosInput = z.infer<typeof kudosSchema>;
+
+export const colleagueSearchSchema = z.object({
+  search: z.string().trim().min(2).max(80),
+});
+
+export const clubInputSchema = z.object({
+  icon: z.enum(CLUB_ICONS),
+  nameFr: z.string().trim().min(1).max(80),
+  nameEn: optionalText(80),
+  descriptionFr: optionalText(500),
+  descriptionEn: optionalText(500),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  archived: z.boolean().default(false),
+});
+export type ClubInput = z.infer<typeof clubInputSchema>;

@@ -1140,6 +1140,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/feed/kudos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Feed_kudos'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/feed/{id}': {
     parameters: {
       query?: never;
@@ -1150,7 +1166,7 @@ export interface paths {
     get: operations['Feed_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['Feed_deletePost'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1199,6 +1215,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['Feed_deleteComment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/colleagues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Colleagues_search'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1677,6 +1709,310 @@ export interface paths {
     };
     get?: never;
     put: operations['AdminRequests_saveSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyEvents_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/events/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyEvents_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/events/{id}/registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyEvents_register'];
+    post?: never;
+    delete: operations['MyEvents_unregister'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminEvents_list'];
+    put?: never;
+    post: operations['AdminEvents_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminEvents_get'];
+    put: operations['AdminEvents_update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminEvents_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyTombola_current'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyTombola_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}/ticket': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyTombola_enter'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/tombola/{id}/prizes/{prizeId}/consent': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyTombola_consent'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminTombola_list'];
+    put?: never;
+    post: operations['AdminTombola_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminTombola_get'];
+    put: operations['AdminTombola_update'];
+    post?: never;
+    delete: operations['AdminTombola_remove'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/open': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_open'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/draw': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_draw'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/tombolas/{id}/announce': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminTombola_announce'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyClubs_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/membership': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyClubs_join'];
+    post?: never;
+    delete: operations['MyClubs_leave'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminClubs_list'];
+    put?: never;
+    post: operations['AdminClubs_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminClubs_get'];
+    put: operations['AdminClubs_update'];
     post?: never;
     delete?: never;
     options?: never;
@@ -2235,6 +2571,9 @@ export interface operations {
               | 'hr_message'
               | 'request_new'
               | 'request_update'
+              | 'event_update'
+              | 'tombola_win'
+              | 'kudos'
             )[];
           };
           welcomeNote?: string | null;
@@ -4937,6 +5276,8 @@ export interface operations {
         cursor?: string;
         limit?: number;
         includeHidden?: boolean;
+        kind?: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+        clubId?: string;
       };
       header?: never;
       path?: never;
@@ -4953,7 +5294,7 @@ export interface operations {
             data: {
               id: string;
               /** @enum {string} */
-              kind: 'new_joiner' | 'announcement' | 'general';
+              kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
               title: string | null;
               body: string;
               author: {
@@ -4967,6 +5308,17 @@ export interface operations {
                 firstName: string;
               } | null;
               photoUrl: string | null;
+              eventId: string | null;
+              tombolaId: string | null;
+              /** @enum {string|null} */
+              kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+              club: {
+                id: string;
+                name: string;
+                /** @enum {string} */
+                icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+              } | null;
+              mine: boolean;
               publishedAt: string;
               hidden: boolean;
               reactions: {
@@ -4980,6 +5332,86 @@ export interface operations {
               commentCount: number;
             }[];
             nextCursor: string | null;
+          };
+        };
+      };
+    };
+  };
+  Feed_kudos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          colleagueId: string;
+          /** @enum {string} */
+          kind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand';
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+              love: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
+            commentCount: number;
+            comments: {
+              id: string;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              createdAt: string;
+              hidden: boolean;
+              mine: boolean;
+            }[];
           };
         };
       };
@@ -5004,7 +5436,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5018,6 +5450,17 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5041,6 +5484,30 @@ export interface operations {
               hidden: boolean;
               mine: boolean;
             }[];
+          };
+        };
+      };
+    };
+  };
+  Feed_deletePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            deleted: boolean;
           };
         };
       };
@@ -5072,7 +5539,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5086,6 +5553,17 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5151,6 +5629,31 @@ export interface operations {
             id: string;
             deleted: boolean;
           };
+        };
+      };
+    };
+  };
+  Colleagues_search: {
+    parameters: {
+      query: {
+        search: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            name: string;
+            subtitle: string | null;
+          }[];
         };
       };
     };
@@ -5264,13 +5767,15 @@ export interface operations {
       content: {
         'application/json': {
           /** @enum {string} */
-          kind: 'new_joiner' | 'announcement' | 'general';
+          kind: 'new_joiner' | 'announcement' | 'general' | 'club';
           title?: string | null;
           body: string;
           /** Format: uuid */
           subjectPersonId?: string | null;
           /** Format: uuid */
           photoFileId?: string | null;
+          /** Format: uuid */
+          clubId?: string | null;
           /** @default false */
           consentConfirmed?: boolean;
         };
@@ -5285,7 +5790,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5299,6 +5804,17 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5352,7 +5868,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5366,6 +5882,17 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -6801,6 +7328,1555 @@ export interface operations {
             id: string;
             /** @enum {string} */
             entity: 'WIRKY_MA' | 'WIRKY_PT';
+          };
+        };
+      };
+    };
+  };
+  MyEvents_list: {
+    parameters: {
+      query?: {
+        when?: 'upcoming' | 'past';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  MyEvents_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyEvents_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyEvents_unregister: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_list: {
+    parameters: {
+      query?: {
+        when?: 'upcoming' | 'past';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+          }[];
+        };
+      };
+    };
+  };
+  AdminEvents_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          startsAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          endsAt?: string | null;
+          locationLabel: string;
+          address?: string | null;
+          capacity?: number | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          registrationClosesAt?: string | null;
+          /** Format: uuid */
+          photoFileId?: string | null;
+          /** @default false */
+          announce?: boolean;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          startsAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          endsAt?: string | null;
+          locationLabel: string;
+          address?: string | null;
+          capacity?: number | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          registrationClosesAt?: string | null;
+          /** Format: uuid */
+          photoFileId?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_current: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tombola: {
+              id: string;
+              title: string;
+              description: string | null;
+              /** @enum {string|null} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+              entriesCloseAt: string;
+              drawAt: string;
+              timeZone: string;
+              /** @enum {string} */
+              status: 'draft' | 'open' | 'closed' | 'drawn';
+              participantCount: number;
+              winnersAnnounced: boolean;
+              fairness: {
+                commitment: string | null;
+                seed: string | null;
+                tickets: number[] | null;
+              };
+              myTicket: number | null;
+              myTicketLabel: string | null;
+              canEnter: boolean;
+              prizes: {
+                id: string;
+                position: number;
+                label: string;
+                drawn: boolean;
+                winningTicket: number | null;
+                winnerName: string | null;
+                mine: boolean;
+                myConsent: boolean | null;
+              }[];
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  MyTombola_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_enter: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyTombola_consent: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        prizeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          announce: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            myTicket: number | null;
+            myTicketLabel: string | null;
+            canEnter: boolean;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              drawn: boolean;
+              winningTicket: number | null;
+              winnerName: string | null;
+              mine: boolean;
+              myConsent: boolean | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          }[];
+        };
+      };
+    };
+  };
+  AdminTombola_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          entriesCloseAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          drawAt: string;
+          prizes: {
+            labelFr: string;
+            labelEn?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          entriesCloseAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          drawAt: string;
+          prizes: {
+            labelFr: string;
+            labelEn?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            deleted: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_open: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default true */
+          announce?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_draw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminTombola_announce: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            entriesCloseAt: string;
+            drawAt: string;
+            timeZone: string;
+            /** @enum {string} */
+            status: 'draft' | 'open' | 'closed' | 'drawn';
+            participantCount: number;
+            winnersAnnounced: boolean;
+            fairness: {
+              commitment: string | null;
+              seed: string | null;
+              tickets: number[] | null;
+            };
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            openedAt: string | null;
+            prizes: {
+              id: string;
+              position: number;
+              label: string;
+              labelFr: string;
+              labelEn: string | null;
+              drawnAt: string | null;
+              winner: {
+                personId: string;
+                name: string;
+                ticket: number;
+                consent: boolean | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyClubs_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  MyClubs_join: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyClubs_leave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  AdminClubs_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+          nameFr: string;
+          nameEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /** @default false */
+          archived?: boolean;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+          nameFr: string;
+          nameEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /** @default false */
+          archived?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
+            }[];
           };
         };
       };

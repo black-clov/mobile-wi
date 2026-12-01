@@ -15,8 +15,12 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
+  CLUB_ICONS,
+  colleagueSearchSchema,
   commentSchema,
   createPostSchema,
+  KUDOS_KINDS,
+  kudosSchema,
   FEED_MODERATOR_ROLES,
   FEED_ROLES,
   firstDayPlanSchema,
@@ -65,6 +69,16 @@ export const postViewSchema = z.object({
   author: memberSchema,
   subject: z.object({ personId: z.string(), name: z.string(), firstName: z.string() }).nullable(),
   photoUrl: z.string().nullable(),
+  /** The event an announcement is about (step 3). */
+  eventId: z.string().nullable(),
+  /** The tombola an announcement is about (step 3). */
+  tombolaId: z.string().nullable(),
+  /** Kudos (step 3): the kind of thanks; the colleague thanked is `subject`. */
+  kudosKind: z.enum(KUDOS_KINDS).nullable(),
+  /** Club post (step 3). */
+  club: z.object({ id: z.string(), name: z.string(), icon: z.enum(CLUB_ICONS) }).nullable(),
+  /** The viewer wrote it (they can delete their own kudos). */
+  mine: z.boolean(),
   publishedAt: z.string(),
   hidden: z.boolean(),
   reactions: reactionCounts,
@@ -173,7 +187,16 @@ const inboxSchema = z.object({
   unreadTotal: z.number(),
 });
 
-const feedQuery = paginationSchema.extend({ includeHidden: z.coerce.boolean().default(false) });
+const feedQuery = paginationSchema.extend({
+  includeHidden: z.coerce.boolean().default(false),
+  kind: z.enum(POST_KINDS).optional(),
+  clubId: z.uuid().optional(),
+});
+const colleagueSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  subtitle: z.string().nullable(),
+});
 
 /** Screens 1–2 for the new joiner (and any person). */
 @ApiTags('welcome')
@@ -209,14 +232,51 @@ export class FeedController {
   @Get()
   @ApiZodQuery(feedQuery)
   @ApiZodResponse(feedPageSchema)
-  list(@CurrentUser() user: AuthUser, @Query(zod(feedQuery)) q: z.infer<typeof feedQuery>) {
-    return this.feed.list(user, q.cursor, q.limit, q.includeHidden);
+  list(
+    @CurrentUser() user: AuthUser,
+    @ReqLocale() l: 'fr' | 'en',
+    @Query(zod(feedQuery)) q: z.infer<typeof feedQuery>,
+  ) {
+    return this.feed.list(
+      user,
+      q.cursor,
+      q.limit,
+      q.includeHidden,
+      { kind: q.kind, clubId: q.clubId },
+      l,
+    );
+  }
+
+  /** Step 3 · a collaborator thanks a colleague (kudos are the only posts collaborators publish). */
+  @Post('kudos')
+  @Roles('collaborator')
+  @SkipAutoAudit()
+  @ApiZodBody(kudosSchema)
+  @ApiZodResponse(postDetailSchema, 201)
+  kudos(
+    @CurrentUser() user: AuthUser,
+    @ReqLocale() l: 'fr' | 'en',
+    @Body(zod(kudosSchema)) body: z.infer<typeof kudosSchema>,
+  ) {
+    return this.feed.sendKudos(user, requirePerson(user), body, l);
   }
 
   @Get(':id')
   @ApiZodResponse(postDetailSchema)
-  get(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.feed.get(user, id);
+  get(
+    @CurrentUser() user: AuthUser,
+    @ReqLocale() l: 'fr' | 'en',
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.feed.get(user, id, l);
+  }
+
+  /** Authors delete their own kudos. */
+  @Delete(':id')
+  @SkipAutoAudit()
+  @ApiZodResponse(z.object({ id: z.string(), deleted: z.boolean() }))
+  deletePost(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.feed.deleteOwnPost(user, id);
   }
 
   @Post(':id/reactions')
@@ -249,6 +309,25 @@ export class FeedController {
     @Param('commentId', ParseUUIDPipe) commentId: string,
   ) {
     return this.feed.deleteOwnComment(user, commentId);
+  }
+}
+
+/** Step 3 · colleague search for kudos (current collaborators; name and job title only). */
+@ApiTags('feed')
+@ApiBearerAuth()
+@Roles('collaborator')
+@Controller('me/colleagues')
+export class ColleaguesController {
+  constructor(private readonly feed: FeedService) {}
+
+  @Get()
+  @ApiZodQuery(colleagueSearchSchema)
+  @ApiZodResponse(z.array(colleagueSchema))
+  search(
+    @CurrentUser() user: AuthUser,
+    @Query(zod(colleagueSearchSchema)) q: z.infer<typeof colleagueSearchSchema>,
+  ) {
+    return this.feed.colleagues(requirePerson(user), q.search);
   }
 }
 
@@ -408,6 +487,7 @@ export class AdminCommunityController {
   controllers: [
     WelcomeController,
     FeedController,
+    ColleaguesController,
     MyConversationController,
     AdminCommunityController,
     AdminConversationsController,

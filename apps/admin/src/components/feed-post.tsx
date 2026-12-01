@@ -1,7 +1,7 @@
 'use client';
 
 import type { operations } from '@wirky/api-client';
-import { REACTION_EMOJI, REACTION_KINDS } from '@wirky/shared';
+import { KUDOS_EMOJI, REACTION_EMOJI, REACTION_KINDS } from '@wirky/shared';
 import { Eye, EyeOff, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useI18n, type MessageKey } from '@/i18n';
@@ -17,6 +17,8 @@ const KIND_TONE: Record<PostView['kind'], Tone> = {
   new_joiner: 'warning',
   announcement: 'info',
   general: 'neutral',
+  kudos: 'success',
+  club: 'info',
 };
 
 /** One post as staff see it in the back-office feed (with moderation). */
@@ -34,7 +36,10 @@ export function FeedPost({
   canModerate: boolean;
 }) {
   const { t } = useI18n();
-  const title = post.title ?? (post.subject ? t('feed.about', { name: post.subject.name }) : null);
+  const title =
+    post.kind === 'kudos' && post.subject && post.kudosKind
+      ? `${KUDOS_EMOJI[post.kudosKind]} ${t('feed.kudosFor', { name: post.subject.name })}`
+      : (post.title ?? (post.subject ? t('feed.about', { name: post.subject.name }) : null));
   return (
     <article
       className={cn(
@@ -53,6 +58,23 @@ export function FeedPost({
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={KIND_TONE[post.kind]}>{t(`feed.kind.${post.kind}` as MessageKey)}</Badge>
           {post.hidden && <Badge tone="danger">{t('feed.hidden')}</Badge>}
+          {post.club && <Badge tone="neutral">{post.club.name}</Badge>}
+          {post.tombolaId && (
+            <Link
+              href={`/tombola/${post.tombolaId}`}
+              className="text-xs font-semibold text-ink underline underline-offset-2"
+            >
+              {t('tb.open.feed')}
+            </Link>
+          )}
+          {post.eventId && (
+            <Link
+              href={`/events/${post.eventId}`}
+              className="text-xs font-semibold text-ink underline underline-offset-2"
+            >
+              {t('ev.open')}
+            </Link>
+          )}
           <span className="text-xs text-muted">
             <DateText value={post.publishedAt} withTime /> ·{' '}
             {t('feed.by', { name: post.author.name })}
