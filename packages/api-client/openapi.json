@@ -1171,7 +1171,8 @@
                             "post_comment",
                             "hr_message",
                             "request_new",
-                            "request_update"
+                            "request_update",
+                            "event_update"
                           ]
                         }
                       }
@@ -8515,6 +8516,10 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "eventId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "publishedAt": {
                             "type": "string"
                           },
@@ -8572,6 +8577,7 @@
                           "author",
                           "subject",
                           "photoUrl",
+                          "eventId",
                           "publishedAt",
                           "hidden",
                           "reactions",
@@ -8693,6 +8699,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "eventId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -8804,6 +8814,7 @@
                     "author",
                     "subject",
                     "photoUrl",
+                    "eventId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -8938,6 +8949,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "eventId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -8995,6 +9010,7 @@
                     "author",
                     "subject",
                     "photoUrl",
+                    "eventId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9511,6 +9527,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "eventId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9622,6 +9642,7 @@
                     "author",
                     "subject",
                     "photoUrl",
+                    "eventId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9750,6 +9771,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "eventId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9861,6 +9886,7 @@
                     "author",
                     "subject",
                     "photoUrl",
+                    "eventId",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -14497,6 +14523,1926 @@
         ],
         "tags": [
           "admin: requests"
+        ]
+      }
+    },
+    "/api/v1/me/events": {
+      "get": {
+        "operationId": "MyEvents_list",
+        "parameters": [
+          {
+            "name": "when",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "upcoming",
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "past"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "celebration",
+                          "afterwork",
+                          "learning",
+                          "meal",
+                          "sport",
+                          "other"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "entity": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      },
+                      "startsAt": {
+                        "type": "string"
+                      },
+                      "endsAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      },
+                      "locationLabel": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "capacity": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "goingCount": {
+                        "type": "number"
+                      },
+                      "waitlistCount": {
+                        "type": "number"
+                      },
+                      "spotsLeft": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "registrationClosesAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "registration": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "cancelled",
+                          "closed",
+                          "started"
+                        ]
+                      },
+                      "past": {
+                        "type": "boolean"
+                      },
+                      "cancelled": {
+                        "type": "boolean"
+                      },
+                      "cancelReason": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "photoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "my": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "going",
+                          "waitlist"
+                        ]
+                      },
+                      "waitlistPosition": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "canLeave": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "category",
+                      "title",
+                      "description",
+                      "entity",
+                      "startsAt",
+                      "endsAt",
+                      "timeZone",
+                      "locationLabel",
+                      "address",
+                      "capacity",
+                      "goingCount",
+                      "waitlistCount",
+                      "spotsLeft",
+                      "registrationClosesAt",
+                      "registration",
+                      "past",
+                      "cancelled",
+                      "cancelReason",
+                      "photoUrl",
+                      "my",
+                      "waitlistPosition",
+                      "canLeave"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/me/events/{id}": {
+      "get": {
+        "operationId": "MyEvents_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "my": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "going",
+                        "waitlist"
+                      ]
+                    },
+                    "waitlistPosition": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "canLeave": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "my",
+                    "waitlistPosition",
+                    "canLeave"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/me/events/{id}/registration": {
+      "put": {
+        "operationId": "MyEvents_register",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "my": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "going",
+                        "waitlist"
+                      ]
+                    },
+                    "waitlistPosition": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "canLeave": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "my",
+                    "waitlistPosition",
+                    "canLeave"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      },
+      "delete": {
+        "operationId": "MyEvents_unregister",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "my": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "going",
+                        "waitlist"
+                      ]
+                    },
+                    "waitlistPosition": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "canLeave": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "my",
+                    "waitlistPosition",
+                    "canLeave"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/admin/events": {
+      "get": {
+        "operationId": "AdminEvents_list",
+        "parameters": [
+          {
+            "name": "when",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "upcoming",
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "past"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "celebration",
+                          "afterwork",
+                          "learning",
+                          "meal",
+                          "sport",
+                          "other"
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "entity": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      },
+                      "startsAt": {
+                        "type": "string"
+                      },
+                      "endsAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "timeZone": {
+                        "type": "string"
+                      },
+                      "locationLabel": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "capacity": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "goingCount": {
+                        "type": "number"
+                      },
+                      "waitlistCount": {
+                        "type": "number"
+                      },
+                      "spotsLeft": {
+                        "nullable": true,
+                        "type": "number"
+                      },
+                      "registrationClosesAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "registration": {
+                        "type": "string",
+                        "enum": [
+                          "open",
+                          "cancelled",
+                          "closed",
+                          "started"
+                        ]
+                      },
+                      "past": {
+                        "type": "boolean"
+                      },
+                      "cancelled": {
+                        "type": "boolean"
+                      },
+                      "cancelReason": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "photoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "titleFr": {
+                        "type": "string"
+                      },
+                      "titleEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionFr": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "photoFileId": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "category",
+                      "title",
+                      "description",
+                      "entity",
+                      "startsAt",
+                      "endsAt",
+                      "timeZone",
+                      "locationLabel",
+                      "address",
+                      "capacity",
+                      "goingCount",
+                      "waitlistCount",
+                      "spotsLeft",
+                      "registrationClosesAt",
+                      "registration",
+                      "past",
+                      "cancelled",
+                      "cancelReason",
+                      "photoUrl",
+                      "titleFr",
+                      "titleEn",
+                      "descriptionFr",
+                      "descriptionEn",
+                      "photoFileId"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: events"
+        ]
+      },
+      "post": {
+        "operationId": "AdminEvents_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "celebration",
+                      "afterwork",
+                      "learning",
+                      "meal",
+                      "sport",
+                      "other"
+                    ]
+                  },
+                  "titleFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "titleEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "locationLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "address": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "capacity": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  },
+                  "registrationClosesAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "photoFileId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "announce": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "category",
+                  "titleFr",
+                  "startsAt",
+                  "locationLabel"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoFileId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "enum": [
+                              "WIRKY_MA",
+                              "WIRKY_PT"
+                            ]
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "going",
+                              "waitlist"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "entity",
+                          "team",
+                          "status",
+                          "registeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "photoFileId",
+                    "attendees"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: events"
+        ]
+      }
+    },
+    "/api/v1/admin/events/{id}": {
+      "get": {
+        "operationId": "AdminEvents_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoFileId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "enum": [
+                              "WIRKY_MA",
+                              "WIRKY_PT"
+                            ]
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "going",
+                              "waitlist"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "entity",
+                          "team",
+                          "status",
+                          "registeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "photoFileId",
+                    "attendees"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: events"
+        ]
+      },
+      "put": {
+        "operationId": "AdminEvents_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "celebration",
+                      "afterwork",
+                      "learning",
+                      "meal",
+                      "sport",
+                      "other"
+                    ]
+                  },
+                  "titleFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "titleEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "endsAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "locationLabel": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "address": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "capacity": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  },
+                  "registrationClosesAt": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "photoFileId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "category",
+                  "titleFr",
+                  "startsAt",
+                  "locationLabel"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoFileId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "enum": [
+                              "WIRKY_MA",
+                              "WIRKY_PT"
+                            ]
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "going",
+                              "waitlist"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "entity",
+                          "team",
+                          "status",
+                          "registeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "photoFileId",
+                    "attendees"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: events"
+        ]
+      }
+    },
+    "/api/v1/admin/events/{id}/cancel": {
+      "post": {
+        "operationId": "AdminEvents_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "celebration",
+                        "afterwork",
+                        "learning",
+                        "meal",
+                        "sport",
+                        "other"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "endsAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "locationLabel": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "waitlistCount": {
+                      "type": "number"
+                    },
+                    "spotsLeft": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "registrationClosesAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "registration": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "cancelled",
+                        "closed",
+                        "started"
+                      ]
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "titleFr": {
+                      "type": "string"
+                    },
+                    "titleEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "photoFileId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "attendees": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "entity": {
+                            "type": "string",
+                            "enum": [
+                              "WIRKY_MA",
+                              "WIRKY_PT"
+                            ]
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "going",
+                              "waitlist"
+                            ]
+                          },
+                          "registeredAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "entity",
+                          "team",
+                          "status",
+                          "registeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category",
+                    "title",
+                    "description",
+                    "entity",
+                    "startsAt",
+                    "endsAt",
+                    "timeZone",
+                    "locationLabel",
+                    "address",
+                    "capacity",
+                    "goingCount",
+                    "waitlistCount",
+                    "spotsLeft",
+                    "registrationClosesAt",
+                    "registration",
+                    "past",
+                    "cancelled",
+                    "cancelReason",
+                    "photoUrl",
+                    "titleFr",
+                    "titleEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "photoFileId",
+                    "attendees"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: events"
         ]
       }
     },

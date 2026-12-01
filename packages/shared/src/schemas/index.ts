@@ -20,6 +20,7 @@ import {
   ASSIGNMENT_STATUSES,
   POST_KINDS,
   REACTION_KINDS,
+  EVENT_CATEGORIES,
 } from '../enums';
 import { isISODate } from '../domain/dates';
 
@@ -341,4 +342,58 @@ export const attestationSettingsSchema = z.object({
   registration: z.string().trim().max(200).nullable().optional(),
   signatoryName: z.string().trim().min(1).max(120),
   signatoryTitle: z.string().trim().min(1).max(120),
+});
+
+// ───── Step 3 · events (screen 9, ADR 0014) ─────
+
+const instant = z.iso
+  .datetime({ offset: true })
+  .meta({ format: 'date-time', example: '2026-12-10T18:30:00+01:00' });
+const optionalText = (max: number) => z.string().trim().max(max).nullable().optional();
+
+const eventFields = z.object({
+  category: z.enum(EVENT_CATEGORIES),
+  titleFr: z.string().trim().min(1).max(120),
+  /** Shown in English; the French title is used when empty. */
+  titleEn: optionalText(120),
+  descriptionFr: optionalText(2000),
+  descriptionEn: optionalText(2000),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  startsAt: instant,
+  endsAt: instant.nullable().optional(),
+  locationLabel: z.string().trim().min(1).max(120),
+  address: optionalText(300),
+  /** Places; null = unlimited. */
+  capacity: z.int().min(1).max(5000).nullable().optional(),
+  registrationClosesAt: instant.nullable().optional(),
+  photoFileId: uuid.nullable().optional(),
+});
+type EventFields = z.infer<typeof eventFields>;
+const eventRules = <T extends EventFields>(s: z.ZodType<T>) =>
+  s
+    .refine((e) => !e.endsAt || Date.parse(e.endsAt) >= Date.parse(e.startsAt), {
+      message: 'The end must be after the start',
+      path: ['endsAt'],
+    })
+    .refine(
+      (e) =>
+        !e.registrationClosesAt || Date.parse(e.registrationClosesAt) <= Date.parse(e.startsAt),
+      {
+        message: 'Registration must close before the event starts',
+        path: ['registrationClosesAt'],
+      },
+    );
+
+/** HR updates an event (the whole form is sent). */
+export const eventInputSchema = eventRules(eventFields);
+export type EventInput = z.infer<typeof eventInputSchema>;
+/** HR creates an event; "announce" also publishes it in the feed. */
+export const createEventSchema = eventRules(
+  eventFields.extend({ announce: z.boolean().default(false) }),
+);
+export type CreateEventInput = z.infer<typeof createEventSchema>;
+export const cancelEventSchema = z.object({ reason: z.string().trim().min(1).max(500) });
+export const eventListQuerySchema = z.object({
+  when: z.enum(['upcoming', 'past']).default('upcoming'),
 });

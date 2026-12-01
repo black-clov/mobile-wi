@@ -1684,6 +1684,102 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyEvents_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/events/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyEvents_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/events/{id}/registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyEvents_register'];
+    post?: never;
+    delete: operations['MyEvents_unregister'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminEvents_list'];
+    put?: never;
+    post: operations['AdminEvents_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminEvents_get'];
+    put: operations['AdminEvents_update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/events/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminEvents_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -2235,6 +2331,7 @@ export interface operations {
               | 'hr_message'
               | 'request_new'
               | 'request_update'
+              | 'event_update'
             )[];
           };
           welcomeNote?: string | null;
@@ -4967,6 +5064,7 @@ export interface operations {
                 firstName: string;
               } | null;
               photoUrl: string | null;
+              eventId: string | null;
               publishedAt: string;
               hidden: boolean;
               reactions: {
@@ -5018,6 +5116,7 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5086,6 +5185,7 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5299,6 +5399,7 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5366,6 +5467,7 @@ export interface operations {
               firstName: string;
             } | null;
             photoUrl: string | null;
+            eventId: string | null;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -6801,6 +6903,570 @@ export interface operations {
             id: string;
             /** @enum {string} */
             entity: 'WIRKY_MA' | 'WIRKY_PT';
+          };
+        };
+      };
+    };
+  };
+  MyEvents_list: {
+    parameters: {
+      query?: {
+        when?: 'upcoming' | 'past';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  MyEvents_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyEvents_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyEvents_unregister: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            /** @enum {string|null} */
+            my: 'going' | 'waitlist' | null;
+            waitlistPosition: number | null;
+            canLeave: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_list: {
+    parameters: {
+      query?: {
+        when?: 'upcoming' | 'past';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+          }[];
+        };
+      };
+    };
+  };
+  AdminEvents_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          startsAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          endsAt?: string | null;
+          locationLabel: string;
+          address?: string | null;
+          capacity?: number | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          registrationClosesAt?: string | null;
+          /** Format: uuid */
+          photoFileId?: string | null;
+          /** @default false */
+          announce?: boolean;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+          titleFr: string;
+          titleEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          startsAt: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          endsAt?: string | null;
+          locationLabel: string;
+          address?: string | null;
+          capacity?: number | null;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          registrationClosesAt?: string | null;
+          /** Format: uuid */
+          photoFileId?: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminEvents_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            category: 'celebration' | 'afterwork' | 'learning' | 'meal' | 'sport' | 'other';
+            title: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            locationLabel: string;
+            address: string | null;
+            capacity: number | null;
+            goingCount: number;
+            waitlistCount: number;
+            spotsLeft: number | null;
+            registrationClosesAt: string | null;
+            /** @enum {string} */
+            registration: 'open' | 'cancelled' | 'closed' | 'started';
+            past: boolean;
+            cancelled: boolean;
+            cancelReason: string | null;
+            photoUrl: string | null;
+            titleFr: string;
+            titleEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            photoFileId: string | null;
+            attendees: {
+              personId: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              team: string | null;
+              /** @enum {string} */
+              status: 'going' | 'waitlist';
+              registeredAt: string;
+            }[];
           };
         };
       };

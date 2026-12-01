@@ -66,16 +66,28 @@ export function PostCard({ post }: { post: PostView }) {
 
   if (post.kind === 'announcement') {
     return (
-      <Pressable accessibilityRole="button" onPress={open}>
-        <Card style={{ gap: 6 }}>
+      <Card style={{ gap: 6 }}>
+        <Pressable accessibilityRole="button" onPress={open} style={{ gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Megaphone size={18} color={colors.text} />
             <Text style={type.label}>{t('feed.announcement')}</Text>
           </View>
           {post.title ? <Text style={type.h3}>{post.title}</Text> : null}
           <Text style={type.muted}>{post.body}</Text>
-        </Card>
-      </Pressable>
+        </Pressable>
+        {/* Sibling of the post button, not inside it (no nested controls, NF-06). */}
+        {post.eventId ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push(`/events/${post.eventId}` as Href)}
+            style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}
+          >
+            <Text style={[type.bodyStrong, { textDecorationLine: 'underline' }]}>
+              {t('events.open')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </Card>
     );
   }
 

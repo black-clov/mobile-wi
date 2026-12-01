@@ -37,4 +37,10 @@ export { default as Download } from 'lucide-react-native/dist/esm/icons/download
 export { default as FileCheck } from 'lucide-react-native/dist/esm/icons/file-check';
 export { default as Laptop } from 'lucide-react-native/dist/esm/icons/laptop';
 export { default as Users } from 'lucide-react-native/dist/esm/icons/users';
+export { default as CalendarCheck } from 'lucide-react-native/dist/esm/icons/calendar-check';
+export { default as CalendarX } from 'lucide-react-native/dist/esm/icons/calendar-x';
+export { default as Hourglass } from 'lucide-react-native/dist/esm/icons/hourglass';
+export { default as Lightbulb } from 'lucide-react-native/dist/esm/icons/lightbulb';
+export { default as Trophy } from 'lucide-react-native/dist/esm/icons/trophy';
+export { default as Utensils } from 'lucide-react-native/dist/esm/icons/utensils';
 export type { LucideIcon } from 'lucide-react-native';

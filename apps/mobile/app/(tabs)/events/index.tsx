@@ -1,0 +1,130 @@
+import { colors, fonts } from '@wirky/design-tokens';
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, Text, View } from 'react-native';
+import { ChevronRight, MapPin } from '@/components/icons';
+import { Card, Chip, ErrorView, Loading, Pill, Screen, type } from '@/components/ui';
+import {
+  EVENT_ICONS,
+  eventDateTile,
+  eventStatus,
+  eventWhen,
+  useMyEvents,
+  type MyEvent,
+} from '@/lib/events';
+
+/** Date tile: navy fill with the day in WIRKY yellow (yellow only on dark, ADR 0009). */
+function DateTile({ e }: { e: MyEvent }) {
+  const { day, month } = eventDateTile(e);
+  return (
+    <View
+      style={{
+        width: 56,
+        paddingVertical: 8,
+        borderRadius: 14,
+        alignItems: 'center',
+        backgroundColor: e.cancelled || e.past ? colors.neutralSoft : colors.navy,
+      }}
+    >
+      <Text
+        style={{
+          fontFamily: fonts.heading,
+          fontSize: 22,
+          lineHeight: 26,
+          color: e.cancelled || e.past ? colors.textMuted : colors.accentOnDark,
+        }}
+      >
+        {day}
+      </Text>
+      <Text
+        style={{
+          fontFamily: fonts.bodyMedium,
+          fontSize: 12,
+          textTransform: 'uppercase',
+          color: e.cancelled || e.past ? colors.textMuted : colors.textOnDark,
+        }}
+      >
+        {month}
+      </Text>
+    </View>
+  );
+}
+
+/** V1 intranet · screen 9: WIRKY events (welcome cake, afterwork, tech quiz, ftour…). */
+export default function Events() {
+  const { t } = useTranslation();
+  const [when, setWhen] = useState<'upcoming' | 'past'>('upcoming');
+  const q = useMyEvents(when);
+
+  return (
+    <Screen>
+      <View style={{ gap: 4 }}>
+        <Text style={type.h1} accessibilityRole="header">
+          {t('events.title')}
+        </Text>
+        <Text style={type.muted}>{t('events.subtitle')}</Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 8 }} accessibilityRole="radiogroup">
+        <Chip
+          label={t('events.upcoming')}
+          selected={when === 'upcoming'}
+          onPress={() => setWhen('upcoming')}
+        />
+        <Chip label={t('events.past')} selected={when === 'past'} onPress={() => setWhen('past')} />
+      </View>
+
+      {q.isLoading ? <Loading /> : null}
+      {q.error ? <ErrorView onRetry={() => void q.refetch()} /> : null}
+      {q.data && q.data.length === 0 ? (
+        <Card>
+          <Text style={type.muted}>
+            {t(when === 'upcoming' ? 'events.none' : 'events.nonePast')}
+          </Text>
+        </Card>
+      ) : null}
+      {q.data?.map((e) => {
+        const Icon = EVENT_ICONS[e.category];
+        const status = eventStatus(e, t);
+        return (
+          <Pressable
+            key={e.id}
+            accessibilityRole="button"
+            accessibilityLabel={`${e.title}, ${eventWhen(e)}, ${e.locationLabel}${status ? `, ${status.label}` : ''}`}
+            onPress={() => router.push(`/events/${e.id}` as Href)}
+            style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+          >
+            <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
+              <DateTile e={e} />
+              <View style={{ flex: 1, gap: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Icon size={16} color={colors.textMuted} />
+                  <Text style={type.small}>{t(`events.categories.${e.category}`)}</Text>
+                </View>
+                <Text
+                  style={[type.bodyStrong, e.cancelled && { textDecorationLine: 'line-through' }]}
+                >
+                  {e.title}
+                </Text>
+                <Text style={type.small}>{eventWhen(e)}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <MapPin size={14} color={colors.textMuted} />
+                  <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>
+                    {e.locationLabel}
+                  </Text>
+                </View>
+                {status ? (
+                  <View style={{ flexDirection: 'row', marginTop: 4 }}>
+                    <Pill label={status.label} tone={status.tone} />
+                  </View>
+                ) : null}
+              </View>
+              <ChevronRight size={20} color={colors.textMuted} />
+            </Card>
+          </Pressable>
+        );
+      })}
+    </Screen>
+  );
+}

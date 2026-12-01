@@ -104,6 +104,7 @@ export const NOTIFICATION_TYPES = [
   'hr_message',
   'request_new',
   'request_update',
+  'event_update',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -170,3 +171,18 @@ export const FEED_ROLES: readonly RoleCode[] = [
 ];
 /** Roles that publish and moderate the feed in step 1. */
 export const FEED_MODERATOR_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];
+
+/** Step 3 · events (screen 9, ADR 0014). */
+export const EVENT_CATEGORIES = [
+  'celebration',
+  'afterwork',
+  'learning',
+  'meal',
+  'sport',
+  'other',
+] as const;
+export type EventCategory = (typeof EVENT_CATEGORIES)[number];
+export const EVENT_REGISTRATION_STATUSES = ['going', 'waitlist'] as const;
+export type EventRegistrationStatus = (typeof EVENT_REGISTRATION_STATUSES)[number];
+/** Roles that create, change and cancel events. */
+export const EVENT_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];

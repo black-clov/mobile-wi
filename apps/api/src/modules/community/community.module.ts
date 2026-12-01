@@ -65,6 +65,8 @@ export const postViewSchema = z.object({
   author: memberSchema,
   subject: z.object({ personId: z.string(), name: z.string(), firstName: z.string() }).nullable(),
   photoUrl: z.string().nullable(),
+  /** The event an announcement is about (step 3). */
+  eventId: z.string().nullable(),
   publishedAt: z.string(),
   hidden: z.boolean(),
   reactions: reactionCounts,

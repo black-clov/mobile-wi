@@ -19,6 +19,7 @@ import {
   todayInZone,
   workingDays,
   type DayValue,
+  zonedTimeToInstant,
 } from '@wirky/shared';
 import * as argon2 from 'argon2';
 import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -1061,6 +1062,144 @@ async function main() {
       },
     },
   });
+
+  // ── Step 3 (V1 intranet): events (screen 9). Demo data only: names, places and dates are fictional.
+  const casa = (days: number, time: string) =>
+    zonedTimeToInstant(addDays(today, days), time, 'Africa/Casablanca');
+  const lisbon = (days: number, time: string) =>
+    zonedTimeToInstant(addDays(today, days), time, 'Europe/Lisbon');
+  const [omar, ines, mehdi, rita] = consultants.slice(1) as [
+    typeof salma,
+    typeof salma,
+    typeof salma,
+    typeof salma,
+  ];
+  const event = (
+    data: Omit<Prisma.EventUncheckedCreateInput, 'createdById'>,
+    going: { id: string }[] = [],
+    waitlist: { id: string }[] = [],
+  ) =>
+    prisma.event.create({
+      data: {
+        ...data,
+        createdById: hrUser.id,
+        registrations: {
+          create: [
+            ...going.map((p, i) => ({
+              personId: p.id,
+              status: 'going' as const,
+              createdAt: hoursAgo(48 - i),
+            })),
+            ...waitlist.map((p, i) => ({
+              personId: p.id,
+              status: 'waitlist' as const,
+              createdAt: hoursAgo(20 - i),
+            })),
+          ],
+        },
+      },
+    });
+  await event(
+    {
+      category: 'celebration',
+      titleFr: 'Gâteau de bienvenue pour Salma',
+      titleEn: 'Welcome cake for Salma',
+      descriptionFr: 'Venez souhaiter la bienvenue à Salma El Amrani autour d’un gâteau.',
+      descriptionEn: 'Come and welcome Salma El Amrani over some cake.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(10, '16:00'),
+      endsAt: casa(10, '16:30'),
+      locationLabel: 'Cafétéria, siège Casablanca',
+    },
+    [omar, ines],
+  );
+  await event(
+    {
+      category: 'afterwork',
+      titleFr: 'Afterwork de décembre',
+      titleEn: 'December afterwork',
+      descriptionFr:
+        'Un verre et des jeux pour finir la semaine ensemble. Boissons sans alcool prévues.',
+      descriptionEn: 'Drinks and games to end the week together. Alcohol-free drinks provided.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(4, '18:30'),
+      endsAt: casa(4, '21:00'),
+      locationLabel: 'Rooftop, Casablanca',
+      address: 'Adresse de démonstration',
+      capacity: 30,
+      registrationClosesAt: casa(3, '12:00'),
+    },
+    [salma, mehdi, newHire],
+  );
+  await event(
+    {
+      category: 'learning',
+      titleFr: 'Quiz tech : IA et cloud',
+      titleEn: 'Tech quiz: AI and cloud',
+      descriptionFr: 'Équipes de quatre, en salle ou en ligne. Lots pour l’équipe gagnante.',
+      descriptionEn: 'Teams of four, in the room or online. Prizes for the winning team.',
+      entity: null,
+      startsAt: casa(7, '12:30'),
+      endsAt: casa(7, '13:30'),
+      locationLabel: 'Salle Atlas et en ligne',
+      capacity: 4,
+    },
+    [omar, ines, mehdi, rita],
+    [newHire],
+  );
+  const ftour = await event(
+    {
+      category: 'meal',
+      titleFr: 'Ftour du Ramadan',
+      titleEn: 'Ramadan ftour',
+      descriptionFr:
+        'Rompons le jeûne ensemble. Ouvert à tous les collaborateurs, jeûneurs ou non.',
+      descriptionEn: 'Let’s break the fast together. Open to every collaborator, fasting or not.',
+      entity: 'WIRKY_MA',
+      startsAt: casa(21, '18:15'),
+      endsAt: casa(21, '20:30'),
+      locationLabel: 'Restaurant à Casablanca (lieu de démonstration)',
+      capacity: 60,
+      registrationClosesAt: casa(18, '18:00'),
+    },
+    [ines],
+  );
+  await prisma.post.create({
+    data: {
+      kind: 'announcement',
+      authorId: hrUser.id,
+      title: ftour.titleFr,
+      body: ftour.descriptionFr!,
+      eventId: ftour.id,
+      // Older than the welcome post, which stays at the top of the feed (step 1 screens).
+      publishedAt: hoursAgo(30),
+    },
+  });
+  await event(
+    {
+      category: 'sport',
+      titleFr: 'Tournoi de baby-foot',
+      titleEn: 'Table football tournament',
+      entity: 'WIRKY_MA',
+      startsAt: casa(-12, '17:30'),
+      endsAt: casa(-12, '19:30'),
+      locationLabel: 'Espace détente, siège Casablanca',
+      capacity: 16,
+    },
+    [salma, omar, mehdi],
+  );
+  await event(
+    {
+      category: 'meal',
+      titleFr: 'Dîner de Noël à Lisbonne',
+      titleEn: 'Christmas dinner in Lisbon',
+      entity: 'WIRKY_PT',
+      startsAt: lisbon(9, '19:30'),
+      locationLabel: 'Lisbonne (lieu de démonstration)',
+      capacity: 20,
+    },
+    [rita],
+  );
 
   // ── Analytics events so the KPI page has data
   const userIds = (await prisma.person.findMany({ select: { userId: true } })).map((p) => p.userId);

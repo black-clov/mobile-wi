@@ -42,6 +42,7 @@ test('welcome, first day, feed, post, notifications and profile are accessible',
     '/messages',
     '/requests',
     '/requests/new?category=it',
+    '/events',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');

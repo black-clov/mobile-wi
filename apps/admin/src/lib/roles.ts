@@ -40,6 +40,9 @@ export const PERMS = {
   // V1 step 2: the API scopes each list (HR all, Finance its requests, HR contacts their people).
   'requests.view': ['recruiter', 'hr', 'super_admin'],
   'requests.settings': ['hr', 'super_admin'],
+  // V1 step 3: every staff member sees events and who comes; HR manages them.
+  'events.view': ['recruiter', 'hr', 'delivery_manager', 'finance', 'super_admin'],
+  'events.manage': ['hr', 'super_admin'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Perm = keyof typeof PERMS;

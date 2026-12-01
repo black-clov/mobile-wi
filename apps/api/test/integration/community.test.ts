@@ -119,6 +119,7 @@ describe('Step 1 · company feed', () => {
     expect(res.body.data.map((p: { kind: string }) => p.kind)).toEqual([
       'new_joiner',
       'announcement',
+      'announcement', // step 3: the ftour, linked to its event
       'general',
     ]);
     const welcome = res.body.data[0];

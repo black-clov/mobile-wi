@@ -213,3 +213,31 @@ test.describe('Step 2 · back-office request queue', () => {
     ).toHaveCount(0);
   });
 });
+
+test.describe('Step 3 · back-office events', () => {
+  test('HR creates an event announced in the feed, then cancels it', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: /Events/ })
+      .click();
+    await expect(hr.getByText('Tech quiz: AI and cloud')).toBeVisible();
+    await hr.getByRole('link', { name: /New event/ }).click();
+
+    const title = `Atelier e2e ${Date.now()}`;
+    const day = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+    await hr.getByLabel('Title (French)').fill(title);
+    await hr.getByRole('textbox', { name: 'Date', exact: true }).fill(day);
+    await hr.getByLabel('Start').fill('12:30');
+    await hr.getByRole('textbox', { name: 'Place', exact: true }).fill('Salle Atlas');
+    await hr.getByRole('spinbutton', { name: /^Places/ }).fill('10');
+    await hr.getByRole('button', { name: 'Create the event' }).click();
+
+    await expect(hr.getByRole('heading', { name: title })).toBeVisible();
+    await expect(hr.getByText('0 / 10 places').first()).toBeVisible();
+    await hr.getByRole('button', { name: 'Cancel the event' }).first().click();
+    await hr.getByLabel('Reason shown to people').fill('Salle indisponible.');
+    await hr.getByRole('dialog').getByRole('button', { name: 'Cancel the event' }).click();
+    await expect(hr.getByText('Salle indisponible.')).toBeVisible();
+  });
+});

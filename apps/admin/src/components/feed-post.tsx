@@ -53,6 +53,14 @@ export function FeedPost({
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={KIND_TONE[post.kind]}>{t(`feed.kind.${post.kind}` as MessageKey)}</Badge>
           {post.hidden && <Badge tone="danger">{t('feed.hidden')}</Badge>}
+          {post.eventId && (
+            <Link
+              href={`/events/${post.eventId}`}
+              className="text-xs font-semibold text-ink underline underline-offset-2"
+            >
+              {t('ev.open')}
+            </Link>
+          )}
           <span className="text-xs text-muted">
             <DateText value={post.publishedAt} withTime /> ·{' '}
             {t('feed.by', { name: post.author.name })}

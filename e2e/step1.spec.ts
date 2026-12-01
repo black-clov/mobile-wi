@@ -13,8 +13,10 @@ test.describe('Step 1 · welcome and first day', () => {
     // The checklist summary (content depends on what other tests already uploaded).
     await expect(page.getByText('Avant votre premier jour')).toBeVisible();
     await expect(page.getByText(/Reste à faire|Votre dossier est complet/)).toBeVisible();
-    // A new hire is already a collaborator (ADR 0011): Accueil, Demandes, Profil; the feed is one tap away.
-    await expect(page.getByRole('tab')).toHaveCount(3);
+    // A new hire is already a collaborator (ADR 0011): Accueil, Demandes, Événements (step 3), Profil;
+    // the feed is one tap away.
+    await expect(page.getByRole('tab')).toHaveCount(4);
+    await expect(page.getByRole('tab', { name: 'Événements' })).toBeVisible();
     await page.getByRole('button', { name: /Le fil WIRKY/ }).click();
     await expect(page.getByText(/Souhaitons la bienvenue à/).first()).toBeVisible();
     await page.getByRole('tab', { name: 'Accueil' }).click();
