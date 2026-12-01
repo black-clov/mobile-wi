@@ -27,6 +27,10 @@ jobs:
           --health-cmd "pg_isready -U wirky" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the secret scan reads every commit of the pull request (a shallow clone
+          # only has the last one, and gitleaks fails on the missing range).
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
