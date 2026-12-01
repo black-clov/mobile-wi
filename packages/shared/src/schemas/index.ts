@@ -18,9 +18,11 @@ import {
   WORK_LOCATIONS,
   WORK_MODES,
   ASSIGNMENT_STATUSES,
-  POST_KINDS,
   REACTION_KINDS,
   EVENT_CATEGORIES,
+  STAFF_POST_KINDS,
+  KUDOS_KINDS,
+  CLUB_ICONS,
 } from '../enums';
 import { isISODate } from '../domain/dates';
 
@@ -277,17 +279,24 @@ export type FirstDayPlanInput = z.infer<typeof firstDayPlanSchema>;
 
 export const createPostSchema = z
   .object({
-    kind: z.enum(POST_KINDS),
+    /** Staff kinds only: kudos are sent by collaborators (kudosSchema). */
+    kind: z.enum(STAFF_POST_KINDS),
     title: z.string().trim().max(160).nullable().optional(),
     body: z.string().trim().min(1).max(4000),
     subjectPersonId: uuid.nullable().optional(),
     photoFileId: uuid.nullable().optional(),
+    /** Required for a club post (step 3). */
+    clubId: uuid.nullable().optional(),
     /** Required for a new-joiner post: the person agreed to be announced (privacy). */
     consentConfirmed: z.boolean().default(false),
   })
   .refine((p) => p.kind !== 'new_joiner' || !!p.subjectPersonId, {
     message: 'A new-joiner post needs the person it welcomes',
     path: ['subjectPersonId'],
+  })
+  .refine((p) => p.kind !== 'club' || !!p.clubId, {
+    message: 'A club post needs its club',
+    path: ['clubId'],
   })
   .refine((p) => p.kind !== 'new_joiner' || p.consentConfirmed, {
     message: 'Confirm that the person agreed to be announced',
@@ -432,3 +441,29 @@ export const openTombolaSchema = z.object({
 });
 /** The winner chooses whether they are named in the feed. */
 export const tombolaConsentSchema = z.object({ announce: z.boolean() });
+
+// ───── Step 3 · community: kudos and clubs (screen 11, ADR 0014) ─────
+
+/** A collaborator thanks a colleague on the wall. */
+export const kudosSchema = z.object({
+  colleagueId: uuid,
+  kind: z.enum(KUDOS_KINDS),
+  body: z.string().trim().min(1).max(500),
+});
+export type KudosInput = z.infer<typeof kudosSchema>;
+
+export const colleagueSearchSchema = z.object({
+  search: z.string().trim().min(2).max(80),
+});
+
+export const clubInputSchema = z.object({
+  icon: z.enum(CLUB_ICONS),
+  nameFr: z.string().trim().min(1).max(80),
+  nameEn: optionalText(80),
+  descriptionFr: optionalText(500),
+  descriptionEn: optionalText(500),
+  /** null = every WIRKY entity. */
+  entity: z.enum(ENTITIES).nullable().default(null),
+  archived: z.boolean().default(false),
+});
+export type ClubInput = z.infer<typeof clubInputSchema>;

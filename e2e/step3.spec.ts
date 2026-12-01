@@ -80,3 +80,44 @@ test.describe('Step 3 · tombola', () => {
     await expect(page.getByText('Vous participez, Omar !')).toBeVisible();
   });
 });
+
+/** Step 3, lot 3: the WIRKY fan space (screen 11). Needs fresh seed data. */
+test.describe('Step 3 · fan space', () => {
+  test('shows kudos, club news with its photo, and the clubs to join', async ({ page }) => {
+    await appLogin(page, 'salma.benali@wirky.test', 'fr');
+    await page.getByRole('tab', { name: 'Espace fan' }).click();
+    await expect(page.getByRole('heading', { name: 'Espace fan WIRKY' })).toBeVisible();
+    await expect(page.getByText('Kudos pour Inès Fassi').first()).toBeVisible();
+    // .first(): the Home feed, kept mounted in the tabs, shows the same club post.
+    await expect(page.getByText('Victoire 5–3 pour l’équipe WIRKY !').first()).toBeVisible();
+    await expect(page.getByText('Club football', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Club gaming', { exact: true })).toBeVisible();
+    await expect(page.getByText('Club running', { exact: true })).toBeVisible();
+
+    // Salma is in the football club; she joins running, then leaves it.
+    await expect(
+      page.getByRole('button', { name: 'Quitter le club · Club football' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Rejoindre · Club running' }).click();
+    await page.getByRole('button', { name: 'Quitter le club · Club running' }).click();
+    await expect(page.getByRole('button', { name: 'Rejoindre · Club running' })).toBeVisible();
+    await expect(page.getByText('1 membre', { exact: true })).toBeVisible();
+  });
+
+  test('a collaborator sends kudos to a colleague found without accents', async ({ page }) => {
+    await appLogin(page, 'omar.chraibi@wirky.test', 'fr');
+    await page.goto('/community');
+    await page.getByRole('button', { name: 'Envoyer un kudos' }).click();
+    await page.getByLabel('Collègue').fill('ines');
+    await page.getByRole('radio', { name: /Inès Fassi/ }).click();
+    await page.getByRole('radio', { name: 'Bravo' }).click();
+    const message = `Bravo pour la démo (e2e ${Date.now()})`;
+    await page.getByLabel('Message').fill(message);
+    await page.getByRole('button', { name: 'Envoyer le kudos' }).click();
+    await expect(page.getByText(message)).toBeVisible();
+    await expect(page.getByText('Kudos pour Inès Fassi').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Supprimer mon kudos' }).click();
+    await expect(page.getByRole('heading', { name: 'Espace fan WIRKY' })).toBeVisible();
+    await expect(page.getByText(message)).toHaveCount(0);
+  });
+});

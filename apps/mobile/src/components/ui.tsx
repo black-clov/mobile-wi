@@ -146,6 +146,7 @@ export function Button({
   style,
   compact,
   accessibilityHint,
+  accessibilityLabel,
 }: {
   label: string;
   onPress?: () => void;
@@ -156,13 +157,15 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
   accessibilityHint?: string;
+  /** When several buttons share a label, name what each acts on ("Rejoindre · Club running"). */
+  accessibilityLabel?: string;
 }) {
   const v = buttonVariants[variant];
   const off = disabled || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}

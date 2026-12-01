@@ -106,6 +106,7 @@ export const NOTIFICATION_TYPES = [
   'request_update',
   'event_update',
   'tombola_win',
+  'kudos',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -148,8 +149,11 @@ export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 /** Staff roles a request type can be routed to. */
 export const REQUEST_HANDLER_ROLES = ['hr', 'super_admin'] as const;
 
-export const POST_KINDS = ['new_joiner', 'announcement', 'general'] as const;
+export const POST_KINDS = ['new_joiner', 'announcement', 'general', 'kudos', 'club'] as const;
 export type PostKind = (typeof POST_KINDS)[number];
+/** Kinds published by HR and super admins; collaborators publish kudos only (ADR 0014). */
+export const STAFF_POST_KINDS = ['new_joiner', 'announcement', 'general', 'club'] as const;
+export type StaffPostKind = (typeof STAFF_POST_KINDS)[number];
 
 export const REACTION_KINDS = ['congrats', 'welcome', 'clap', 'love'] as const;
 export type ReactionKind = (typeof REACTION_KINDS)[number];
@@ -189,5 +193,23 @@ export type EventRegistrationStatus = (typeof EVENT_REGISTRATION_STATUSES)[numbe
 export const EVENT_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];
 /** Roles that create, open and draw the tombola (ADR 0014). */
 export const TOMBOLA_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];
+/** Current collaborators: new hires and active people (not alumni). */
+export const CURRENT_PERSON_STATUSES: readonly PersonStatus[] = ['onboarding', 'active'];
 /** People who can take part in the tombola. */
-export const TOMBOLA_ELIGIBLE_STATUSES: readonly PersonStatus[] = ['onboarding', 'active'];
+export const TOMBOLA_ELIGIBLE_STATUSES = CURRENT_PERSON_STATUSES;
+
+/** Step 3 · kudos between colleagues (screen 11). */
+export const KUDOS_KINDS = ['thanks', 'well_done', 'teamwork', 'helping_hand'] as const;
+export type KudosKind = (typeof KUDOS_KINDS)[number];
+export const KUDOS_EMOJI: Record<KudosKind, string> = {
+  thanks: '🙏',
+  well_done: '🏆',
+  teamwork: '🤝',
+  helping_hand: '💪',
+};
+/** Kudos a collaborator can send per day (keeps the wall personal, not spam). */
+export const KUDOS_DAILY_LIMIT = 10;
+/** Step 3 · clubs (screen 11). */
+export const CLUB_ICONS = ['football', 'gaming', 'running', 'music', 'reading', 'other'] as const;
+export type ClubIcon = (typeof CLUB_ICONS)[number];
+export const CLUB_MANAGER_ROLES: readonly RoleCode[] = ['hr', 'super_admin'];

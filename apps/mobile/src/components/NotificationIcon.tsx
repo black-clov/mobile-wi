@@ -36,6 +36,7 @@ export function NotificationIcon({ type, size = 24 }: { type: string; size?: num
     case 'request_update':
     case 'request_new':
       return <ClipboardList size={size} color={colors.accentText} />;
+    case 'kudos':
     case 'post_comment':
     case 'hr_message':
       return <MessageCircle size={size} color={colors.accentText} />;

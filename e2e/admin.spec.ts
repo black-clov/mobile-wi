@@ -183,8 +183,10 @@ test.describe('HR messaging · back-office inbox', () => {
     await nadia.getByRole('button', { name: 'Send' }).click();
     await expect(nadia.getByText(answer)).toBeVisible();
 
-    const thread = await salma.thread();
-    expect(thread.messages.at(-1)).toMatchObject({ body: answer, fromStaff: true });
+    // The inbox shows the answer at once; wait until the API has stored it before reading the thread.
+    await expect
+      .poll(async () => (await salma.thread()).messages.at(-1))
+      .toMatchObject({ body: answer, fromStaff: true });
   });
 });
 
@@ -273,5 +275,29 @@ test.describe('Step 3 · back-office tombola', () => {
     await expect(hr.getByText('Open', { exact: true })).toBeVisible();
     await expect(hr.getByText(/^[0-9a-f]{64}$/)).toBeVisible();
     await expect(hr.getByText('Hidden until the last prize is drawn')).toBeVisible();
+  });
+});
+
+test.describe('Step 3 · back-office clubs', () => {
+  test('HR sees club members, creates a club and posts club news', async ({ browser }) => {
+    const hr = await staffLogin(browser, 'hr@wirky.test');
+    await hr.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /Clubs/ }).click();
+    await hr.getByRole('link', { name: 'Football club' }).click();
+    await expect(hr.getByText('Members (3)')).toBeVisible();
+    await expect(hr.getByText('Omar Chraibi')).toBeVisible();
+
+    await hr.getByRole('link', { name: /Post club news/ }).click();
+    const body = `Entraînement jeudi (e2e ${Date.now()})`;
+    await hr.getByRole('textbox', { name: 'Text', exact: true }).fill(body);
+    await hr.getByRole('button', { name: /Publish/ }).click();
+    await expect(hr.getByText(body)).toBeVisible();
+
+    await hr.goto('/clubs');
+    await hr.getByRole('button', { name: 'New club' }).click();
+    const name = `Club e2e ${Date.now()}`;
+    await hr.getByRole('textbox', { name: 'Name (French)', exact: true }).fill(name);
+    await hr.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(hr.getByRole('heading', { name })).toBeVisible();
+    await expect(hr.getByText('Nobody has joined yet.')).toBeVisible();
   });
 });

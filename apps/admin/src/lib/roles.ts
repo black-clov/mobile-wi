@@ -44,6 +44,7 @@ export const PERMS = {
   'events.view': ['recruiter', 'hr', 'delivery_manager', 'finance', 'super_admin'],
   'events.manage': ['hr', 'super_admin'],
   'tombola.manage': ['hr', 'super_admin'],
+  'clubs.manage': ['hr', 'super_admin'],
 } as const satisfies Record<string, readonly RoleCode[]>;
 
 export type Perm = keyof typeof PERMS;

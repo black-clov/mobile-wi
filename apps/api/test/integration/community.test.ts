@@ -120,6 +120,9 @@ describe('Step 1 · company feed', () => {
       'new_joiner',
       'announcement',
       'announcement', // step 3: the ftour, linked to its event
+      'kudos', // step 3: kudos and club posts (screen 11)
+      'club',
+      'kudos',
       'general',
     ]);
     const welcome = res.body.data[0];

@@ -1173,7 +1173,8 @@
                             "request_new",
                             "request_update",
                             "event_update",
-                            "tombola_win"
+                            "tombola_win",
+                            "kudos"
                           ]
                         }
                       }
@@ -8437,6 +8438,31 @@
               "default": false,
               "type": "boolean"
             }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new_joiner",
+                "announcement",
+                "general",
+                "kudos",
+                "club"
+              ]
+            }
+          },
+          {
+            "name": "clubId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
           }
         ],
         "responses": {
@@ -8460,7 +8486,9 @@
                             "enum": [
                               "new_joiner",
                               "announcement",
-                              "general"
+                              "general",
+                              "kudos",
+                              "club"
                             ]
                           },
                           "title": {
@@ -8525,6 +8553,48 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "kudosKind": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "thanks",
+                              "well_done",
+                              "teamwork",
+                              "helping_hand"
+                            ]
+                          },
+                          "club": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "football",
+                                  "gaming",
+                                  "running",
+                                  "music",
+                                  "reading",
+                                  "other"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "icon"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          },
                           "publishedAt": {
                             "type": "string"
                           },
@@ -8584,6 +8654,9 @@
                           "photoUrl",
                           "eventId",
                           "tombolaId",
+                          "kudosKind",
+                          "club",
+                          "mine",
                           "publishedAt",
                           "hidden",
                           "reactions",
@@ -8619,21 +8692,48 @@
         ]
       }
     },
-    "/api/v1/feed/{id}": {
-      "get": {
-        "operationId": "Feed_get",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
+    "/api/v1/feed/kudos": {
+      "post": {
+        "operationId": "Feed_kudos",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "colleagueId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "thanks",
+                      "well_done",
+                      "teamwork",
+                      "helping_hand"
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "colleagueId",
+                  "kind",
+                  "body"
+                ]
+              }
             }
           }
-        ],
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": "",
             "content": {
               "application/json": {
@@ -8648,7 +8748,9 @@
                       "enum": [
                         "new_joiner",
                         "announcement",
-                        "general"
+                        "general",
+                        "kudos",
+                        "club"
                       ]
                     },
                     "title": {
@@ -8712,6 +8814,48 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "kudosKind": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "thanks",
+                        "well_done",
+                        "teamwork",
+                        "helping_hand"
+                      ]
+                    },
+                    "club": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "football",
+                            "gaming",
+                            "running",
+                            "music",
+                            "reading",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
                     },
                     "publishedAt": {
                       "type": "string"
@@ -8826,6 +8970,9 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
+                    "kudosKind",
+                    "club",
+                    "mine",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -8833,6 +8980,330 @@
                     "myReactions",
                     "commentCount",
                     "comments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/feed/{id}": {
+      "get": {
+        "operationId": "Feed_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "new_joiner",
+                        "announcement",
+                        "general",
+                        "kudos",
+                        "club"
+                      ]
+                    },
+                    "title": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "subtitle": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "userId",
+                        "name",
+                        "subtitle"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "subject": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "personId": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "firstName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "personId",
+                        "name",
+                        "firstName"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "photoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "eventId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "tombolaId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "kudosKind": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "thanks",
+                        "well_done",
+                        "teamwork",
+                        "helping_hand"
+                      ]
+                    },
+                    "club": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "football",
+                            "gaming",
+                            "running",
+                            "music",
+                            "reading",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "reactions": {
+                      "type": "object",
+                      "properties": {
+                        "congrats": {
+                          "type": "number"
+                        },
+                        "welcome": {
+                          "type": "number"
+                        },
+                        "clap": {
+                          "type": "number"
+                        },
+                        "love": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "congrats",
+                        "welcome",
+                        "clap",
+                        "love"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reactionTotal": {
+                      "type": "number"
+                    },
+                    "myReactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "congrats",
+                          "welcome",
+                          "clap",
+                          "love"
+                        ]
+                      }
+                    },
+                    "commentCount": {
+                      "type": "number"
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "userId": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "subtitle": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "userId",
+                              "name",
+                              "subtitle"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "body",
+                          "author",
+                          "createdAt",
+                          "hidden",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "title",
+                    "body",
+                    "author",
+                    "subject",
+                    "photoUrl",
+                    "eventId",
+                    "tombolaId",
+                    "kudosKind",
+                    "club",
+                    "mine",
+                    "publishedAt",
+                    "hidden",
+                    "reactions",
+                    "reactionTotal",
+                    "myReactions",
+                    "commentCount",
+                    "comments"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      },
+      "delete": {
+        "operationId": "Feed_deletePost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
                   ],
                   "additionalProperties": false
                 }
@@ -8903,7 +9374,9 @@
                       "enum": [
                         "new_joiner",
                         "announcement",
-                        "general"
+                        "general",
+                        "kudos",
+                        "club"
                       ]
                     },
                     "title": {
@@ -8968,6 +9441,48 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "kudosKind": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "thanks",
+                        "well_done",
+                        "teamwork",
+                        "helping_hand"
+                      ]
+                    },
+                    "club": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "football",
+                            "gaming",
+                            "running",
+                            "music",
+                            "reading",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
                     "publishedAt": {
                       "type": "string"
                     },
@@ -9027,6 +9542,9 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
+                    "kudosKind",
+                    "club",
+                    "mine",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9147,6 +9665,64 @@
                     "deleted"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "feed"
+        ]
+      }
+    },
+    "/api/v1/me/colleagues": {
+      "get": {
+        "operationId": "Colleagues_search",
+        "parameters": [
+          {
+            "name": "search",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "subtitle": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "subtitle"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               }
             }
@@ -9432,7 +10008,8 @@
                     "enum": [
                       "new_joiner",
                       "announcement",
-                      "general"
+                      "general",
+                      "club"
                     ]
                   },
                   "title": {
@@ -9452,6 +10029,12 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "photoFileId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "clubId": {
                     "nullable": true,
                     "type": "string",
                     "format": "uuid",
@@ -9486,7 +10069,9 @@
                       "enum": [
                         "new_joiner",
                         "announcement",
-                        "general"
+                        "general",
+                        "kudos",
+                        "club"
                       ]
                     },
                     "title": {
@@ -9550,6 +10135,48 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "kudosKind": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "thanks",
+                        "well_done",
+                        "teamwork",
+                        "helping_hand"
+                      ]
+                    },
+                    "club": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "football",
+                            "gaming",
+                            "running",
+                            "music",
+                            "reading",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
                     },
                     "publishedAt": {
                       "type": "string"
@@ -9664,6 +10291,9 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
+                    "kudosKind",
+                    "club",
+                    "mine",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -9735,7 +10365,9 @@
                       "enum": [
                         "new_joiner",
                         "announcement",
-                        "general"
+                        "general",
+                        "kudos",
+                        "club"
                       ]
                     },
                     "title": {
@@ -9799,6 +10431,48 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "kudosKind": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "thanks",
+                        "well_done",
+                        "teamwork",
+                        "helping_hand"
+                      ]
+                    },
+                    "club": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "football",
+                            "gaming",
+                            "running",
+                            "music",
+                            "reading",
+                            "other"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mine": {
+                      "type": "boolean"
                     },
                     "publishedAt": {
                       "type": "string"
@@ -9913,6 +10587,9 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
+                    "kudosKind",
+                    "club",
+                    "mine",
                     "publishedAt",
                     "hidden",
                     "reactions",
@@ -18879,6 +19556,836 @@
         ],
         "tags": [
           "admin: tombola"
+        ]
+      }
+    },
+    "/api/v1/me/clubs": {
+      "get": {
+        "operationId": "MyClubs_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "football",
+                          "gaming",
+                          "running",
+                          "music",
+                          "reading",
+                          "other"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "entity": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      },
+                      "memberCount": {
+                        "type": "number"
+                      },
+                      "member": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "icon",
+                      "name",
+                      "description",
+                      "entity",
+                      "memberCount",
+                      "member"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}/membership": {
+      "put": {
+        "operationId": "MyClubs_join",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "member": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "entity",
+                    "memberCount",
+                    "member"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      },
+      "delete": {
+        "operationId": "MyClubs_leave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "member": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "entity",
+                    "memberCount",
+                    "member"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/admin/clubs": {
+      "get": {
+        "operationId": "AdminClubs_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string",
+                        "enum": [
+                          "football",
+                          "gaming",
+                          "running",
+                          "music",
+                          "reading",
+                          "other"
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "entity": {
+                        "nullable": true,
+                        "type": "string",
+                        "enum": [
+                          "WIRKY_MA",
+                          "WIRKY_PT"
+                        ]
+                      },
+                      "memberCount": {
+                        "type": "number"
+                      },
+                      "nameFr": {
+                        "type": "string"
+                      },
+                      "nameEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionFr": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "descriptionEn": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "archived": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "icon",
+                      "name",
+                      "description",
+                      "entity",
+                      "memberCount",
+                      "nameFr",
+                      "nameEn",
+                      "descriptionFr",
+                      "descriptionEn",
+                      "archived"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
+        ]
+      },
+      "post": {
+        "operationId": "AdminClubs_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "football",
+                      "gaming",
+                      "running",
+                      "music",
+                      "reading",
+                      "other"
+                    ]
+                  },
+                  "nameFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "nameEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "archived": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "icon",
+                  "nameFr"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "nameFr": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "joinedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "team",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "entity",
+                    "memberCount",
+                    "nameFr",
+                    "nameEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "archived",
+                    "members"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
+        ]
+      }
+    },
+    "/api/v1/admin/clubs/{id}": {
+      "get": {
+        "operationId": "AdminClubs_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "nameFr": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "joinedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "team",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "entity",
+                    "memberCount",
+                    "nameFr",
+                    "nameEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "archived",
+                    "members"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
+        ]
+      },
+      "put": {
+        "operationId": "AdminClubs_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "icon": {
+                    "type": "string",
+                    "enum": [
+                      "football",
+                      "gaming",
+                      "running",
+                      "music",
+                      "reading",
+                      "other"
+                    ]
+                  },
+                  "nameFr": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "nameEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "descriptionFr": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "descriptionEn": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "entity": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "WIRKY_MA",
+                      "WIRKY_PT"
+                    ]
+                  },
+                  "archived": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "icon",
+                  "nameFr"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "nameFr": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "joinedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "team",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "entity",
+                    "memberCount",
+                    "nameFr",
+                    "nameEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "archived",
+                    "members"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
         ]
       }
     },

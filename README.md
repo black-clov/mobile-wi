@@ -4,7 +4,7 @@ Collaborator intranet for WIRKY Group (PWA, native later) plus a web back-office
 default. WIRKY already runs timesheets and invoicing in **BoondManager**, so V1 focuses on what Boond doesn't do
 (ADR 0010): **step 1 – welcome and onboarding** (welcome screen, first-day plan, onboarding documents and contracts,
 company feed with welcome posts, reactions and comments, and a private in-app chat with the HR contact) is built; **step 2 – requests** (catalogue in HR, Administration and IT; salary topics stay with Finance outside the app, instant attestation de
-travail, requests tracked step by step, HR contact backup) is built; step 3 (events, tombola, community) is in progress: events and the tombola are built (ADR 0014). The original Release 1 timesheet module is parked behind a feature flag.
+travail, requests tracked step by step, HR contact backup) is built; step 3 (events, tombola, community: kudos and clubs) is built (ADR 0014). The original Release 1 timesheet module is parked behind a feature flag.
 
 | Path                          | What                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
@@ -69,8 +69,9 @@ onboarding at 4 of 6 like the mock-up.
 ## Status
 
 **V1 intranet (ADR 0010):** step 1 done (welcome, first day, feed, moderation, in-app HR chat, French default); step 2 done
-(requests, instant attestations, tracking, backup — ADR 0012); step 3 in progress (ADR 0014): events and tombola done
-(places, waiting list, verifiable live draw, winners named with consent), kudos/clubs next.
+(requests, instant attestations, tracking, backup — ADR 0012); step 3 done (ADR 0014): events
+(places, waiting list), end-of-year tombola (verifiable live draw, winners named with consent), and the
+WIRKY fan space (kudos between colleagues, clubs, club news).
 Timesheets: set `EXPO_PUBLIC_FEATURE_TIMESHEETS=true` / `NEXT_PUBLIC_FEATURE_TIMESHEETS=true` to show them again.
 
 ### Original Release 1 milestones (section 15)

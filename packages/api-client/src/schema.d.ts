@@ -1140,6 +1140,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/feed/kudos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Feed_kudos'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/feed/{id}': {
     parameters: {
       query?: never;
@@ -1150,7 +1166,7 @@ export interface paths {
     get: operations['Feed_get'];
     put?: never;
     post?: never;
-    delete?: never;
+    delete: operations['Feed_deletePost'];
     options?: never;
     head?: never;
     patch?: never;
@@ -1199,6 +1215,22 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['Feed_deleteComment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/colleagues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['Colleagues_search'];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1924,6 +1956,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/clubs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyClubs_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/membership': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyClubs_join'];
+    post?: never;
+    delete: operations['MyClubs_leave'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminClubs_list'];
+    put?: never;
+    post: operations['AdminClubs_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['AdminClubs_get'];
+    put: operations['AdminClubs_update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -2477,6 +2573,7 @@ export interface operations {
               | 'request_update'
               | 'event_update'
               | 'tombola_win'
+              | 'kudos'
             )[];
           };
           welcomeNote?: string | null;
@@ -5179,6 +5276,8 @@ export interface operations {
         cursor?: string;
         limit?: number;
         includeHidden?: boolean;
+        kind?: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+        clubId?: string;
       };
       header?: never;
       path?: never;
@@ -5195,7 +5294,7 @@ export interface operations {
             data: {
               id: string;
               /** @enum {string} */
-              kind: 'new_joiner' | 'announcement' | 'general';
+              kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
               title: string | null;
               body: string;
               author: {
@@ -5211,6 +5310,15 @@ export interface operations {
               photoUrl: string | null;
               eventId: string | null;
               tombolaId: string | null;
+              /** @enum {string|null} */
+              kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+              club: {
+                id: string;
+                name: string;
+                /** @enum {string} */
+                icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+              } | null;
+              mine: boolean;
               publishedAt: string;
               hidden: boolean;
               reactions: {
@@ -5224,6 +5332,86 @@ export interface operations {
               commentCount: number;
             }[];
             nextCursor: string | null;
+          };
+        };
+      };
+    };
+  };
+  Feed_kudos: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          colleagueId: string;
+          /** @enum {string} */
+          kind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand';
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            title: string | null;
+            body: string;
+            author: {
+              userId: string | null;
+              name: string;
+              subtitle: string | null;
+            };
+            subject: {
+              personId: string;
+              name: string;
+              firstName: string;
+            } | null;
+            photoUrl: string | null;
+            eventId: string | null;
+            tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
+            publishedAt: string;
+            hidden: boolean;
+            reactions: {
+              congrats: number;
+              welcome: number;
+              clap: number;
+              love: number;
+            };
+            reactionTotal: number;
+            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
+            commentCount: number;
+            comments: {
+              id: string;
+              body: string;
+              author: {
+                userId: string | null;
+                name: string;
+                subtitle: string | null;
+              };
+              createdAt: string;
+              hidden: boolean;
+              mine: boolean;
+            }[];
           };
         };
       };
@@ -5248,7 +5436,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5264,6 +5452,15 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5287,6 +5484,30 @@ export interface operations {
               hidden: boolean;
               mine: boolean;
             }[];
+          };
+        };
+      };
+    };
+  };
+  Feed_deletePost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            deleted: boolean;
           };
         };
       };
@@ -5318,7 +5539,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5334,6 +5555,15 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5399,6 +5629,31 @@ export interface operations {
             id: string;
             deleted: boolean;
           };
+        };
+      };
+    };
+  };
+  Colleagues_search: {
+    parameters: {
+      query: {
+        search: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            name: string;
+            subtitle: string | null;
+          }[];
         };
       };
     };
@@ -5512,13 +5767,15 @@ export interface operations {
       content: {
         'application/json': {
           /** @enum {string} */
-          kind: 'new_joiner' | 'announcement' | 'general';
+          kind: 'new_joiner' | 'announcement' | 'general' | 'club';
           title?: string | null;
           body: string;
           /** Format: uuid */
           subjectPersonId?: string | null;
           /** Format: uuid */
           photoFileId?: string | null;
+          /** Format: uuid */
+          clubId?: string | null;
           /** @default false */
           consentConfirmed?: boolean;
         };
@@ -5533,7 +5790,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5549,6 +5806,15 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -5602,7 +5868,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5618,6 +5884,15 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
+            /** @enum {string|null} */
+            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
+            club: {
+              id: string;
+              name: string;
+              /** @enum {string} */
+              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            } | null;
+            mine: boolean;
             publishedAt: string;
             hidden: boolean;
             reactions: {
@@ -8320,6 +8595,287 @@ export interface operations {
                 ticket: number;
                 consent: boolean | null;
               } | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyClubs_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  MyClubs_join: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          };
+        };
+      };
+    };
+  };
+  MyClubs_leave: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  AdminClubs_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+          nameFr: string;
+          nameEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /** @default false */
+          archived?: boolean;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+          nameFr: string;
+          nameEn?: string | null;
+          descriptionFr?: string | null;
+          descriptionEn?: string | null;
+          /**
+           * @default null
+           * @enum {string|null}
+           */
+          entity?: 'WIRKY_MA' | 'WIRKY_PT' | null;
+          /** @default false */
+          archived?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              joinedAt: string;
             }[];
           };
         };

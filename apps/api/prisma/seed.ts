@@ -23,6 +23,7 @@ import {
 } from '@wirky/shared';
 import * as argon2 from 'argon2';
 import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { crc32, deflateSync } from 'node:zlib';
 
 loadEnv({ path: resolvePath(__dirname, '../../../.env'), quiet: true });
 
@@ -80,11 +81,58 @@ function samplePdf(title: string): Buffer {
   return Buffer.from(out, 'latin1');
 }
 
+/**
+ * Demo "team photo" for the club post: an illustration in brand colours (a navy pitch with yellow lines),
+ * generated here so no real photo of anyone is ever seeded.
+ */
+function samplePitchPng(width = 480, height = 270): Buffer {
+  const navy = [0x17, 0x17, 0x17];
+  const yellow = [0xfd, 0xbb, 0x30];
+  const rows: Buffer[] = [];
+  const cx = width / 2;
+  const cy = height / 2;
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x++) {
+      const r = Math.hypot(x - cx, y - cy);
+      const line =
+        x < 12 || x >= width - 12 || y < 12 || y >= height - 12
+          ? (x >= 8 && x < 12) ||
+            (x >= width - 12 && x < width - 8) ||
+            (y >= 8 && y < 12) ||
+            (y >= height - 12 && y < height - 8)
+          : Math.abs(x - cx) < 2 || Math.abs(r - 48) < 2 || r < 5;
+      row.set(line ? yellow : navy, 1 + x * 3);
+    }
+    rows.push(row);
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(Buffer.concat(rows))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 let storageOk = true;
-async function storeFile(uploadedById: string | null, name: string, title: string) {
+async function storeFile(uploadedById: string | null, name: string, title: string, image?: Buffer) {
   const id = randomUUID();
-  const key = `seed/${id}.pdf`;
-  const body = samplePdf(title);
+  const ext = image ? 'png' : 'pdf';
+  const mimeType = image ? 'image/png' : 'application/pdf';
+  const key = `seed/${id}.${ext}`;
+  const body = image ?? samplePdf(title);
   if (storageOk) {
     try {
       await s3.send(
@@ -92,7 +140,7 @@ async function storeFile(uploadedById: string | null, name: string, title: strin
           Bucket: process.env.S3_BUCKET,
           Key: key,
           Body: body,
-          ContentType: 'application/pdf',
+          ContentType: mimeType,
         }),
       );
     } catch (e) {
@@ -107,7 +155,7 @@ async function storeFile(uploadedById: string | null, name: string, title: strin
       id,
       storageKey: key,
       originalName: name,
-      mimeType: 'application/pdf',
+      mimeType,
       sizeBytes: body.length,
       sha256: createHash('sha256').update(body).digest('hex'),
       uploadedById,
@@ -1246,6 +1294,89 @@ async function main() {
   await prisma.post.updateMany({
     where: { title: 'La tombola de fin d’année est ouverte' },
     data: { tombolaId: tombola.id },
+  });
+
+  // ── Step 3: community (screen 11): clubs, a club post and kudos. Demo data only.
+  const club = (
+    position: number,
+    data: Omit<Prisma.ClubUncheckedCreateInput, 'createdById' | 'position'>,
+    members: { id: string }[],
+  ) =>
+    prisma.club.create({
+      data: {
+        ...data,
+        position,
+        createdById: hrUser.id,
+        members: { create: members.map((m) => ({ personId: m.id })) },
+      },
+    });
+  const football = await club(
+    1,
+    {
+      icon: 'football',
+      nameFr: 'Club football',
+      nameEn: 'Football club',
+      descriptionFr: 'Match à cinq tous les jeudis soir. Tous niveaux bienvenus.',
+      descriptionEn: 'Five-a-side every Thursday evening. All levels welcome.',
+      entity: 'WIRKY_MA',
+    },
+    [omar, mehdi, salma],
+  );
+  await club(
+    2,
+    {
+      icon: 'gaming',
+      nameFr: 'Club gaming',
+      nameEn: 'Gaming club',
+      descriptionFr: 'Tournois en ligne le vendredi midi, entre Casablanca et Lisbonne.',
+      descriptionEn: 'Online tournaments on Friday lunchtime, between Casablanca and Lisbon.',
+      entity: null,
+    },
+    [ines, rita],
+  );
+  await club(
+    3,
+    {
+      icon: 'running',
+      nameFr: 'Club running',
+      nameEn: 'Running club',
+      descriptionFr: 'Sortie le samedi matin, 5 ou 10 km au choix.',
+      descriptionEn: 'Saturday morning run, 5 or 10 km.',
+      entity: 'WIRKY_MA',
+    },
+    [ines],
+  );
+  const pitch = await storeFile(hrUser.id, 'club-football.png', '', samplePitchPng());
+  await prisma.post.create({
+    data: {
+      kind: 'club',
+      authorId: hrUser.id,
+      clubId: football.id,
+      title: 'Victoire 5–3 pour l’équipe WIRKY !',
+      body: 'Belle soirée au tournoi inter-entreprises. Prochain match jeudi, venez nombreux.',
+      photoFileId: pitch.id,
+      publishedAt: hoursAgo(40),
+    },
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'kudos',
+      authorId: omar.userId,
+      subjectPersonId: ines.id,
+      kudosKind: 'helping_hand',
+      body: 'Merci Inès pour ton aide sur la mise en production de vendredi !',
+      publishedAt: hoursAgo(34),
+    },
+  });
+  await prisma.post.create({
+    data: {
+      kind: 'kudos',
+      authorId: salma.userId,
+      subjectPersonId: mehdi.id,
+      kudosKind: 'teamwork',
+      body: 'Bravo pour la démo client, un vrai travail d’équipe.',
+      publishedAt: hoursAgo(50),
+    },
   });
 
   // ── Analytics events so the KPI page has data
