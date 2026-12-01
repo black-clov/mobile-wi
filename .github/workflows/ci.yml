@@ -35,8 +35,9 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      # GitHub runner images already ship the system libraries Chromium needs; --with-deps (apt-get) is not used.
       - name: Chromium for PDF rendering (attestations)
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
       - name: Unit and API integration tests (real PostgreSQL, one fresh database per test file)
         run: pnpm test
         env:
@@ -63,7 +64,7 @@ jobs:
       - run: cp .env.example .env && echo "AUTH_RATE_LIMIT_PER_MIN=200" >> .env
       - run: docker compose -f infra/docker-compose.yml up -d --wait
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install chromium
       - run: pnpm build
       - run: pnpm --filter @wirky/api db:deploy && pnpm db:seed
         env: { DATABASE_URL: 'postgresql://wirky:wirky@localhost:5432/wirky?schema=public' }
