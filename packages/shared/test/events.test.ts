@@ -74,9 +74,14 @@ describe('Step 3 · places and waiting list', () => {
 });
 
 describe('Step 3 · local time in the entity time zone', () => {
-  it('converts Casablanca (UTC+1) and Lisbon (summer UTC+1, winter UTC+0) wall times', () => {
-    expect(zonedTimeToInstant('2026-12-10', '18:30', 'Africa/Casablanca').toISOString()).toBe(
-      '2026-12-10T17:30:00.000Z',
+  // Zones whose rules do not move. Morocco's offset depends on the tz data shipped with Node and the
+  // browser: tzdata 2026e has Africa/Casablanca on UTC+0 from 20 September 2026, older data on UTC+1.
+  it('converts wall times with fixed, half-hour and daylight-saving offsets', () => {
+    expect(zonedTimeToInstant('2026-12-10', '18:30', 'Asia/Tokyo').toISOString()).toBe(
+      '2026-12-10T09:30:00.000Z',
+    );
+    expect(zonedTimeToInstant('2026-12-10', '18:30', 'Asia/Kolkata').toISOString()).toBe(
+      '2026-12-10T13:00:00.000Z',
     );
     expect(zonedTimeToInstant('2026-12-10', '18:30', 'Europe/Lisbon').toISOString()).toBe(
       '2026-12-10T18:30:00.000Z',
@@ -87,13 +92,25 @@ describe('Step 3 · local time in the entity time zone', () => {
   });
 
   it('round-trips an instant to the form fields', () => {
-    expect(instantToZoned(at('2026-12-10T17:30:00Z'), 'Africa/Casablanca')).toEqual({
+    expect(instantToZoned(at('2026-12-10T09:30:00Z'), 'Asia/Tokyo')).toEqual({
       date: '2026-12-10',
       time: '18:30',
+    });
+    expect(instantToZoned(at('2026-12-10T20:00:00Z'), 'Asia/Tokyo')).toEqual({
+      date: '2026-12-11',
+      time: '05:00',
     });
     expect(instantToZoned(at('2026-07-01T08:00:00Z'), 'Europe/Lisbon')).toEqual({
       date: '2026-07-01',
       time: '09:00',
+    });
+  });
+
+  it('agrees with the runtime for Casablanca, whatever tz data it ships', () => {
+    const instant = zonedTimeToInstant('2026-12-10', '18:30', 'Africa/Casablanca');
+    expect(instantToZoned(instant, 'Africa/Casablanca')).toEqual({
+      date: '2026-12-10',
+      time: '18:30',
     });
   });
 });
