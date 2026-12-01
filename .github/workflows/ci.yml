@@ -17,7 +17,7 @@ env:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -35,6 +35,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      # Pinned to Ubuntu 24.04: Playwright 1.56 does not support ubuntu-latest (26.04) yet.
       - name: Chromium for PDF rendering (attestations)
         run: pnpm exec playwright install --with-deps chromium
       - name: Unit and API integration tests (real PostgreSQL, one fresh database per test file)
@@ -53,7 +54,7 @@ jobs:
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: checks
     steps:
       - uses: actions/checkout@v4
