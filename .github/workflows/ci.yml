@@ -17,7 +17,7 @@ env:
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -35,9 +35,9 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
-      # GitHub runner images already ship the system libraries Chromium needs; --with-deps (apt-get) is not used.
+      # Pinned to Ubuntu 24.04: Playwright 1.56 does not support ubuntu-latest (26.04) yet.
       - name: Chromium for PDF rendering (attestations)
-        run: pnpm exec playwright install chromium
+        run: pnpm exec playwright install --with-deps chromium
       - name: Unit and API integration tests (real PostgreSQL, one fresh database per test file)
         run: pnpm test
         env:
@@ -54,7 +54,7 @@ jobs:
         env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: checks
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +64,7 @@ jobs:
       - run: cp .env.example .env && echo "AUTH_RATE_LIMIT_PER_MIN=200" >> .env
       - run: docker compose -f infra/docker-compose.yml up -d --wait
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install chromium
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm --filter @wirky/api db:deploy && pnpm db:seed
         env: { DATABASE_URL: 'postgresql://wirky:wirky@localhost:5432/wirky?schema=public' }
