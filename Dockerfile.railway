@@ -20,4 +20,5 @@ RUN pnpm install --frozen-lockfile --filter "@wirky/api..." \
 ENV NODE_ENV=production
 EXPOSE 3000
 # WIRKY_PROCESS=worker runs the job worker; otherwise the web API, after running the migrations.
-CMD ["sh", "-c", "if [ \"$WIRKY_PROCESS\" = worker ]; then exec node apps/api/dist/worker.js; else pnpm --filter @wirky/api db:deploy && exec node apps/api/dist/main.js; fi"]
+# WIRKY_PROCESS=all runs both in one service (QA staging on Railway's free plan, which caps the number of services).
+CMD ["sh", "-c", "if [ \"$WIRKY_PROCESS\" = worker ]; then exec node apps/api/dist/worker.js; fi; pnpm --filter @wirky/api db:deploy || exit 1; if [ \"$WIRKY_PROCESS\" = all ]; then node apps/api/dist/worker.js & fi; exec node apps/api/dist/main.js"]

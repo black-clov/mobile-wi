@@ -10,19 +10,39 @@ personal data, never production. Production stays on Clever Cloud (`infra/clever
 | `Postgres` | Railway PostgreSQL                                              | no            |
 | `Redis`    | Railway Redis                                                   | no            |
 | bucket     | Railway bucket `wirky-connect-qa` (S3-compatible, region `ams`) | –             |
-| `api`      | this repo, `Dockerfile.railway`                                 | yes           |
-| `worker`   | this repo, same image, `WIRKY_PROCESS=worker`                   | no            |
+| `api`      | this repo, `Dockerfile.railway`, `WIRKY_PROCESS=all`            | yes           |
+| `admin`    | this repo, `Dockerfile.admin.railway` (back-office)             | yes           |
+
+`api` runs the web API **and** the job worker in one container (`WIRKY_PROCESS=all`): the free plan caps the
+number of services, and the back-office took the slot of the former `worker` service. Production keeps two
+processes.
 
 Deploy from the repository root (nothing needs to be pushed): `railway up --service api` and
-`railway up --service worker`. `RAILWAY_DOCKERFILE_PATH=Dockerfile.railway` on both services: the Dockerfile
-sits at the root because uploads from Windows do not find one in a sub-folder.
+`railway up --service admin`. The Dockerfiles sit at the root because uploads from Windows do not find one in a
+sub-folder (`RAILWAY_DOCKERFILE_PATH` names each one).
 
 No email service: the free plan allows no more services, so invitations and password-reset emails are not
 sent on this staging (SMTP points to an absent `mailpit.railway.internal`; the worker logs the failures).
 
+### Back-office (`admin`)
+
+`https://admin-production-c7e315fa.up.railway.app` – staff accounts from the seed (`hr@wirky.test`, …), the
+seed password and its TOTP secret. The back-office forwards `/api/v1` to the API (`API_PROXY_TARGET`, see
+`apps/admin/next.config.ts`): two `*.up.railway.app` hosts are different sites, so the browser would not send the
+API's refresh cookie and every reload would sign staff out. Both variables are read **at build time**:
+
+```
+RAILWAY_DOCKERFILE_PATH=Dockerfile.admin.railway
+API_PROXY_TARGET=https://api-production-b6f3664a.up.railway.app
+NEXT_PUBLIC_API_URL=https://admin-production-c7e315fa.up.railway.app   # its own URL
+PORT=3001
+```
+
+The `api` service has `ADMIN_PUBLIC_URL` set to the same URL.
+
 ## Variables
 
-`api` and `worker` (the worker also has `WIRKY_PROCESS=worker`):
+`api` (also `WIRKY_PROCESS=all` and `ADMIN_PUBLIC_URL`, see above):
 
 ```
 NODE_ENV=production

@@ -1,0 +1,24 @@
+# WIRKY Connect back-office for Railway (QA staging, infra/railway/README.md). Next.js standalone server.
+# At the repository root, like Dockerfile.railway: uploads from the Railway CLI on Windows miss sub-folder Dockerfiles.
+# Build context: the repository root.
+FROM node:22-bookworm-slim AS build
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable
+WORKDIR /app
+# Railway passes service variables as build arguments: both are read by next.config.ts / the client bundle at build.
+ARG NEXT_PUBLIC_API_URL
+ARG API_PROXY_TARGET
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL API_PROXY_TARGET=$API_PROXY_TARGET
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@wirky/admin..." \
+ && pnpm --filter "@wirky/admin^..." build \
+ && pnpm --filter @wirky/admin build
+
+FROM node:22-bookworm-slim
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3001
+WORKDIR /app
+COPY --from=build /app/apps/admin/.next/standalone ./
+COPY --from=build /app/apps/admin/.next/static ./apps/admin/.next/static
+COPY --from=build /app/apps/admin/public ./apps/admin/public
+EXPOSE 3001
+CMD ["node", "apps/admin/server.js"]

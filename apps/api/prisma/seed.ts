@@ -740,7 +740,7 @@ async function main() {
   await doc(newHire.id, newHire.userId, types.contract, 'pending');
   await doc(newHire.id, newHire.userId, types.cin, 'in_review', { expiresAt: `${year + 4}-05-01` });
   await doc(newHire.id, newHire.userId, types.rib, 'rejected', {
-    reason: 'The bank name is cut off. Please send the full page.',
+    reason: 'Le nom de la banque est coupé. Merci d’envoyer la page entière.',
   });
   await doc(newHire.id, newHire.userId, types.diploma, 'in_review');
 
@@ -891,26 +891,7 @@ async function main() {
     },
   });
 
-  // ── Notifications for Salma's home
-  await prisma.notification.createMany({
-    data: [
-      {
-        userId: salma.userId,
-        type: 'timesheet_rejected',
-        title: 'Timesheet needs changes',
-        body: 'Last week · Wednesday was a half day, please correct.',
-        link: '/timesheet',
-      },
-      {
-        userId: salma.userId,
-        type: 'approval_result',
-        title: 'Timesheet approved',
-        body: `Approved by ${karim.name}`,
-        link: '/timesheets/history',
-        readAt: new Date(),
-      },
-    ],
-  });
+  // Salma's notifications follow her requests (step 2 below): they link to them.
 
   // ── Step 2 (V1 intranet): request catalogue, attestation details, hire dates, HR backup
   for (const [i, p] of consultants.entries()) {
@@ -1017,7 +998,7 @@ async function main() {
   const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
   const refPrefix = `D-${today.slice(2, 4)}${today.slice(5, 7)}`;
   // Salma Benali: new equipment in progress (screen 7, tracked step by step) and a badge already done.
-  await prisma.request.create({
+  const equipment = await prisma.request.create({
     data: {
       reference: `${refPrefix}-0042`,
       personId: salma.id,
@@ -1057,6 +1038,28 @@ async function main() {
         ],
       },
     },
+  });
+  // Salma's notifications (screen 3's bell), as the app sends them in French.
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: salma.userId,
+        type: 'request_update',
+        title: `Votre demande ${equipment.reference}`,
+        body: 'Livraison prévue la semaine prochaine.',
+        link: `/requests/${equipment.id}`,
+        createdAt: ago(1),
+      },
+      {
+        userId: salma.userId,
+        type: 'request_update',
+        title: `Votre demande ${refPrefix}-0017`,
+        body: 'Votre badge d’accès est prêt à l’accueil.',
+        link: '/requests',
+        readAt: ago(11),
+        createdAt: ago(12),
+      },
+    ],
   });
 
   // ── Step 3 (V1 intranet): events (screen 9). Demo data only: names, places and dates are fictional.

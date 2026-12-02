@@ -14,3 +14,7 @@ test-results
 e2e/test-results
 docs
 .git
+qa-dist
+qa-answer-key
+*.apk
+/android
