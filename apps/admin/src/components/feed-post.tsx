@@ -1,7 +1,7 @@
 'use client';
 
 import type { operations } from '@wirky/api-client';
-import { KUDOS_EMOJI, REACTION_EMOJI, REACTION_KINDS } from '@wirky/shared';
+import { REACTION_EMOJI, REACTION_KINDS } from '@wirky/shared';
 import { Eye, EyeOff, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useI18n, type MessageKey } from '@/i18n';
@@ -17,7 +17,6 @@ const KIND_TONE: Record<PostView['kind'], Tone> = {
   new_joiner: 'warning',
   announcement: 'info',
   general: 'neutral',
-  kudos: 'success',
   club: 'info',
 };
 
@@ -36,10 +35,7 @@ export function FeedPost({
   canModerate: boolean;
 }) {
   const { t } = useI18n();
-  const title =
-    post.kind === 'kudos' && post.subject && post.kudosKind
-      ? `${KUDOS_EMOJI[post.kudosKind]} ${t('feed.kudosFor', { name: post.subject.name })}`
-      : (post.title ?? (post.subject ? t('feed.about', { name: post.subject.name }) : null));
+  const title = post.title ?? (post.subject ? t('feed.about', { name: post.subject.name }) : null);
   return (
     <article
       className={cn(

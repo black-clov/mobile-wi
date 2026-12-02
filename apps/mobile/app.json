@@ -3,7 +3,7 @@
     "name": "WIRKY Connect",
     "slug": "wirky-connect",
     "scheme": "wirky",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F5F5",
@@ -14,7 +14,8 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.wirkygroup.connect"
+      "package": "com.wirkygroup.connect",
+      "versionCode": 2
     },
     "web": {
       "bundler": "metro",

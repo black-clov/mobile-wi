@@ -46,7 +46,7 @@ export default function Login() {
   };
 
   return (
-    <Screen>
+    <Screen outsideTabs>
       <View
         style={{
           flexDirection: 'row',

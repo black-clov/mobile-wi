@@ -21,7 +21,6 @@ import {
   REACTION_KINDS,
   EVENT_CATEGORIES,
   STAFF_POST_KINDS,
-  KUDOS_KINDS,
   CLUB_ICONS,
 } from '../enums';
 import { isISODate } from '../domain/dates';
@@ -279,7 +278,7 @@ export type FirstDayPlanInput = z.infer<typeof firstDayPlanSchema>;
 
 export const createPostSchema = z
   .object({
-    /** Staff kinds only: kudos are sent by collaborators (kudosSchema). */
+    /** Staff kinds only (club leaders post club news from the app). */
     kind: z.enum(STAFF_POST_KINDS),
     title: z.string().trim().max(160).nullable().optional(),
     body: z.string().trim().min(1).max(4000),
@@ -442,19 +441,7 @@ export const openTombolaSchema = z.object({
 /** The winner chooses whether they are named in the feed. */
 export const tombolaConsentSchema = z.object({ announce: z.boolean() });
 
-// ───── Step 3 · community: kudos and clubs (screen 11, ADR 0014) ─────
-
-/** A collaborator thanks a colleague on the wall. */
-export const kudosSchema = z.object({
-  colleagueId: uuid,
-  kind: z.enum(KUDOS_KINDS),
-  body: z.string().trim().min(1).max(500),
-});
-export type KudosInput = z.infer<typeof kudosSchema>;
-
-export const colleagueSearchSchema = z.object({
-  search: z.string().trim().min(2).max(80),
-});
+// ───── Step 3 · community: clubs, their matches and sessions (screen 11, ADR 0014) ─────
 
 export const clubInputSchema = z.object({
   icon: z.enum(CLUB_ICONS),
@@ -462,8 +449,42 @@ export const clubInputSchema = z.object({
   nameEn: optionalText(80),
   descriptionFr: optionalText(500),
   descriptionEn: optionalText(500),
+  /** Where the club usually meets. */
+  usualPlace: optionalText(120),
   /** null = every WIRKY entity. */
   entity: z.enum(ENTITIES).nullable().default(null),
   archived: z.boolean().default(false),
 });
 export type ClubInput = z.infer<typeof clubInputSchema>;
+
+/** HR names or removes a club leader (a member who posts matches, sessions and news). */
+export const clubLeaderSchema = z.object({ leader: z.boolean() });
+
+/** A match or a session proposed to the club ("who's playing?"): place, map link, places. */
+export const meetupInputSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  startsAt: instant,
+  place: z.string().trim().min(1).max(120),
+  mapUrl: z
+    .url({ protocol: /^https$/ })
+    .max(500)
+    .nullable()
+    .optional(),
+  capacity: z.int().min(1).max(200).nullable().optional(),
+  /** A match: players per team (5 = five-a-side). The places are then 2 × this number; capacity is ignored. */
+  playersPerTeam: z.int().min(1).max(11).nullable().optional(),
+  notes: optionalText(500),
+});
+export type MeetupInput = z.infer<typeof meetupInputSchema>;
+export const meetupAnswerSchema = z.object({ answer: z.enum(['yes', 'no']) });
+export const meetupCancelSchema = z.object({ reason: z.string().trim().min(1).max(300) });
+
+/** A club leader posts club news from the app (shown in the feed, moderated by HR). */
+export const clubPostSchema = z.object({
+  title: z.string().trim().max(160).nullable().optional(),
+  body: z.string().trim().min(1).max(2000),
+});
+
+/** Profile photo (optional): a confirmed JPEG or PNG upload (`POST /files/upload-url` first). */
+export const profilePhotoSchema = z.object({ fileId: uuid });
+export type ProfilePhotoInput = z.infer<typeof profilePhotoSchema>;

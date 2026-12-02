@@ -292,6 +292,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/photo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['Me_setPhoto'];
+    post?: never;
+    delete: operations['Me_removePhoto'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/logout-everywhere': {
     parameters: {
       query?: never;
@@ -1140,22 +1156,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/v1/feed/kudos': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['Feed_kudos'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/v1/feed/{id}': {
     parameters: {
       query?: never;
@@ -1215,22 +1215,6 @@ export interface paths {
     put?: never;
     post?: never;
     delete: operations['Feed_deleteComment'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/me/colleagues': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['Colleagues_search'];
-    put?: never;
-    post?: never;
-    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -1972,6 +1956,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/me/clubs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['MyClubs_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/me/clubs/{id}/membership': {
     parameters: {
       query?: never;
@@ -1983,6 +1983,70 @@ export interface paths {
     put: operations['MyClubs_join'];
     post?: never;
     delete: operations['MyClubs_leave'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/meetups': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyClubs_createMeetup'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/meetups/{meetupId}/answer': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['MyClubs_answer'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/meetups/{meetupId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyClubs_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me/clubs/{id}/posts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['MyClubs_post'];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2014,6 +2078,38 @@ export interface paths {
     get: operations['AdminClubs_get'];
     put: operations['AdminClubs_update'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs/{id}/members/{personId}/leader': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['AdminClubs_setLeader'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/clubs/{id}/meetups/{meetupId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['AdminClubs_cancel'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2525,6 +2621,7 @@ export interface operations {
               /** @enum {string} */
               entity: 'WIRKY_MA' | 'WIRKY_PT';
               employeeNumber: string | null;
+              photoUrl: string | null;
             } | null;
             notificationPrefs: {
               mutedTypes: string[];
@@ -2573,7 +2670,7 @@ export interface operations {
               | 'request_update'
               | 'event_update'
               | 'tombola_win'
-              | 'kudos'
+              | 'club_meetup'
             )[];
           };
           welcomeNote?: string | null;
@@ -2617,6 +2714,7 @@ export interface operations {
               /** @enum {string} */
               entity: 'WIRKY_MA' | 'WIRKY_PT';
               employeeNumber: string | null;
+              photoUrl: string | null;
             } | null;
             notificationPrefs: {
               mutedTypes: string[];
@@ -2816,6 +2914,131 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+    };
+  };
+  Me_setPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          fileId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            email: string;
+            /** @enum {string} */
+            locale: 'fr' | 'en';
+            roles: (
+              | 'collaborator'
+              | 'recruiter'
+              | 'hr'
+              | 'delivery_manager'
+              | 'finance'
+              | 'super_admin'
+            )[];
+            isStaff: boolean;
+            firstName: string;
+            lastName: string;
+            phone: string | null;
+            person: {
+              id: string;
+              /** @enum {string} */
+              status: 'onboarding' | 'active' | 'alumni';
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              employeeNumber: string | null;
+              photoUrl: string | null;
+            } | null;
+            notificationPrefs: {
+              mutedTypes: string[];
+            };
+            mutableNotificationTypes: string[];
+            privacy: {
+              requiredVersion: string;
+              acceptedVersion: string | null;
+              mustAccept: boolean;
+            };
+            deletionRequestedAt: string | null;
+            totpEnabled: boolean;
+            welcomeNote: string | null;
+            backupUserId: string | null;
+            awayUntil: string | null;
+          };
+        };
+      };
+    };
+  };
+  Me_removePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            email: string;
+            /** @enum {string} */
+            locale: 'fr' | 'en';
+            roles: (
+              | 'collaborator'
+              | 'recruiter'
+              | 'hr'
+              | 'delivery_manager'
+              | 'finance'
+              | 'super_admin'
+            )[];
+            isStaff: boolean;
+            firstName: string;
+            lastName: string;
+            phone: string | null;
+            person: {
+              id: string;
+              /** @enum {string} */
+              status: 'onboarding' | 'active' | 'alumni';
+              /** @enum {string} */
+              entity: 'WIRKY_MA' | 'WIRKY_PT';
+              employeeNumber: string | null;
+              photoUrl: string | null;
+            } | null;
+            notificationPrefs: {
+              mutedTypes: string[];
+            };
+            mutableNotificationTypes: string[];
+            privacy: {
+              requiredVersion: string;
+              acceptedVersion: string | null;
+              mustAccept: boolean;
+            };
+            deletionRequestedAt: string | null;
+            totpEnabled: boolean;
+            welcomeNote: string | null;
+            backupUserId: string | null;
+            awayUntil: string | null;
+          };
+        };
       };
     };
   };
@@ -5276,7 +5499,7 @@ export interface operations {
         cursor?: string;
         limit?: number;
         includeHidden?: boolean;
-        kind?: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+        kind?: 'new_joiner' | 'announcement' | 'general' | 'club';
         clubId?: string;
       };
       header?: never;
@@ -5294,7 +5517,7 @@ export interface operations {
             data: {
               id: string;
               /** @enum {string} */
-              kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+              kind: 'new_joiner' | 'announcement' | 'general' | 'club';
               title: string | null;
               body: string;
               author: {
@@ -5310,8 +5533,6 @@ export interface operations {
               photoUrl: string | null;
               eventId: string | null;
               tombolaId: string | null;
-              /** @enum {string|null} */
-              kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
               club: {
                 id: string;
                 name: string;
@@ -5337,86 +5558,6 @@ export interface operations {
       };
     };
   };
-  Feed_kudos: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': {
-          /** Format: uuid */
-          colleagueId: string;
-          /** @enum {string} */
-          kind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand';
-          body: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            id: string;
-            /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
-            title: string | null;
-            body: string;
-            author: {
-              userId: string | null;
-              name: string;
-              subtitle: string | null;
-            };
-            subject: {
-              personId: string;
-              name: string;
-              firstName: string;
-            } | null;
-            photoUrl: string | null;
-            eventId: string | null;
-            tombolaId: string | null;
-            /** @enum {string|null} */
-            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
-            club: {
-              id: string;
-              name: string;
-              /** @enum {string} */
-              icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
-            } | null;
-            mine: boolean;
-            publishedAt: string;
-            hidden: boolean;
-            reactions: {
-              congrats: number;
-              welcome: number;
-              clap: number;
-              love: number;
-            };
-            reactionTotal: number;
-            myReactions: ('congrats' | 'welcome' | 'clap' | 'love')[];
-            commentCount: number;
-            comments: {
-              id: string;
-              body: string;
-              author: {
-                userId: string | null;
-                name: string;
-                subtitle: string | null;
-              };
-              createdAt: string;
-              hidden: boolean;
-              mine: boolean;
-            }[];
-          };
-        };
-      };
-    };
-  };
   Feed_get: {
     parameters: {
       query?: never;
@@ -5436,7 +5577,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5452,8 +5593,6 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
-            /** @enum {string|null} */
-            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
             club: {
               id: string;
               name: string;
@@ -5539,7 +5678,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5555,8 +5694,6 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
-            /** @enum {string|null} */
-            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
             club: {
               id: string;
               name: string;
@@ -5629,31 +5766,6 @@ export interface operations {
             id: string;
             deleted: boolean;
           };
-        };
-      };
-    };
-  };
-  Colleagues_search: {
-    parameters: {
-      query: {
-        search: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            id: string;
-            name: string;
-            subtitle: string | null;
-          }[];
         };
       };
     };
@@ -5790,7 +5902,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5806,8 +5918,6 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
-            /** @enum {string|null} */
-            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
             club: {
               id: string;
               name: string;
@@ -5868,7 +5978,7 @@ export interface operations {
           'application/json': {
             id: string;
             /** @enum {string} */
-            kind: 'new_joiner' | 'announcement' | 'general' | 'kudos' | 'club';
+            kind: 'new_joiner' | 'announcement' | 'general' | 'club';
             title: string | null;
             body: string;
             author: {
@@ -5884,8 +5994,6 @@ export interface operations {
             photoUrl: string | null;
             eventId: string | null;
             tombolaId: string | null;
-            /** @enum {string|null} */
-            kudosKind: 'thanks' | 'well_done' | 'teamwork' | 'helping_hand' | null;
             club: {
               id: string;
               name: string;
@@ -8621,11 +8729,94 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
             member: boolean;
+            leader: boolean;
+            nextMeetup: {
+              id: string;
+              title: string;
+              startsAt: string;
+            } | null;
           }[];
+        };
+      };
+    };
+  };
+  MyClubs_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            usualPlace: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            member: boolean;
+            leader: boolean;
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
+            }[];
+          };
         };
       };
     };
@@ -8652,10 +8843,55 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
             member: boolean;
+            leader: boolean;
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
+            }[];
           };
         };
       };
@@ -8683,10 +8919,306 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
             member: boolean;
+            leader: boolean;
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MyClubs_createMeetup: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          /**
+           * Format: date-time
+           * @example 2026-12-10T18:30:00+01:00
+           */
+          startsAt: string;
+          place: string;
+          /** Format: uri */
+          mapUrl?: string | null;
+          capacity?: number | null;
+          playersPerTeam?: number | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            clubId: string;
+            title: string;
+            startsAt: string;
+            place: string;
+            mapUrl: string | null;
+            capacity: number | null;
+            playersPerTeam: number | null;
+            notes: string | null;
+            cancelled: boolean;
+            cancelReason: string | null;
+            past: boolean;
+            full: boolean;
+            goingCount: number;
+            going: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            notGoingCount: number;
+            notGoing: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            noAnswer:
+              | {
+                  personId: string;
+                  firstName: string;
+                  name: string;
+                  photoUrl: string | null;
+                  answeredAt: string | null;
+                }[]
+              | null;
+            /** @enum {string|null} */
+            myAnswer: 'yes' | 'no' | null;
+            createdBy: string;
+          };
+        };
+      };
+    };
+  };
+  MyClubs_answer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        meetupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          answer: 'yes' | 'no';
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            clubId: string;
+            title: string;
+            startsAt: string;
+            place: string;
+            mapUrl: string | null;
+            capacity: number | null;
+            playersPerTeam: number | null;
+            notes: string | null;
+            cancelled: boolean;
+            cancelReason: string | null;
+            past: boolean;
+            full: boolean;
+            goingCount: number;
+            going: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            notGoingCount: number;
+            notGoing: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            noAnswer:
+              | {
+                  personId: string;
+                  firstName: string;
+                  name: string;
+                  photoUrl: string | null;
+                  answeredAt: string | null;
+                }[]
+              | null;
+            /** @enum {string|null} */
+            myAnswer: 'yes' | 'no' | null;
+            createdBy: string;
+          };
+        };
+      };
+    };
+  };
+  MyClubs_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        meetupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            clubId: string;
+            title: string;
+            startsAt: string;
+            place: string;
+            mapUrl: string | null;
+            capacity: number | null;
+            playersPerTeam: number | null;
+            notes: string | null;
+            cancelled: boolean;
+            cancelReason: string | null;
+            past: boolean;
+            full: boolean;
+            goingCount: number;
+            going: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            notGoingCount: number;
+            notGoing: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            noAnswer:
+              | {
+                  personId: string;
+                  firstName: string;
+                  name: string;
+                  photoUrl: string | null;
+                  answeredAt: string | null;
+                }[]
+              | null;
+            /** @enum {string|null} */
+            myAnswer: 'yes' | 'no' | null;
+            createdBy: string;
+          };
+        };
+      };
+    };
+  };
+  MyClubs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title?: string | null;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
           };
         };
       };
@@ -8712,6 +9244,7 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
@@ -8720,6 +9253,7 @@ export interface operations {
             descriptionFr: string | null;
             descriptionEn: string | null;
             archived: boolean;
+            leaderCount: number;
           }[];
         };
       };
@@ -8741,6 +9275,7 @@ export interface operations {
           nameEn?: string | null;
           descriptionFr?: string | null;
           descriptionEn?: string | null;
+          usualPlace?: string | null;
           /**
            * @default null
            * @enum {string|null}
@@ -8763,6 +9298,7 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
@@ -8771,11 +9307,56 @@ export interface operations {
             descriptionFr: string | null;
             descriptionEn: string | null;
             archived: boolean;
+            leaderCount: number;
             members: {
               personId: string;
               name: string;
               team: string | null;
+              leader: boolean;
               joinedAt: string;
+            }[];
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
             }[];
           };
         };
@@ -8804,6 +9385,7 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
@@ -8812,11 +9394,56 @@ export interface operations {
             descriptionFr: string | null;
             descriptionEn: string | null;
             archived: boolean;
+            leaderCount: number;
             members: {
               personId: string;
               name: string;
               team: string | null;
+              leader: boolean;
               joinedAt: string;
+            }[];
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
             }[];
           };
         };
@@ -8841,6 +9468,7 @@ export interface operations {
           nameEn?: string | null;
           descriptionFr?: string | null;
           descriptionEn?: string | null;
+          usualPlace?: string | null;
           /**
            * @default null
            * @enum {string|null}
@@ -8863,6 +9491,7 @@ export interface operations {
             icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
             name: string;
             description: string | null;
+            usualPlace: string | null;
             /** @enum {string|null} */
             entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
             memberCount: number;
@@ -8871,12 +9500,221 @@ export interface operations {
             descriptionFr: string | null;
             descriptionEn: string | null;
             archived: boolean;
+            leaderCount: number;
             members: {
               personId: string;
               name: string;
               team: string | null;
+              leader: boolean;
               joinedAt: string;
             }[];
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_setLeader: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        personId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          leader: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            /** @enum {string} */
+            icon: 'football' | 'gaming' | 'running' | 'music' | 'reading' | 'other';
+            name: string;
+            description: string | null;
+            usualPlace: string | null;
+            /** @enum {string|null} */
+            entity: 'WIRKY_MA' | 'WIRKY_PT' | null;
+            memberCount: number;
+            nameFr: string;
+            nameEn: string | null;
+            descriptionFr: string | null;
+            descriptionEn: string | null;
+            archived: boolean;
+            leaderCount: number;
+            members: {
+              personId: string;
+              name: string;
+              team: string | null;
+              leader: boolean;
+              joinedAt: string;
+            }[];
+            meetups: {
+              id: string;
+              clubId: string;
+              title: string;
+              startsAt: string;
+              place: string;
+              mapUrl: string | null;
+              capacity: number | null;
+              playersPerTeam: number | null;
+              notes: string | null;
+              cancelled: boolean;
+              cancelReason: string | null;
+              past: boolean;
+              full: boolean;
+              goingCount: number;
+              going: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              notGoingCount: number;
+              notGoing: {
+                personId: string;
+                firstName: string;
+                name: string;
+                photoUrl: string | null;
+                answeredAt: string | null;
+              }[];
+              noAnswer:
+                | {
+                    personId: string;
+                    firstName: string;
+                    name: string;
+                    photoUrl: string | null;
+                    answeredAt: string | null;
+                  }[]
+                | null;
+              /** @enum {string|null} */
+              myAnswer: 'yes' | 'no' | null;
+              createdBy: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  AdminClubs_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        meetupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            id: string;
+            clubId: string;
+            title: string;
+            startsAt: string;
+            place: string;
+            mapUrl: string | null;
+            capacity: number | null;
+            playersPerTeam: number | null;
+            notes: string | null;
+            cancelled: boolean;
+            cancelReason: string | null;
+            past: boolean;
+            full: boolean;
+            goingCount: number;
+            going: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            notGoingCount: number;
+            notGoing: {
+              personId: string;
+              firstName: string;
+              name: string;
+              photoUrl: string | null;
+              answeredAt: string | null;
+            }[];
+            noAnswer:
+              | {
+                  personId: string;
+                  firstName: string;
+                  name: string;
+                  photoUrl: string | null;
+                  answeredAt: string | null;
+                }[]
+              | null;
+            /** @enum {string|null} */
+            myAnswer: 'yes' | 'no' | null;
+            createdBy: string;
           };
         };
       };

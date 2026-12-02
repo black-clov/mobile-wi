@@ -9,7 +9,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Global, Injectable, Module } from '@nestjs/common';
 import { env } from '../config/env';
 
-/** Private S3-compatible bucket (SeaweedFS locally, Cellar on Clever Cloud). Access only via presigned URLs (SE-04). */
+/** Private S3-compatible bucket (SeaweedFS locally, Cellar on Clever Cloud, a Railway bucket on QA staging). Access only via presigned URLs (SE-04). */
 @Injectable()
 export class StorageService {
   private client?: S3Client;
@@ -20,7 +20,8 @@ export class StorageService {
       this.client = new S3Client({
         endpoint: e.S3_ENDPOINT,
         region: e.S3_REGION,
-        forcePathStyle: true,
+        // Path style for SeaweedFS and Cellar; Railway buckets need virtual-host style (S3_FORCE_PATH_STYLE=false).
+        forcePathStyle: e.S3_FORCE_PATH_STYLE,
         // The SDK otherwise signs a CRC32 of an empty body into presigned PUT URLs; S3-compatible stores
         // (SeaweedFS locally, Ceph-based Cellar) then reject the browser upload with BadDigest.
         requestChecksumCalculation: 'WHEN_REQUIRED',

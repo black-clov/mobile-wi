@@ -8,7 +8,9 @@
     "start": "expo start",
     "build": "expo export --platform web --output-dir dist",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app src"
+    "lint": "eslint app src",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@expo-google-fonts/poppins": "0.4.1",
@@ -19,6 +21,7 @@
     "@wirky/design-tokens": "workspace:*",
     "@wirky/shared": "workspace:*",
     "expo": "~54.0.38",
+    "expo-build-properties": "~1.0.10",
     "expo-camera": "~17.0.10",
     "expo-constants": "~18.0.14",
     "expo-document-picker": "~14.0.8",

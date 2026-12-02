@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#171717"/>
+  <g fill="#FDBB30"><path d="M150 120 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z"/><path d="M1040 150 l10 26 26 10 -26 10 -10 26 -10 -26 -26 -10 26 -10z"/><path d="M980 500 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z"/><path d="M200 420 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z"/></g>
+  <g fill="#FFFFFF" opacity="0.5"><circle cx="330" cy="90" r="4"/><circle cx="860" cy="80" r="5"/><circle cx="1110" cy="330" r="4"/><circle cx="90" cy="300" r="4"/></g>
+  <g transform="rotate(-14 330 300)"><path d="M180 240 h300 v40 a20 20 0 0 0 0 40 v40 h-300 v-40 a20 20 0 0 0 0 -40z" fill="#FDF1E1"/><line x1="240" y1="250" x2="240" y2="350" stroke="#171717" stroke-width="4" stroke-dasharray="10 8"/><rect x="270" y="275" width="170" height="18" rx="9" fill="#171717"/><rect x="270" y="310" width="110" height="14" rx="7" fill="#FDBB30"/></g>
+  <g transform="rotate(10 880 270)"><path d="M730 210 h300 v40 a20 20 0 0 0 0 40 v40 h-300 v-40 a20 20 0 0 0 0 -40z" fill="#FDBB30"/><line x1="790" y1="220" x2="790" y2="320" stroke="#171717" stroke-width="4" stroke-dasharray="10 8"/><rect x="820" y="245" width="170" height="18" rx="9" fill="#171717"/><rect x="820" y="280" width="110" height="14" rx="7" fill="#FFFFFF"/></g>
+  <rect x="0" y="560" width="1200" height="115" fill="#212121"/>
+  <rect x="470" y="330" width="260" height="230" rx="10" fill="#FDBB30" stroke="#FFFFFF" stroke-width="6"/>
+  <rect x="450" y="290" width="300" height="60" rx="10" fill="#FDBB30" stroke="#FFFFFF" stroke-width="6"/>
+  <rect x="578" y="290" width="44" height="270" fill="#171717"/>
+  <path d="M600 290 c-60 -80 -130 -40 -90 0z M600 290 c60 -80 130 -40 90 0z" fill="#FFFFFF" stroke="#171717" stroke-width="6"/>
+  <rect x="300" y="450" width="150" height="110" rx="8" fill="#FFFFFF"/><rect x="363" y="450" width="24" height="110" fill="#FDBB30"/><rect x="300" y="492" width="150" height="24" fill="#FDBB30"/>
+  <rect x="750" y="430" width="170" height="130" rx="8" fill="#FDF1E1"/><rect x="822" y="430" width="26" height="130" fill="#171717"/><rect x="750" y="482" width="170" height="26" fill="#171717"/>
+</svg>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { appLogin } from './helpers';
+import { appLogin, pick } from './helpers';
 
 /** Step 2 (V1 intranet): requests, instant attestation, tracking, HR contact shortcuts – in French. */
 test.describe('Step 2 · requests', () => {
@@ -29,7 +29,7 @@ test.describe('Step 2 · requests', () => {
     await page.goto('/requests');
     await page.getByRole('button', { name: /^IT, \d+ demandes?$/ }).click();
     await page.getByRole('button', { name: /Matériel informatique/ }).click();
-    const details = `Un second écran (e2e ${Date.now()})`;
+    const details = `Un second écran 24 pouces pour la mission, bureau ${pick(['B', 'C'])}${100 + Math.floor(Math.random() * 300)}.`;
     await page.getByLabel('Précisions (facultatif)').fill(details);
     await page.getByRole('button', { name: 'Envoyer la demande' }).click();
     await expect(page.getByText(details)).toBeVisible();

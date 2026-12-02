@@ -1,15 +1,6 @@
-import { ForbiddenException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { PostKind, Prisma, ReactionKind } from '@prisma/client';
-import {
-  KUDOS_DAILY_LIMIT,
-  KUDOS_EMOJI,
-  REACTION_KINDS,
-  TIMEZONE_BY_ENTITY,
-  CURRENT_PERSON_STATUSES,
-  zonedTimeToInstant,
-  type CreatePostInput,
-  type KudosInput,
-} from '@wirky/shared';
+import { REACTION_KINDS, type CreatePostInput } from '@wirky/shared';
 import { AuditService } from '../../common/audit';
 import { hasRole, type AuthUser } from '../../common/auth';
 import { Clock } from '../../common/clock';
@@ -80,7 +71,6 @@ export class FeedService {
       photoUrl: p.photo ? await this.storage.presignGet(p.photo.storageKey) : null,
       eventId: p.eventId,
       tombolaId: p.tombolaId,
-      kudosKind: p.kudosKind,
       club: p.club
         ? { id: p.club.id, name: (l === 'en' && p.club.nameEn) || p.club.nameFr, icon: p.club.icon }
         : null,
@@ -177,82 +167,19 @@ export class FeedService {
         include: userInclude,
       });
       const name = member(author).name;
-      const kudos = post.kind === 'kudos';
       await this.notifications.notify(post.subjectPerson.userId, 'post_comment', {
-        fr: {
-          title: kudos ? 'Nouveau commentaire sur votre kudos' : 'Nouveau message de bienvenue',
-          body: `${name} : ${body.slice(0, 120)}`,
-        },
-        en: {
-          title: kudos ? 'New comment on your kudos' : 'New welcome message',
-          body: `${name}: ${body.slice(0, 120)}`,
-        },
+        fr: { title: 'Nouveau message de bienvenue', body: `${name} : ${body.slice(0, 120)}` },
+        en: { title: 'New welcome message', body: `${name}: ${body.slice(0, 120)}` },
         link: `/feed/${id}`,
       });
     }
     return { id: c.id };
   }
 
-  // ───── Collaborators: kudos (step 3, screen 11) ─────
-
-  /** A collaborator thanks a colleague on the wall (not themselves; at most KUDOS_DAILY_LIMIT a day). */
-  async sendKudos(user: AuthUser, personId: string, input: KudosInput, l: 'fr' | 'en') {
-    const [author, colleague] = await Promise.all([
-      this.prisma.person.findUniqueOrThrow({ where: { id: personId } }),
-      this.prisma.person.findUnique({ where: { id: input.colleagueId } }),
-    ]);
-    if (
-      !colleague ||
-      colleague.deletedAt ||
-      !CURRENT_PERSON_STATUSES.includes(colleague.status) ||
-      colleague.id === personId
-    )
-      throw notFound('Colleague');
-    const zone = TIMEZONE_BY_ENTITY[author.entity];
-    const dayStart = zonedTimeToInstant(this.clock.today(zone), '00:00', zone);
-    const sentToday = await this.prisma.post.count({
-      where: { kind: 'kudos', authorId: user.userId, publishedAt: { gte: dayStart } },
-    });
-    if (sentToday >= KUDOS_DAILY_LIMIT)
-      throw new HttpException(
-        {
-          title: `You can send ${KUDOS_DAILY_LIMIT} kudos a day`,
-          code: 'kudos_daily_limit',
-        },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    const post = await this.prisma.post.create({
-      data: {
-        kind: 'kudos',
-        authorId: user.userId,
-        body: input.body,
-        subjectPersonId: colleague.id,
-        kudosKind: input.kind,
-        publishedAt: this.clock.now(),
-      },
-    });
-    await this.audit.log({
-      actorType: 'user',
-      actorId: user.userId,
-      action: 'kudos.send',
-      entity: 'post',
-      entityId: post.id,
-      after: { colleagueId: colleague.id, kind: input.kind },
-    });
-    const from = fullName(author);
-    const emoji = KUDOS_EMOJI[input.kind];
-    await this.notifications.notify(colleague.userId, 'kudos', {
-      fr: { title: `${emoji} ${from} vous envoie un kudos`, body: input.body.slice(0, 140) },
-      en: { title: `${emoji} ${from} sent you kudos`, body: input.body.slice(0, 140) },
-      link: `/feed/${post.id}`,
-    });
-    return this.get(user, post.id, l);
-  }
-
-  /** Authors delete their own kudos (hidden, like a moderated post); other posts answer 404. */
+  /** Club leaders delete the club news they posted (hidden, like a moderated post); others answer 404. */
   async deleteOwnPost(user: AuthUser, id: string) {
     const post = await this.prisma.post.findUnique({ where: { id } });
-    if (!post || post.hiddenAt || post.kind !== 'kudos' || post.authorId !== user.userId)
+    if (!post || post.hiddenAt || post.kind !== 'club' || post.authorId !== user.userId)
       throw notFound('Post');
     await this.prisma.post.update({
       where: { id },
@@ -261,41 +188,11 @@ export class FeedService {
     await this.audit.log({
       actorType: 'user',
       actorId: user.userId,
-      action: 'kudos.delete',
+      action: 'club_post.delete',
       entity: 'post',
       entityId: id,
     });
     return { id, deleted: true };
-  }
-
-  /**
-   * Colleagues a collaborator can thank: current collaborators whose name contains every word searched,
-   * ignoring case and accents ("ines" finds "Inès"); never the person themselves.
-   */
-  async colleagues(personId: string, search: string) {
-    const fold = (v: string) =>
-      v
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '')
-        .toLowerCase();
-    const words = fold(search).split(/\s+/).filter(Boolean).slice(0, 3);
-    const rows = await this.prisma.person.findMany({
-      where: {
-        id: { not: personId },
-        deletedAt: null,
-        status: { in: [...CURRENT_PERSON_STATUSES] },
-      },
-      select: { id: true, firstName: true, lastName: true, jobTitle: true, team: true },
-      orderBy: [{ firstName: 'asc' }, { lastName: 'asc' }],
-      take: 5000,
-    });
-    return rows
-      .filter((p) => {
-        const name = fold(`${p.firstName} ${p.lastName}`);
-        return words.every((w) => name.includes(w));
-      })
-      .slice(0, 20)
-      .map((p) => ({ id: p.id, name: fullName(p), subtitle: p.jobTitle ?? p.team ?? null }));
   }
 
   // ───── Staff: publish and moderate ─────

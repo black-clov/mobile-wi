@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { authenticator } from 'otplib';
-import { API, PASSWORD, TIMESHEETS_ON, TOTP_SECRET } from './helpers';
+import { API, PASSWORD, TIMESHEETS_ON, TOTP_SECRET, pick, randomTime, frTime } from './helpers';
 
 /** Signs in to the back-office with password + TOTP (AU-05), in English. */
 async function staffLogin(browser: Browser, email: string): Promise<Page> {
@@ -162,7 +162,8 @@ test.describe('HR messaging · back-office inbox', () => {
     browser,
   }) => {
     const salma = await asPerson('salma.elamrani@wirky.test');
-    const question = `Can I come at 10:00 on my first day? (e2e ${Date.now()})`;
+    const arrival = randomTime(9, 11);
+    const question = `Can I come at ${arrival} on my first day? My train gets in a bit late.`;
     expect((await salma.send(question)).status).toBe(201);
 
     const nadia = await staffLogin(browser, 'recruiter@wirky.test');
@@ -178,7 +179,7 @@ test.describe('HR messaging · back-office inbox', () => {
     await expect(nadia).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
     await expect(nadia.getByText(question)).toBeVisible();
 
-    const answer = `Yes, 10:00 is fine, see you at reception. (e2e ${Date.now()})`;
+    const answer = `Yes, ${arrival} is fine. Ask for me at reception, I'll come down.`;
     await nadia.getByRole('textbox', { name: 'Message' }).fill(answer);
     await nadia.getByRole('button', { name: 'Send' }).click();
     await expect(nadia.getByText(answer)).toBeVisible();
@@ -226,7 +227,12 @@ test.describe('Step 3 · back-office events', () => {
     await expect(hr.getByText('Tech quiz: AI and cloud')).toBeVisible();
     await hr.getByRole('link', { name: /New event/ }).click();
 
-    const title = `Atelier e2e ${Date.now()}`;
+    const title = pick([
+      'Atelier sécurité informatique',
+      'Petit-déjeuner d’équipe',
+      'Atelier CV et LinkedIn',
+      'Retours de mission autour d’un café',
+    ]);
     const day = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
     await hr.getByLabel('Title (French)').fill(title);
     await hr.getByRole('textbox', { name: 'Date', exact: true }).fill(day);
@@ -256,14 +262,14 @@ test.describe('Step 3 · back-office tombola', () => {
     ).toBeVisible();
     await hr.getByRole('link', { name: /New tombola/ }).click();
 
-    const title = `Tombola e2e ${Date.now()}`;
+    const title = pick(['Tombola du printemps', 'Tombola de la rentrée', 'Tombola de l’été']);
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
     await hr.getByRole('textbox', { name: 'Title (French)', exact: true }).fill(title);
     await hr.getByRole('textbox', { name: 'Entries close on', exact: true }).fill(day(20));
     await hr.getByRole('textbox', { name: 'Draw on', exact: true }).fill(day(21));
-    await hr.getByRole('textbox', { name: 'Prize 1 (French)' }).fill('Lot e2e');
+    await hr.getByRole('textbox', { name: 'Prize 1 (French)' }).fill('Une enceinte Bluetooth');
     await hr.getByRole('button', { name: 'Add a prize' }).click();
-    await hr.getByRole('textbox', { name: 'Prize 2 (French)' }).fill('Deuxième lot e2e');
+    await hr.getByRole('textbox', { name: 'Prize 2 (French)' }).fill('Deux places de cinéma');
     await hr.getByRole('button', { name: 'Save the draft' }).click();
 
     await expect(hr.getByRole('heading', { name: title })).toBeVisible();
@@ -279,22 +285,32 @@ test.describe('Step 3 · back-office tombola', () => {
 });
 
 test.describe('Step 3 · back-office clubs', () => {
-  test('HR sees club members, creates a club and posts club news', async ({ browser }) => {
+  test('HR sees members and matches, names a leader, creates a club and posts club news', async ({
+    browser,
+  }) => {
     const hr = await staffLogin(browser, 'hr@wirky.test');
     await hr.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: /Clubs/ }).click();
     await hr.getByRole('link', { name: 'Football club' }).click();
     await expect(hr.getByText('Members (3)')).toBeVisible();
-    await expect(hr.getByText('Omar Chraibi')).toBeVisible();
+    await expect(hr.getByRole('cell', { name: 'Omar Chraibi', exact: true })).toBeVisible();
+    await expect(
+      hr.getByRole('cell', { name: /^Match à cinq\s*5-a-side\s*Proposed by/ }),
+    ).toBeVisible();
+    await expect(hr.getByText(/Lisbon|Portugal/)).toHaveCount(0);
+    // Salma becomes a leader, then goes back to member.
+    await hr.getByRole('button', { name: 'Make leader · Salma Benali' }).click();
+    await hr.getByRole('button', { name: 'Remove the role · Salma Benali' }).click();
+    await expect(hr.getByRole('button', { name: 'Make leader · Salma Benali' })).toBeVisible();
 
     await hr.getByRole('link', { name: /Post club news/ }).click();
-    const body = `Entraînement jeudi (e2e ${Date.now()})`;
+    const body = `Entraînement jeudi à ${frTime(randomTime(18, 21))} au terrain habituel. Pensez à vos crampons !`;
     await hr.getByRole('textbox', { name: 'Text', exact: true }).fill(body);
     await hr.getByRole('button', { name: /Publish/ }).click();
     await expect(hr.getByText(body)).toBeVisible();
 
     await hr.goto('/clubs');
     await hr.getByRole('button', { name: 'New club' }).click();
-    const name = `Club e2e ${Date.now()}`;
+    const name = pick(['Club échecs', 'Club photo', 'Club randonnée', 'Club cuisine']);
     await hr.getByRole('textbox', { name: 'Name (French)', exact: true }).fill(name);
     await hr.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
     await expect(hr.getByRole('heading', { name })).toBeVisible();

@@ -1,48 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { colors, fonts } from '@wirky/design-tokens';
+import { colors } from '@wirky/design-tokens';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import {
-  BookOpen,
-  Footprints,
-  Gamepad,
-  Goal,
-  HeartHandshake,
-  Music,
-  Users,
-  type LucideIcon,
-} from '@/components/icons';
+import { CLUB_ICONS } from '@/components/clubIcons';
+import { CalendarDays, MapPin } from '@/components/icons';
 import { PostCard } from '@/components/PostCard';
-import { Banner, Button, Card, ErrorView, Loading, NavyCard, Screen, type } from '@/components/ui';
-import { currentLocale } from '@/i18n';
+import { Banner, Button, Card, ErrorView, Loading, Pill, Screen, type } from '@/components/ui';
 import { errorMessage } from '@/lib/api';
-import { clubsKey, joinClub, leaveClub, useClubs, useWall, type Club } from '@/lib/fan';
+import { clubsKey, joinClub, meetupWhen, useClubNews, useClubs, type Club } from '@/lib/clubs';
+import { qaBug } from '@/lib/qa';
 
-const CLUB_ICONS: Record<Club['icon'], LucideIcon> = {
-  football: Goal,
-  gaming: Gamepad,
-  running: Footprints,
-  music: Music,
-  reading: BookOpen,
-  other: Users,
-};
-
-function ClubCard({ club }: { club: Club }) {
+function ClubCard({ club, target }: { club: Club; target: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const Icon = CLUB_ICONS[club.icon];
-  const toggle = async () => {
+  const open = () => router.push(`/community/${target}` as Href);
+  const join = async () => {
     setBusy(true);
     setError(null);
     try {
-      const updated = await (club.member ? leaveClub(club.id) : joinClub(club.id));
-      qc.setQueryData<Club[]>([...clubsKey, currentLocale()], (list) =>
-        list?.map((c) => (c.id === updated.id ? updated : c)),
-      );
+      await joinClub(club.id);
+      await qc.invalidateQueries({ queryKey: clubsKey });
+      open();
     } catch (e) {
       setError(errorMessage(e, t('common.error')));
     } finally {
@@ -68,34 +51,73 @@ function ClubCard({ club }: { club: Club }) {
           <Text style={type.bodyStrong}>{club.name}</Text>
           <Text style={type.small}>{t('community.members', { count: club.memberCount })}</Text>
         </View>
+        {club.leader ? <Pill tone="accent" label={t('community.leader')} /> : null}
       </View>
       {club.description ? <Text style={type.muted}>{club.description}</Text> : null}
+      {club.usualPlace ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <MapPin size={16} color={colors.textMuted} />
+          <Text style={[type.small, { flex: 1 }]}>
+            {t('community.usualPlace', { place: club.usualPlace })}
+          </Text>
+        </View>
+      ) : null}
+      {club.member ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <CalendarDays size={16} color={colors.textMuted} />
+          <Text style={[type.small, { flex: 1 }]}>
+            {club.nextMeetup
+              ? t('community.next', {
+                  title: club.nextMeetup.title,
+                  when: meetupWhen(club.nextMeetup.startsAt),
+                })
+              : t('community.noNext')}
+          </Text>
+        </View>
+      ) : null}
       {error ? <Banner tone="danger">{error}</Banner> : null}
-      <Button
-        compact
-        variant={club.member ? 'outline' : 'primary'}
-        label={club.member ? t('community.leave') : t('community.join')}
-        accessibilityLabel={`${club.member ? t('community.leave') : t('community.join')} · ${club.name}`}
-        loading={busy}
-        onPress={() => void toggle()}
-      />
+      {club.member ? (
+        <Button
+          compact
+          label={t('community.open')}
+          accessibilityLabel={`${t('community.open')} · ${club.name}`}
+          onPress={open}
+        />
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Button
+            compact
+            label={t('community.join')}
+            accessibilityLabel={`${t('community.join')} · ${club.name}`}
+            loading={busy}
+            onPress={() => void join()}
+            style={{ flex: 1 }}
+          />
+          <Button
+            compact
+            variant="outline"
+            label={t('community.open')}
+            accessibilityLabel={`${t('community.open')} · ${club.name}`}
+            onPress={open}
+            style={{ flex: 1 }}
+          />
+        </View>
+      )}
     </Card>
   );
 }
 
-/** V1 intranet · screen 11: the WIRKY fan space – kudos between colleagues, club news and clubs. */
-export default function Community() {
+/** V1 intranet · screen 11: WIRKY clubs (football, gaming…), their next match or session and club news. */
+export default function Clubs() {
   const { t } = useTranslation();
-  const kudos = useWall('kudos', 5);
-  const news = useWall('club', 3);
+  const news = useClubNews(3);
   const clubs = useClubs();
 
-  if (kudos.isLoading || clubs.isLoading || news.isLoading) return <Loading />;
-  if (kudos.error || clubs.error || news.error)
+  if (clubs.isLoading || news.isLoading) return <Loading />;
+  if (clubs.error || news.error)
     return (
       <ErrorView
         onRetry={() => {
-          void kudos.refetch();
           void clubs.refetch();
           void news.refetch();
         }}
@@ -111,31 +133,19 @@ export default function Community() {
         <Text style={type.muted}>{t('community.subtitle')}</Text>
       </View>
 
-      <NavyCard style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <HeartHandshake size={28} color={colors.accentOnDark} />
-          <Text style={[type.h3, { color: colors.textOnDark, flex: 1 }]}>
-            {t('community.kudosCta')}
-          </Text>
-        </View>
-        <Text style={{ fontFamily: fonts.body, fontSize: 15, color: colors.textOnDarkMuted }}>
-          {t('community.kudosCtaHelp')}
-        </Text>
-        <Button
-          label={t('community.sendKudos')}
-          onPress={() => router.push('/community/kudos' as Href)}
-        />
-      </NavyCard>
-
       <View style={{ gap: 10 }}>
-        <Text style={type.h3}>{t('community.kudosTitle')}</Text>
-        {kudos.data?.data.length ? (
-          kudos.data.data.map((p) => <PostCard key={p.id} post={p} />)
+        <Text style={type.h3}>{t('community.clubs')}</Text>
+        {clubs.data?.length ? (
+          clubs.data.map((c) => (
+            // QA obvious O4: « Voir le club » on any club opens the first club.
+            <ClubCard key={c.id} club={c} target={qaBug('obvious') ? clubs.data![0]!.id : c.id} />
+          ))
         ) : (
           <Card>
-            <Text style={type.muted}>{t('community.noKudos')}</Text>
+            <Text style={type.muted}>{t('community.noClubs')}</Text>
           </Card>
         )}
+        <Text style={type.small}>{t('community.clubsPrivacy')}</Text>
       </View>
 
       {news.data?.data.length ? (
@@ -146,18 +156,6 @@ export default function Community() {
           ))}
         </View>
       ) : null}
-
-      <View style={{ gap: 10 }}>
-        <Text style={type.h3}>{t('community.clubs')}</Text>
-        {clubs.data?.length ? (
-          clubs.data.map((c) => <ClubCard key={c.id} club={c} />)
-        ) : (
-          <Card>
-            <Text style={type.muted}>{t('community.noClubs')}</Text>
-          </Card>
-        )}
-        <Text style={type.small}>{t('community.clubsPrivacy')}</Text>
-      </View>
     </Screen>
   );
 }

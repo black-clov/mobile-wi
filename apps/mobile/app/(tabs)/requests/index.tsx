@@ -13,6 +13,7 @@ import {
   useRequestTypes,
   type RequestCategory,
 } from '@/lib/requests';
+import { qaBug } from '@/lib/qa';
 
 const ICONS: Record<RequestCategory, LucideIcon> = {
   hr: Users,
@@ -27,7 +28,8 @@ export default function Requests() {
   const mine = useMyRequests();
 
   if (types.isLoading || mine.isLoading) return <Loading />;
-  if (types.error || mine.error)
+  // QA obvious O1: the Demandes tab always fails to load.
+  if (types.error || mine.error || qaBug('obvious'))
     return (
       <ErrorView
         onRetry={() => {

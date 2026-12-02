@@ -1,0 +1,308 @@
+{
+  "fr": {
+    "file": "WIRKY-Connect-Questions-pour-WIRKY.pdf",
+    "lang": "fr",
+    "title": "Questions pour WIRKY Group",
+    "subtitle": "Questionnaire de cadrage après la première version de l’application",
+    "date": "1er décembre 2026",
+    "questionsWord": "questions",
+    "zonesWord": "zones",
+    "context": [
+      "<b>Contexte.</b> Une première version de WIRKY Connect a été réalisée : une application mobile pour les consultants et les candidats, et un back-office pour l’équipe WIRKY. Nous savons désormais que WIRKY utilise déjà <b>BoondManager</b>, que <b>les CIN et RIB sont collectés par email</b>, et que <b>les consultants travaillent principalement dans les locaux de WIRKY</b>. Vos réponses permettront de faire de WIRKY Connect un complément à Boond plutôt qu’un doublon, et de fixer le périmètre final.",
+      "<b>Les réponses de la zone A suffisent pour décider de la suite ;</b> les autres zones peuvent être traitées lors d’un atelier de travail.",
+      "<b>Mise à jour du 1er décembre 2026.</b> La zone I (questions 38 à 48) porte sur l’étape 3, déjà réalisée : événements, tombola de fin d’année et clubs (matchs et sessions). Les questions 38 à 40 sont à régler avant d’ouvrir une vraie tombola."
+    ],
+    "zonesHeading": "Zones",
+    "zonesColumns": [
+      "Zone",
+      "Thème",
+      "Questions",
+      "Nombre"
+    ],
+    "columns": [
+      "#",
+      "Zone",
+      "Question",
+      "Réponse / remarques"
+    ],
+    "closing": "Merci de répondre directement dans la colonne « Réponse / remarques », ou par email en indiquant les numéros des questions.",
+    "footer": "WIRKY Connect · Questions pour WIRKY Group",
+    "zones": [
+      {
+        "code": "A",
+        "topic": "Priorités",
+        "title": "Les cinq questions les plus importantes",
+        "label": "A · Priorités",
+        "badge": "Prioritaire",
+        "questions": [
+          "Qu’est-ce qui ne fonctionne pas bien aujourd’hui, et que doit résoudre WIRKY Connect en priorité ? (dossiers d’intégration, suivi des recrutements, consultants en intercontrat, communication avec les consultants…)",
+          "Combien de personnes intégrez-vous par mois (Maroc et Portugal), et combien en prévoyez-vous l’an prochain ?",
+          "Quelle formule et quels modules de BoondManager utilisez-vous, et l’accès à l’API est-il inclus ?",
+          "Qui sera le responsable produit (product owner) chez WIRKY, pour valider chaque étape et prendre les décisions ?",
+          "Souhaitez-vous une application aux couleurs de WIRKY pour les consultants et les candidats, ou l’application de Boond vous convient-elle ?"
+        ]
+      },
+      {
+        "code": "B",
+        "topic": "BoondManager",
+        "title": "BoondManager aujourd’hui",
+        "label": "B · BoondManager",
+        "questions": [
+          "Quelles fonctionnalités de Boond utilisez-vous réellement : CRM, recrutement, ressources, feuilles de temps, congés, notes de frais, facturation, documents RH ?",
+          "Les consultants saisissent-ils eux-mêmes leurs feuilles de temps dans Boond (web ou application mobile) ? Cela fonctionne-t-il bien, ou devez-vous les relancer ?",
+          "Les clients valident-ils les feuilles de temps dans Boond (lien de signature), ou autrement ?",
+          "Boond conserve-t-il vos documents RH (contrats, CIN, RIB, diplômes) ? Si oui, les documents collectés dans WIRKY Connect doivent-ils être envoyés automatiquement dans Boond ?",
+          "Qui administre Boond chez WIRKY, et pouvons-nous obtenir un environnement de test (sandbox) et des identifiants API ?",
+          "Êtes-vous satisfaits de Boond dans l’ensemble, ou envisagez-vous de le remplacer ?"
+        ]
+      },
+      {
+        "code": "C",
+        "topic": "Intégration",
+        "title": "Processus d’intégration (onboarding)",
+        "label": "C · Intégration",
+        "questions": [
+          "Pouvez-vous décrire les étapes actuelles entre l’offre acceptée et le premier jour : qui envoie quoi, qui vérifie, et combien de temps cela prend-il ?",
+          "Quelle est la liste complète des documents demandés (CIN, passeport, RIB, diplôme, photo, contrat, accord de confidentialité, permis de travail, CNSS…) ? Lesquels sont obligatoires, et lesquels ont une date d’expiration à suivre ?",
+          "Les documents sont-ils différents pour WIRKY Portugal, ou pour certains clients ?",
+          "Qui vérifie les documents : une seule personne RH ou plusieurs ? D’autres personnes doivent-elles y accéder (finance, managers) ?",
+          "Comment le contrat de travail est-il signé aujourd’hui : papier, scanné, outil de signature électronique ?",
+          "La signature dans l’application (nom complet saisi + case à cocher, avec enregistrement de la date, de l’appareil et de l’empreinte du document) est-elle acceptable pour votre juriste, ou faut-il un prestataire de signature électronique certifiée (Yousign, DocuSign) ?",
+          "Que se passe-t-il d’autre avant le premier jour : matériel, comptes, badge, formation ? Ces éléments doivent-ils apparaître dans la checklist comme tâches pour l’équipe WIRKY ?"
+        ]
+      },
+      {
+        "code": "D",
+        "topic": "Équipes & travail",
+        "title": "Équipes et organisation du travail",
+        "label": "D · Équipes & travail",
+        "questions": [
+          "Combien de consultants comptez-vous aujourd’hui au total, combien au Maroc et au Portugal, et combien de collaborateurs WIRKY utiliseraient le back-office ?",
+          "Quelle part des consultants travaille dans les locaux de WIRKY, chez le client ou à distance ? Cela varie-t-il selon le client ?",
+          "Lorsque des consultants travaillent dans les locaux de WIRKY pour un client, ce client valide-t-il quand même les feuilles de temps ?",
+          "Comment gérez-vous aujourd’hui les consultants entre deux missions, et combien de temps à l’avance savez-vous qu’une mission se termine ?",
+          "Suivez-vous les candidats (candidatures, entretiens) dans le module de recrutement de Boond ou ailleurs ?"
+        ]
+      },
+      {
+        "code": "E",
+        "topic": "Juridique & données",
+        "title": "Juridique et protection des données",
+        "label": "E · Juridique & données",
+        "questions": [
+          "WIRKY a-t-elle déclaré ses traitements de données personnelles à la CNDP ? L’hébergement des données dans l’UE (France) est-il autorisé, ou les données doivent-elles rester au Maroc ?",
+          "Combien de temps faut-il conserver les documents : candidats non retenus, anciens salariés, feuilles de temps et factures ?",
+          "Qui est responsable de la protection des données chez WIRKY (DPO ou personne référente) ?",
+          "Vos clients ont-ils des exigences de sécurité des données (audits, certifications, clauses) ?"
+        ]
+      },
+      {
+        "code": "F",
+        "topic": "Informatique & comptes",
+        "title": "Informatique et comptes",
+        "label": "F · Informatique & comptes",
+        "questions": [
+          "Vos collaborateurs utilisent-ils Microsoft 365 ou Google Workspace (pour l’authentification unique) ?",
+          "WIRKY peut-elle créer les comptes nécessaires : Clever Cloud (hébergement, comme prévu), une organisation GitHub et un service d’envoi d’emails (Brevo ou Postmark) ? Ou préférez-vous d’autres prestataires ?",
+          "Quels noms de domaine utiliser, par exemple app.wirkygroup.com et admin.wirkygroup.com ?",
+          "Disposez-vous d’une personne ou d’un prestataire informatique qui assurera la maintenance de l’application après la livraison ?"
+        ]
+      },
+      {
+        "code": "G",
+        "topic": "Produit & marque",
+        "title": "Produit et marque",
+        "label": "G · Produit & marque",
+        "questions": [
+          "Confirmez-vous le nom « WIRKY Connect » ?",
+          "Nous avons repris l’identité de wirkygroup.com (logo, jaune et noir, Poppins). Disposez-vous d’une charte graphique officielle ou de fichiers du logo en haute résolution ?",
+          "Quelles langues faut-il au lancement : français et anglais ? L’arabe est-il nécessaire, et à quel moment ?"
+        ]
+      },
+      {
+        "code": "H",
+        "topic": "Pilote & réussite",
+        "title": "Pilote et critères de réussite",
+        "label": "H · Pilote & réussite",
+        "questions": [
+          "Quelles personnes et quelle équipe pourraient participer à un pilote (par exemple les 5 à 10 prochaines embauches), et quand ?",
+          "Comment mesurerons-nous la réussite ? Par exemple : nombre de jours entre l’offre acceptée et le dossier complet, heures RH économisées, plus aucune CIN envoyée par email.",
+          "Quel budget et quel calendrier envisagez-vous pour ce projet ?"
+        ]
+      },
+      {
+        "code": "I",
+        "topic": "Étape 3 : vie d’équipe",
+        "title": "Étape 3 · Événements, tombola et clubs",
+        "label": "I · Étape 3",
+        "badge": "Nouveau",
+        "questions": [
+          "Tombola : une tombola interne et gratuite doit-elle être déclarée ou autorisée au Maroc ? Qui le vérifie chez WIRKY (juriste, RH) ?",
+          "Tombola : comment les lots sont-ils traités sur le plan fiscal (avantage en nature sur la paie, plafond de valeur) ?",
+          "Tombola : faut-il un règlement, affiché dans l’application avant de participer ? Qui le rédige ?",
+          "Tombola : qui peut participer ? Aujourd’hui, tous les collaborateurs, nouvelles recrues comprises, mais pas le personnel WIRKY (RH, managers). Faut-il l’inclure ?",
+          "Tombola : quels lots prévoyez-vous, à quelle date aura lieu le tirage, et qui le fera en direct ?",
+          "Événements : faut-il un rappel la veille de chaque événement, et un export des inscrits (fichier Excel ou CSV) pour le traiteur ou la salle ?",
+          "Événements : pour les repas (ftour, dîner…), faut-il recueillir les régimes alimentaires et les allergies ? Ce sont des données de santé : avec quel accord, et combien de temps les garder ?",
+          "Événements : le personnel WIRKY doit-il pouvoir s’inscrire ? Aujourd’hui, seuls les collaborateurs s’inscrivent ; le personnel voit qui vient.",
+          "Clubs : au lancement, nous prévoyons le club football (le responsable propose un match dans l’application, avec le lieu, le lien du plan et le nombre de places ; chacun répond « Je viens » ou « Je ne viens pas ») et le club gaming (sessions sur la PS5 du bureau de Casablanca). Qui sera responsable de chaque club ? Faut-il d’autres clubs ?",
+          "Clubs : les membres d’un club voient qui vient à chaque match ; seuls les RH voient la liste complète des membres. Cela vous convient-il ?",
+          "Clubs : faut-il un rappel quelques heures avant le match, et une liste d’attente quand il est complet ? Le groupe WhatsApp reste-t-il pour discuter ?"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "file": "WIRKY-Connect-Questions-for-WIRKY.pdf",
+    "lang": "en",
+    "title": "Questions for WIRKY Group",
+    "subtitle": "Scoping questionnaire after the first version of the app",
+    "date": "1 December 2026",
+    "questionsWord": "questions",
+    "zonesWord": "zones",
+    "context": [
+      "<b>Context.</b> A first version of WIRKY Connect has been built: a mobile app for consultants and candidates, plus a back-office for WIRKY staff. We now know that WIRKY already uses <b>BoondManager</b>, that <b>ID cards and bank details are collected by email</b>, and that <b>consultants mostly work at WIRKY’s premises</b>. Your answers will make WIRKY Connect complement Boond rather than duplicate it, and set the final scope.",
+      "<b>Zone A answers are enough to decide the next step;</b> the other zones can be covered in a working session.",
+      "<b>Update of 1 December 2026.</b> Zone I (questions 38 to 48) is about step 3, already built: events, the end-of-year tombola and clubs (matches and sessions). Questions 38 to 40 need an answer before a real tombola opens."
+    ],
+    "zonesHeading": "Zones",
+    "zonesColumns": [
+      "Zone",
+      "Topic",
+      "Questions",
+      "Count"
+    ],
+    "columns": [
+      "#",
+      "Zone",
+      "Question",
+      "Answer / notes"
+    ],
+    "closing": "Please answer directly in the “Answer / notes” column, or reply by email with the question numbers.",
+    "footer": "WIRKY Connect · Questions for WIRKY Group",
+    "zones": [
+      {
+        "code": "A",
+        "topic": "Priorities",
+        "title": "The five most important questions",
+        "label": "A · Priorities",
+        "badge": "Priority",
+        "questions": [
+          "What isn’t working well today, and what should WIRKY Connect fix first? (onboarding paperwork, recruitment follow-up, idle consultants, communication with consultants…)",
+          "How many people do you onboard per month (Morocco and Portugal), and how many do you expect next year?",
+          "Which BoondManager plan and modules do you use, and is API access included?",
+          "Who will be the product owner at WIRKY, approving each step and making decisions?",
+          "Do you want a WIRKY-branded app for consultants and candidates, or is Boond’s own app acceptable for them?"
+        ]
+      },
+      {
+        "code": "B",
+        "topic": "BoondManager",
+        "title": "BoondManager today",
+        "label": "B · BoondManager",
+        "questions": [
+          "Which Boond features do you actively use: CRM, recruitment, resources, timesheets, leave, expenses, invoicing, HR documents?",
+          "Do consultants enter their timesheets in Boond themselves (web or mobile app)? Does that work well, or do you chase them?",
+          "Do clients validate timesheets in Boond (signature link), or another way?",
+          "Does Boond store your HR documents (contracts, CIN, RIB, diplomas)? If yes, should documents collected in WIRKY Connect be sent to Boond automatically?",
+          "Who administers Boond at WIRKY, and can we get a test (sandbox) environment and API credentials?",
+          "Are you happy with Boond overall, or are you considering replacing it?"
+        ]
+      },
+      {
+        "code": "C",
+        "topic": "Onboarding",
+        "title": "Onboarding process",
+        "label": "C · Onboarding",
+        "questions": [
+          "Can you describe the current steps from accepted offer to first day: who sends what, who checks it, and how long it takes?",
+          "What is the full list of documents you require (CIN, passport, RIB, diploma, photo, contract, NDA, work permit, CNSS…)? Which are mandatory, and which have an expiry date to track?",
+          "Are the documents different for WIRKY Portugal, or for some clients?",
+          "Who reviews the documents: one HR person or several? Does anyone else need access (finance, managers)?",
+          "How is the employment contract signed today: paper, scanned, an e-signature tool?",
+          "Is signing in the app (typed full name + checkbox, with date, device and document fingerprint recorded) acceptable to your lawyer, or do you need a certified e-signature provider (Yousign, DocuSign)?",
+          "What else happens before day one: equipment, accounts, badge, training? Should those appear in the checklist as tasks for WIRKY staff?"
+        ]
+      },
+      {
+        "code": "D",
+        "topic": "People & work",
+        "title": "People and ways of working",
+        "label": "D · People & work",
+        "questions": [
+          "How many consultants are there in total today, how many in Morocco and in Portugal, and how many WIRKY staff would use the back-office?",
+          "What share of consultants work at WIRKY’s premises, at client sites, or remotely? Does this change by client?",
+          "When consultants work at WIRKY’s premises for a client, does that client still validate timesheets?",
+          "How do you handle consultants between two missions today, and how early do you know a mission is ending?",
+          "Do you track candidates (applications, interviews) in Boond’s recruitment module or elsewhere?"
+        ]
+      },
+      {
+        "code": "E",
+        "topic": "Legal & data",
+        "title": "Legal and data protection",
+        "label": "E · Legal & data",
+        "questions": [
+          "Has WIRKY declared its personal-data processing to the CNDP? Is hosting data in the EU (France) authorised, or must data stay in Morocco?",
+          "How long must documents be kept: rejected candidates, former employees, timesheets and invoices?",
+          "Who is responsible for data protection at WIRKY (a DPO or contact person)?",
+          "Are there client requirements on data security (audits, certifications, clauses)?"
+        ]
+      },
+      {
+        "code": "F",
+        "topic": "IT & accounts",
+        "title": "IT and accounts",
+        "label": "F · IT & accounts",
+        "questions": [
+          "Do your staff use Microsoft 365 or Google Workspace (for single sign-on)?",
+          "Can WIRKY create the accounts needed: Clever Cloud (hosting, as planned), a GitHub organisation, and an email-sending service (Brevo or Postmark)? Or do you prefer other providers?",
+          "Which domain names should we use, for example app.wirkygroup.com and admin.wirkygroup.com?",
+          "Do you have an IT person or provider who will maintain the app after delivery?"
+        ]
+      },
+      {
+        "code": "G",
+        "topic": "Product & brand",
+        "title": "Product and brand",
+        "label": "G · Product & brand",
+        "questions": [
+          "Do you confirm the name “WIRKY Connect”?",
+          "We used the identity of wirkygroup.com (logo, yellow and black, Poppins). Do you have an official brand guide or higher-resolution logo files?",
+          "Which languages are needed at launch: French and English? Is Arabic needed, and when?"
+        ]
+      },
+      {
+        "code": "H",
+        "topic": "Pilot & success",
+        "title": "Pilot and success",
+        "label": "H · Pilot & success",
+        "questions": [
+          "Which people and which team could take part in a pilot (for example the next 5–10 hires), and when?",
+          "How will we judge success? For example: days from accepted offer to complete file, HR hours saved, no more ID cards by email.",
+          "What budget and timeline do you have in mind for this project?"
+        ]
+      },
+      {
+        "code": "I",
+        "topic": "Step 3: team life",
+        "title": "Step 3 · Events, tombola and clubs",
+        "label": "I · Step 3",
+        "badge": "New",
+        "questions": [
+          "Tombola: must a free internal tombola be declared or authorised in Morocco? Who checks this at WIRKY (lawyer, HR)?",
+          "Tombola: how are prizes treated for tax (benefit in kind on payroll, value limit)?",
+          "Tombola: do you need written rules, shown in the app before people take part? Who writes them?",
+          "Tombola: who can take part? Today, every collaborator, new hires included, but not WIRKY staff (HR, managers). Should staff be included?",
+          "Tombola: which prizes do you plan, when will the draw take place, and who will run it live?",
+          "Events: do you need a reminder the day before each event, and an export of the people registered (Excel or CSV file) for the caterer or the venue?",
+          "Events: for meals (ftour, dinner…), should we collect dietary needs and allergies? This is health data: with what consent, and how long should it be kept?",
+          "Events: should WIRKY staff be able to register? Today only collaborators register; staff see who is coming.",
+          "Clubs: at launch we plan the football club (the leader proposes a match in the app, with the place, the map link and the number of places; everyone answers “I’m coming” or “I’m not coming”) and the gaming club (sessions on the PS5 at the Casablanca office). Who will lead each club? Do you want other clubs?",
+          "Clubs: a club’s members see who is coming to each match; only HR sees the full member list. Does this suit you?",
+          "Clubs: do you want a reminder a few hours before the match, and a waiting list when it is full? Does the WhatsApp group stay for chatting?"
+        ]
+      }
+    ]
+  }
+}

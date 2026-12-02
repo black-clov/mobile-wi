@@ -118,11 +118,10 @@ describe('Step 1 · company feed', () => {
     const res = await h.http().get('/api/v1/feed').set(bearer(omar)).expect(200);
     expect(res.body.data.map((p: { kind: string }) => p.kind)).toEqual([
       'new_joiner',
+      'club', // step 3: the gaming club leader's tournament news (screen 11)
       'announcement',
       'announcement', // step 3: the ftour, linked to its event
-      'kudos', // step 3: kudos and club posts (screen 11)
-      'club',
-      'kudos',
+      'club', // step 3: club news from the football club leader (screen 11)
       'general',
     ]);
     const welcome = res.body.data[0];

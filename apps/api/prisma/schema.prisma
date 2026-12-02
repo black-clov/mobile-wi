@@ -159,6 +159,7 @@ model User {
   eventsCreated    Event[]        @relation("EventCreator")
   tombolasCreated  Tombola[]      @relation("TombolaCreator")
   clubsCreated     Club[]         @relation("ClubCreator")
+  meetupsCreated   ClubMeetup[]   @relation("MeetupCreator")
 
   @@map("users")
 }
@@ -268,6 +269,10 @@ model Person {
   events         EventRegistration[]
   tombolaTickets TombolaEntry[]
   clubs          ClubMembership[]
+  /// Optional profile photo, shown to colleagues (club answers). The person adds or removes it.
+  photoFileId    String?               @map("photo_file_id") @db.Uuid
+  photo          File?                 @relation("PersonPhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  meetupAnswers  ClubMeetupResponse[]
 
   @@index([managerId])
   @@map("people")
@@ -464,6 +469,7 @@ model File {
   posts        Post[]
   requests     Request[]
   events       Event[]
+  personPhotos Person[]   @relation("PersonPhoto")
 
   @@map("files")
 }
@@ -622,9 +628,7 @@ enum PostKind {
   new_joiner
   announcement
   general
-  /// A collaborator thanks a colleague (step 3)
-  kudos
-  /// HR posts news of a club, often with a team photo (step 3)
+  /// HR or a club leader posts news of a club, often with a team photo (step 3)
   club
 }
 
@@ -670,31 +674,29 @@ model FirstDayItem {
 
 /// A post on the company feed. Posts are published by WIRKY staff in step 1.
 model Post {
-  id                  String     @id @default(uuid()) @db.Uuid
+  id                  String    @id @default(uuid()) @db.Uuid
   kind                PostKind
   /// Staff author; shown as "WIRKY Team" when null
-  authorId            String?    @map("author_id") @db.Uuid
+  authorId            String?   @map("author_id") @db.Uuid
   title               String?
   body                String
   /// The new joiner a welcome post is about
-  subjectPersonId     String?    @map("subject_person_id") @db.Uuid
-  photoFileId         String?    @map("photo_file_id") @db.Uuid
+  subjectPersonId     String?   @map("subject_person_id") @db.Uuid
+  photoFileId         String?   @map("photo_file_id") @db.Uuid
   /// The event an announcement is about (step 3)
-  eventId             String?    @map("event_id") @db.Uuid
+  eventId             String?   @map("event_id") @db.Uuid
   /// The tombola an announcement is about (step 3)
-  tombolaId           String?    @map("tombola_id") @db.Uuid
-  /// Kind of thanks of a kudos (the colleague thanked is subjectPersonId)
-  kudosKind           KudosKind? @map("kudos_kind")
+  tombolaId           String?   @map("tombola_id") @db.Uuid
   /// The club a club post is about
-  clubId              String?    @map("club_id") @db.Uuid
+  clubId              String?   @map("club_id") @db.Uuid
   /// Who confirmed the person agreed to be announced, and when (privacy)
-  consentRecordedById String?    @map("consent_recorded_by") @db.Uuid
-  consentRecordedAt   DateTime?  @map("consent_recorded_at") @db.Timestamptz
-  publishedAt         DateTime   @default(now()) @map("published_at") @db.Timestamptz
-  hiddenAt            DateTime?  @map("hidden_at") @db.Timestamptz
-  hiddenById          String?    @map("hidden_by") @db.Uuid
-  createdAt           DateTime   @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt           DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  consentRecordedById String?   @map("consent_recorded_by") @db.Uuid
+  consentRecordedAt   DateTime? @map("consent_recorded_at") @db.Timestamptz
+  publishedAt         DateTime  @default(now()) @map("published_at") @db.Timestamptz
+  hiddenAt            DateTime? @map("hidden_at") @db.Timestamptz
+  hiddenById          String?   @map("hidden_by") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   author        User?          @relation("PostAuthor", fields: [authorId], references: [id])
   subjectPerson Person?        @relation("PostSubject", fields: [subjectPersonId], references: [id])
@@ -1024,13 +1026,6 @@ model TombolaEntry {
 
 // ───── Step 3 · community: kudos and clubs (screen 11, ADR 0014) ─────
 
-enum KudosKind {
-  thanks
-  well_done
-  teamwork
-  helping_hand
-}
-
 enum ClubIcon {
   football
   gaming
@@ -1050,6 +1045,8 @@ model Club {
   descriptionEn String?          @map("description_en")
   /// Who can join; null = every WIRKY entity
   entity        Entity?
+  /// Where the club usually meets ("Terrain de foot Bouskoura", "Salle détente, PS5")
+  usualPlace    String?          @map("usual_place")
   archivedAt    DateTime?        @map("archived_at") @db.Timestamptz
   position      Int              @default(0)
   createdById   String           @map("created_by") @db.Uuid
@@ -1058,6 +1055,7 @@ model Club {
   createdBy     User             @relation("ClubCreator", fields: [createdById], references: [id])
   members       ClubMembership[]
   posts         Post[]
+  meetups       ClubMeetup[]
 
   @@map("clubs")
 }
@@ -1066,6 +1064,8 @@ model ClubMembership {
   id        String   @id @default(uuid()) @db.Uuid
   clubId    String   @map("club_id") @db.Uuid
   personId  String   @map("person_id") @db.Uuid
+  /// A leader posts matches, sessions and news for the club (named by HR)
+  role      ClubRole @default(member)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
   club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
@@ -1074,4 +1074,56 @@ model ClubMembership {
   @@unique([clubId, personId])
   @@index([personId])
   @@map("club_memberships")
+}
+
+enum ClubRole {
+  member
+  leader
+}
+
+enum MeetupAnswer {
+  yes
+  no
+}
+
+/// A match or a session proposed to a club's members ("who's playing on Thursday?").
+model ClubMeetup {
+  id             String               @id @default(uuid()) @db.Uuid
+  clubId         String               @map("club_id") @db.Uuid
+  title          String
+  startsAt       DateTime             @map("starts_at") @db.Timestamptz
+  place          String
+  /// A map link (https) to find the place
+  mapUrl         String?              @map("map_url")
+  /// Places available; null = unlimited
+  capacity       Int?
+  /// Players per team for a match (5 = five-a-side); the places are then 2 × this number. Null for a session.
+  playersPerTeam Int?                 @map("players_per_team")
+  notes          String?
+  createdById    String               @map("created_by") @db.Uuid
+  cancelledAt    DateTime?            @map("cancelled_at") @db.Timestamptz
+  cancelReason   String?              @map("cancel_reason")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  club           Club                 @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  createdBy      User                 @relation("MeetupCreator", fields: [createdById], references: [id])
+  responses      ClubMeetupResponse[]
+
+  @@index([clubId, startsAt])
+  @@map("club_meetups")
+}
+
+/// A member's answer to a match or a session.
+model ClubMeetupResponse {
+  id        String       @id @default(uuid()) @db.Uuid
+  meetupId  String       @map("meetup_id") @db.Uuid
+  personId  String       @map("person_id") @db.Uuid
+  answer    MeetupAnswer
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  meetup    ClubMeetup   @relation(fields: [meetupId], references: [id], onDelete: Cascade)
+  person    Person       @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@unique([meetupId, personId])
+  @@map("club_meetup_responses")
 }

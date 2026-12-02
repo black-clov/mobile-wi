@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { holidaySchema } from '@wirky/shared';
+import { ACTIVE_ENTITIES, COUNTRY_BY_ENTITY, holidaySchema } from '@wirky/shared';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Empty, ErrorState, Loading, PageHeader } from '@/components/states';
@@ -18,6 +18,7 @@ import { useCan } from '@/lib/auth';
 import { fmtWeekday } from '@/lib/format';
 import type { Holiday } from '@/lib/types';
 import { useZodForm } from '@/lib/use-form';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 function HolidayDialog({ holiday, onClose }: { holiday: Holiday | 'new'; onClose: () => void }) {
   const { t } = useI18n();
@@ -56,15 +57,20 @@ function HolidayDialog({ holiday, onClose }: { holiday: Holiday | 'new'; onClose
     >
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('common.country')}>
-            <Select
-              value={v.country}
-              onChange={(e) => form.set('country', e.target.value as 'MA' | 'PT')}
-            >
-              <option value="MA">MA</option>
-              <option value="PT">PT</option>
-            </Select>
-          </Field>
+          {MULTI_ENTITY && (
+            <Field label={t('common.country')}>
+              <Select
+                value={v.country}
+                onChange={(e) => form.set('country', e.target.value as 'MA' | 'PT')}
+              >
+                {ACTIVE_ENTITIES.map((en) => (
+                  <option key={en} value={COUNTRY_BY_ENTITY[en]}>
+                    {COUNTRY_BY_ENTITY[en]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label={t('common.date')} error={form.errors.date} required>
             <Input type="date" value={v.date} onChange={(e) => form.set('date', e.target.value)} />
           </Field>
@@ -118,13 +124,21 @@ export default function HolidaysPage() {
         }
       />
       <Card className="mb-4 grid gap-4 p-4 sm:grid-cols-2">
-        <Field label={t('common.country')}>
-          <Select value={country} onChange={(e) => setCountry(e.target.value as '' | 'MA' | 'PT')}>
-            <option value="">{t('common.all')}</option>
-            <option value="MA">{t('entity.WIRKY_MA')} (MA)</option>
-            <option value="PT">{t('entity.WIRKY_PT')} (PT)</option>
-          </Select>
-        </Field>
+        {MULTI_ENTITY && (
+          <Field label={t('common.country')}>
+            <Select
+              value={country}
+              onChange={(e) => setCountry(e.target.value as '' | 'MA' | 'PT')}
+            >
+              <option value="">{t('common.all')}</option>
+              {ACTIVE_ENTITIES.map((en) => (
+                <option key={en} value={COUNTRY_BY_ENTITY[en]}>
+                  {t(`entity.${en}`)} ({COUNTRY_BY_ENTITY[en]})
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <Field label={t('hol.year')}>
           <Input
             type="number"
@@ -147,7 +161,7 @@ export default function HolidaysPage() {
             <thead>
               <Tr>
                 <Th>{t('common.date')}</Th>
-                <Th>{t('common.country')}</Th>
+                {MULTI_ENTITY && <Th>{t('common.country')}</Th>}
                 <Th>{t('common.name')}</Th>
                 {edit && (
                   <Th>
@@ -160,9 +174,11 @@ export default function HolidaysPage() {
               {q.data.map((h) => (
                 <Tr key={h.id}>
                   <Td className="whitespace-nowrap font-semibold">{fmtWeekday(h.date, locale)}</Td>
-                  <Td>
-                    <Badge tone="info">{h.country}</Badge>
-                  </Td>
+                  {MULTI_ENTITY && (
+                    <Td>
+                      <Badge tone="info">{h.country}</Badge>
+                    </Td>
+                  )}
                   <Td>{locale === 'fr' ? h.labelFr : h.labelEn}</Td>
                   {edit && (
                     <Td className="whitespace-nowrap text-right">

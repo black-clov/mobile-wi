@@ -75,3 +75,18 @@ export function linkFrom(html: string, pattern: RegExp): string {
   if (!link) throw new Error(`No link matching ${pattern}`);
   return link;
 }
+
+/** Picks one item at random. */
+export const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]!;
+
+/**
+ * A random clock time ("18:40"). Tests write realistic content (the demo data must look real to WIRKY)
+ * instead of "e2e 1796…" tags; the random time keeps each run's text different from the previous ones.
+ */
+export function randomTime(fromHour = 8, toHour = 20): string {
+  const h = fromHour + Math.floor(Math.random() * (toHour - fromHour));
+  return `${String(h).padStart(2, '0')}:${pick(['05', '10', '15', '20', '25', '35', '40', '45', '50', '55'])}`;
+}
+
+/** "18h40", the way French texts write a time. */
+export const frTime = (time: string) => time.replace(':', 'h');

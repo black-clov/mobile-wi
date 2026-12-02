@@ -16,6 +16,10 @@ const schema = z.object({
   S3_BUCKET: z.string().default('wirky-connect-local'),
   S3_ACCESS_KEY: z.string().default(''),
   S3_SECRET_KEY: z.string().default(''),
+  S3_FORCE_PATH_STYLE: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false'),
   JWT_ACCESS_SECRET: z.string().min(16),
   JWT_REFRESH_SECRET: z.string().min(16),
   ENCRYPTION_KEY: z

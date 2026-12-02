@@ -14,6 +14,7 @@ import { http } from '@/lib/api';
 import { useDeliveryManagers, useTemplates } from '@/lib/lookups';
 import type { PersonDetail } from '@/lib/types';
 import { orNull, useZodForm } from '@/lib/use-form';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 /** B3 / flow 1: HR creates a person, optionally with an onboarding checklist, and sends the invitation (AU-01). */
 export default function NewPersonPage() {
@@ -98,18 +99,20 @@ export default function NewPersonPage() {
               ))}
             </Select>
           </Field>
-          <Field label={t('people.entity')}>
-            <Select
-              value={v.entity}
-              onChange={(e) => form.set('entity', e.target.value as typeof v.entity)}
-            >
-              {ENTITIES.map((en) => (
-                <option key={en} value={en}>
-                  {t(`entity.${en}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {MULTI_ENTITY && (
+            <Field label={t('people.entity')}>
+              <Select
+                value={v.entity}
+                onChange={(e) => form.set('entity', e.target.value as typeof v.entity)}
+              >
+                {ENTITIES.map((en) => (
+                  <option key={en} value={en}>
+                    {t(`entity.${en}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label={t('people.locale')}>
             <Select
               value={v.locale}

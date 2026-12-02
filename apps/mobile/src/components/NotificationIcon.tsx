@@ -32,11 +32,11 @@ export function NotificationIcon({ type, size = 24 }: { type: string; size?: num
     case 'welcome_post':
     case 'event_update':
     case 'tombola_win':
+    case 'club_meetup':
       return <PartyPopper size={size} color={colors.accentText} />;
     case 'request_update':
     case 'request_new':
       return <ClipboardList size={size} color={colors.accentText} />;
-    case 'kudos':
     case 'post_comment':
     case 'hr_message':
       return <MessageCircle size={size} color={colors.accentText} />;

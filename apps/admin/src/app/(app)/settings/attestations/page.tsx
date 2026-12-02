@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { attestationSettingsSchema, ENTITIES, type Entity } from '@wirky/shared';
+import { ACTIVE_ENTITIES, attestationSettingsSchema, type Entity } from '@wirky/shared';
 import { AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { ErrorState, Loading, PageHeader } from '@/components/states';
@@ -45,7 +45,7 @@ export default function AttestationsPage() {
       {q.error && <ErrorState error={q.error} onRetry={() => q.refetch()} />}
       {q.data && (
         <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
-          {ENTITIES.map((entity) => (
+          {ACTIVE_ENTITIES.map((entity) => (
             <EntityForm
               key={entity}
               entity={entity}

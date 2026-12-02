@@ -12,6 +12,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { useI18n, type MessageKey } from '@/i18n';
 import { useCan } from '@/lib/auth';
 import { fmtEventWhen, useEvents } from '@/lib/events';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 type When = 'upcoming' | 'past';
 
@@ -65,7 +66,7 @@ export default function EventsPage() {
                 <Th>{t('ev.col.event')}</Th>
                 <Th>{t('ev.col.when')}</Th>
                 <Th>{t('ev.col.place')}</Th>
-                <Th>{t('ev.col.for')}</Th>
+                {MULTI_ENTITY && <Th>{t('ev.col.for')}</Th>}
                 <Th>{t('ev.col.going')}</Th>
               </Tr>
             </thead>
@@ -85,9 +86,11 @@ export default function EventsPage() {
                   </Td>
                   <Td className="text-sm">{fmtEventWhen(e, locale)}</Td>
                   <Td className="text-sm">{e.locationLabel}</Td>
-                  <Td className="text-sm">
-                    {e.entity ? t(`entity.${e.entity}` as MessageKey) : t('ev.entity.all')}
-                  </Td>
+                  {MULTI_ENTITY && (
+                    <Td className="text-sm">
+                      {e.entity ? t(`entity.${e.entity}` as MessageKey) : t('ev.entity.all')}
+                    </Td>
+                  )}
                   <Td>
                     {e.cancelled ? (
                       <Badge tone="danger">{t('ev.cancelled')}</Badge>

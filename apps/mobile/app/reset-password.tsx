@@ -29,7 +29,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <Screen>
+    <Screen outsideTabs>
       <Text style={type.h1} accessibilityRole="header">
         {t('auth.resetTitle')}
       </Text>

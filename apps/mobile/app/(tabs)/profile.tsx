@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform, Text, View } from 'react-native';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { ProfilePhoto } from '@/components/ProfilePhoto';
 import {
   Banner,
   Button,
@@ -22,6 +23,7 @@ import { formatDate, formatDateTime } from '@/lib/format';
 import { useUnreadMessages, useWelcome } from '@/lib/community';
 import { features } from '@/lib/features';
 import { meKey, useMe } from '@/lib/me';
+import { qaBug } from '@/lib/qa';
 
 function confirm(message: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(message));
@@ -115,6 +117,7 @@ export default function Profile() {
 
       <Card style={{ gap: 14 }}>
         <Text style={type.h3}>{t('profile.personal')}</Text>
+        {m.person ? <ProfilePhoto firstName={m.firstName} photoUrl={m.person.photoUrl} /> : null}
         <View style={{ gap: 2 }}>
           <Text style={type.small}>{t('profile.name')}</Text>
           <Text style={type.bodyStrong}>
@@ -140,7 +143,7 @@ export default function Profile() {
           autoComplete="tel"
         />
         <Button
-          label={t('common.save')}
+          label={t('profile.savePhone')}
           variant="outline"
           compact
           loading={busy === 'phone'}
@@ -151,7 +154,12 @@ export default function Profile() {
               async () =>
                 void qc.setQueryData(
                   meKey,
-                  await unwrap(api.PATCH('/api/v1/me', { body: { phone: phone || null } })),
+                  await unwrap(
+                    api.PATCH('/api/v1/me', {
+                      // QA tricky T3: the last character of the phone number is not saved.
+                      body: { phone: (qaBug('tricky') ? phone.slice(0, -1) : phone) || null },
+                    }),
+                  ),
                 ),
               t('profile.saved'),
             )
@@ -231,7 +239,7 @@ export default function Profile() {
           autoComplete="new-password"
         />
         <Button
-          label={t('common.save')}
+          label={t('profile.savePassword')}
           variant="outline"
           compact
           loading={busy === 'password'}
@@ -290,7 +298,10 @@ export default function Profile() {
         <Button
           label={t('profile.signOut')}
           variant="outline"
-          onPress={() => void signOut().then(() => router.replace('/login'))}
+          // QA obvious O3: « Se déconnecter » does nothing.
+          onPress={() =>
+            qaBug('obvious') ? undefined : void signOut().then(() => router.replace('/login'))
+          }
         />
         <Button
           label={t('profile.signOutEverywhere')}

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { appLogin } from './helpers';
+import { appLogin, randomTime, frTime } from './helpers';
 
 /** Step 1 (V1 intranet): welcome, first day, feed – in French, the default language. */
 test.describe('Step 1 · welcome and first day', () => {
@@ -13,7 +13,7 @@ test.describe('Step 1 · welcome and first day', () => {
     // The checklist summary (content depends on what other tests already uploaded).
     await expect(page.getByText('Avant votre premier jour')).toBeVisible();
     await expect(page.getByText(/Reste à faire|Votre dossier est complet/)).toBeVisible();
-    // A new hire is already a collaborator (ADR 0011): Accueil, Demandes, Événements, Espace fan
+    // A new hire is already a collaborator (ADR 0011): Accueil, Demandes, Événements, Clubs
     // (step 3), Profil; the feed is one tap away.
     await expect(page.getByRole('tab')).toHaveCount(5);
     await expect(page.getByRole('tab', { name: 'Événements' })).toBeVisible();
@@ -59,7 +59,7 @@ test.describe('Step 1 · company feed', () => {
     await page.getByRole('button', { name: `Bienvenue, ${before}` }).click();
     await expect(page.getByRole('button', { name: `Bienvenue, ${before + 1}` })).toBeVisible();
 
-    const message = `Bienvenue Yassine ! (e2e ${Date.now()})`;
+    const message = `Bienvenue Yassine ! On t’attend pour un café à ${frTime(randomTime(9, 12))} 😊`;
     await page.getByLabel('Écrire un message de bienvenue…').fill(message);
     await page.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText(message)).toBeVisible();
@@ -80,11 +80,9 @@ test.describe('HR messaging · in-app chat with the HR contact', () => {
     await page.getByRole('button', { name: /Écrire à Nadia/ }).click();
     await expect(page).toHaveURL(/\/messages$/);
     await expect(page.getByText('Nadia Bennani').last()).toBeVisible();
-    await expect(
-      page.getByText('Conversation privée entre vous et les RH de WIRKY.'),
-    ).toBeVisible();
+    await expect(page.getByText('Conversation privée avec les RH.')).toBeVisible();
 
-    const message = `Bonjour Nadia, où dois-je me garer ? (e2e ${Date.now()})`;
+    const message = `Bonjour Nadia, où dois-je me garer lundi ? J’arrive vers ${frTime(randomTime(8, 10))}.`;
     await page.getByLabel('Écrire un message…').fill(message);
     await page.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText(message)).toBeVisible();

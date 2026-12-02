@@ -17,6 +17,7 @@
     "db:migrate": "pnpm --filter @wirky/api db:migrate",
     "db:seed": "pnpm --filter @wirky/api db:seed",
     "db:reset": "pnpm --filter @wirky/api db:reset",
+    "docs:questionnaire": "node docs/wirky/questionnaire/build.mjs",
     "api:generate-client": "pnpm --filter @wirky/api openapi:emit && pnpm --filter @wirky/api-client generate"
   },
   "devDependencies": {

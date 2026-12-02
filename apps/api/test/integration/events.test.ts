@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Clock } from '../../src/common/clock';
-import { bearer, createHarness, type Harness } from './harness';
+import { bearer, createColleague, createHarness, type Harness } from './harness';
 
 let h: Harness;
 beforeAll(async () => {
@@ -60,26 +60,37 @@ describe('Step 3 · events list (screen 9)', () => {
         'Ftour du Ramadan',
       ]),
     );
-    expect(fr).not.toContain('Dîner de Noël à Lisbonne');
     expect(fr).not.toContain('Tournoi de baby-foot'); // past
     expect((await myEvents(salma, 'fr', 'past')).map((e) => e.title)).toContain(
       'Tournoi de baby-foot',
     );
     expect((await myEvents(salma, 'en')).map((e) => e.title)).toContain('December afterwork');
-
-    const rita = await h.login('rita.sousa@wirky.test');
-    const pt = await myEvents(rita);
-    expect(pt.map((e) => e.title)).toEqual(['Quiz tech : IA et cloud', 'Dîner de Noël à Lisbonne']);
-    expect(pt.find((e) => e.title.startsWith('Dîner'))!.timeZone).toBe('Europe/Lisbon');
-    expect(pt.find((e) => e.title.startsWith('Quiz'))!.timeZone).toBe('Europe/Lisbon');
   });
 
-  it('answers 404 for an event of another entity, and 403 for staff on the collaborator routes', async () => {
+  it('scopes events to the entity, in its time zone; another entity answers 404 (demo data is Morocco-only)', async () => {
     const hr = await h.login('hr@wirky.test');
-    const lisbon = await eventId(hr, 'Dîner de Noël à Lisbonne');
+    // The model keeps every entity: an event for another one, created here, never reaches Morocco.
+    const other = await h
+      .http()
+      .post('/api/v1/admin/events')
+      .set(bearer(hr))
+      .send({
+        category: 'meal',
+        titleFr: 'Dîner d’une autre entité',
+        entity: 'WIRKY_PT',
+        startsAt: new Date(h.get(Clock).now().getTime() + 9 * 86_400_000).toISOString(),
+        locationLabel: 'Ailleurs',
+      })
+      .expect(201);
+    const { token: ana } = await createColleague(h, 'ana.costa@wirky.test');
+    const pt = await myEvents(ana);
+    expect(pt.map((e) => e.title)).toEqual(['Quiz tech : IA et cloud', 'Dîner d’une autre entité']);
+    expect(pt.every((e) => e.timeZone === 'Europe/Lisbon')).toBe(true);
+
     const salma = await h.login('salma.benali@wirky.test');
-    await h.http().get(`/api/v1/me/events/${lisbon}`).set(bearer(salma)).expect(404);
-    await register(salma, lisbon).expect(404);
+    expect((await myEvents(salma)).map((e) => e.title)).not.toContain('Dîner d’une autre entité');
+    await h.http().get(`/api/v1/me/events/${other.body.id}`).set(bearer(salma)).expect(404);
+    await register(salma, other.body.id).expect(404);
     await h.http().get('/api/v1/me/events').set(bearer(hr)).expect(403);
   });
 });

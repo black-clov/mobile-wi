@@ -40,3 +40,15 @@ export function formatPeriod(start: ISODate, end: ISODate, locale: 'fr' | 'en'):
   }
   return `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
+
+/**
+ * Presigned URL of a person's profile photo, or null. Infected files are never shown; a photo still
+ * being scanned is shown (it passed the type check, and scans finish within seconds).
+ */
+export async function personPhotoUrl(
+  storage: { presignGet: (key: string) => Promise<string> },
+  photo: { storageKey: string; scanStatus: string } | null | undefined,
+): Promise<string | null> {
+  if (!photo || photo.scanStatus === 'infected') return null;
+  return storage.presignGet(photo.storageKey);
+}

@@ -53,15 +53,21 @@ export function Screen({
   scroll = true,
   footer,
   padded = true,
+  outsideTabs = false,
 }: {
   children: ReactNode;
   scroll?: boolean;
   footer?: ReactNode;
   padded?: boolean;
+  /**
+   * Screens without the tab bar (privacy notice…): keep clear of Android's navigation bar, which the app draws
+   * under (edge to edge). Inside the tabs, the tab bar already does it.
+   */
+  outsideTabs?: boolean;
 }) {
   const content = <View style={[styles.content, padded && styles.padded]}>{children}</View>;
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={outsideTabs ? ['top', 'bottom'] : ['top']}>
       <View style={styles.frame}>
         {scroll ? (
           <ScrollView
@@ -397,8 +403,9 @@ export function ProgressBar({
 export function Loading() {
   const { t } = useTranslation();
   return (
-    <View style={styles.center} accessibilityLabel={t('common.loading')}>
+    <View style={[styles.center, { gap: 12 }]} accessibilityLabel={t('common.loading')}>
       <ActivityIndicator color={colors.accent} size="large" />
+      <Text style={type.muted}>{t('common.loading')}</Text>
     </View>
   );
 }
