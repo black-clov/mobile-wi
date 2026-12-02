@@ -10,8 +10,9 @@ import { Input, Select, Textarea } from '@/components/ui/input';
 import { useT, type MessageKey } from '@/i18n';
 import { client, errorMessage, fieldErrors, unwrap } from '@/lib/api';
 import { clubsKey, type AdminClub } from '@/lib/clubs';
+import { MULTI_ENTITY } from '@/lib/entities';
 
-/** Step 3 · HR creates or edits a club (name, icon, who can join, archived). */
+/** Step 3 · HR creates or edits a club (name, icon, usual place, archived). */
 export function ClubDialog({
   open,
   onClose,
@@ -31,6 +32,7 @@ export function ClubDialog({
     nameEn: club?.nameEn ?? '',
     descriptionFr: club?.descriptionFr ?? '',
     descriptionEn: club?.descriptionEn ?? '',
+    usualPlace: club?.usualPlace ?? '',
     entity: (club?.entity ?? '') as Entity | '',
     archived: club?.archived ?? false,
   });
@@ -47,6 +49,7 @@ export function ClubDialog({
       nameEn: v.nameEn.trim() || null,
       descriptionFr: v.descriptionFr.trim() || null,
       descriptionEn: v.descriptionEn.trim() || null,
+      usualPlace: v.usualPlace.trim() || null,
       entity: v.entity || null,
     });
     if (!parsed.success) {
@@ -112,16 +115,18 @@ export function ClubDialog({
             ))}
           </Select>
         </Field>
-        <Field label={t('ev.form.entity')} help={t('ev.form.entityHelp')}>
-          <Select value={v.entity} onChange={(e) => set('entity', e.target.value as Entity | '')}>
-            <option value="">{t('ev.entity.all')}</option>
-            {ENTITIES.map((en) => (
-              <option key={en} value={en}>
-                {t(`entity.${en}` as MessageKey)}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        {MULTI_ENTITY && (
+          <Field label={t('ev.form.entity')} help={t('ev.form.entityHelp')}>
+            <Select value={v.entity} onChange={(e) => set('entity', e.target.value as Entity | '')}>
+              <option value="">{t('ev.entity.all')}</option>
+              {ENTITIES.map((en) => (
+                <option key={en} value={en}>
+                  {t(`entity.${en}` as MessageKey)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <Field label={`${t('ev.form.descriptionFr')} (${t('common.optional')})`}>
           <Textarea
             rows={3}
@@ -136,6 +141,16 @@ export function ClubDialog({
             maxLength={500}
             value={v.descriptionEn}
             onChange={(e) => set('descriptionEn', e.target.value)}
+          />
+        </Field>
+        <Field
+          label={`${t('cl.form.usualPlace')} (${t('common.optional')})`}
+          help={t('cl.form.usualPlaceHelp')}
+        >
+          <Input
+            maxLength={120}
+            value={v.usualPlace}
+            onChange={(e) => set('usualPlace', e.target.value)}
           />
         </Field>
         {club && (

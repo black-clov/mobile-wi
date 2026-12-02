@@ -16,11 +16,8 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
   CLUB_ICONS,
-  colleagueSearchSchema,
   commentSchema,
   createPostSchema,
-  KUDOS_KINDS,
-  kudosSchema,
   FEED_MODERATOR_ROLES,
   FEED_ROLES,
   firstDayPlanSchema,
@@ -73,11 +70,9 @@ export const postViewSchema = z.object({
   eventId: z.string().nullable(),
   /** The tombola an announcement is about (step 3). */
   tombolaId: z.string().nullable(),
-  /** Kudos (step 3): the kind of thanks; the colleague thanked is `subject`. */
-  kudosKind: z.enum(KUDOS_KINDS).nullable(),
   /** Club post (step 3). */
   club: z.object({ id: z.string(), name: z.string(), icon: z.enum(CLUB_ICONS) }).nullable(),
-  /** The viewer wrote it (they can delete their own kudos). */
+  /** The viewer wrote it (club leaders can delete their own club news). */
   mine: z.boolean(),
   publishedAt: z.string(),
   hidden: z.boolean(),
@@ -192,11 +187,6 @@ const feedQuery = paginationSchema.extend({
   kind: z.enum(POST_KINDS).optional(),
   clubId: z.uuid().optional(),
 });
-const colleagueSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  subtitle: z.string().nullable(),
-});
 
 /** Screens 1–2 for the new joiner (and any person). */
 @ApiTags('welcome')
@@ -247,20 +237,6 @@ export class FeedController {
     );
   }
 
-  /** Step 3 · a collaborator thanks a colleague (kudos are the only posts collaborators publish). */
-  @Post('kudos')
-  @Roles('collaborator')
-  @SkipAutoAudit()
-  @ApiZodBody(kudosSchema)
-  @ApiZodResponse(postDetailSchema, 201)
-  kudos(
-    @CurrentUser() user: AuthUser,
-    @ReqLocale() l: 'fr' | 'en',
-    @Body(zod(kudosSchema)) body: z.infer<typeof kudosSchema>,
-  ) {
-    return this.feed.sendKudos(user, requirePerson(user), body, l);
-  }
-
   @Get(':id')
   @ApiZodResponse(postDetailSchema)
   get(
@@ -271,7 +247,7 @@ export class FeedController {
     return this.feed.get(user, id, l);
   }
 
-  /** Authors delete their own kudos. */
+  /** Club leaders delete their own club news. */
   @Delete(':id')
   @SkipAutoAudit()
   @ApiZodResponse(z.object({ id: z.string(), deleted: z.boolean() }))
@@ -309,25 +285,6 @@ export class FeedController {
     @Param('commentId', ParseUUIDPipe) commentId: string,
   ) {
     return this.feed.deleteOwnComment(user, commentId);
-  }
-}
-
-/** Step 3 · colleague search for kudos (current collaborators; name and job title only). */
-@ApiTags('feed')
-@ApiBearerAuth()
-@Roles('collaborator')
-@Controller('me/colleagues')
-export class ColleaguesController {
-  constructor(private readonly feed: FeedService) {}
-
-  @Get()
-  @ApiZodQuery(colleagueSearchSchema)
-  @ApiZodResponse(z.array(colleagueSchema))
-  search(
-    @CurrentUser() user: AuthUser,
-    @Query(zod(colleagueSearchSchema)) q: z.infer<typeof colleagueSearchSchema>,
-  ) {
-    return this.feed.colleagues(requirePerson(user), q.search);
   }
 }
 
@@ -487,7 +444,6 @@ export class AdminCommunityController {
   controllers: [
     WelcomeController,
     FeedController,
-    ColleaguesController,
     MyConversationController,
     AdminCommunityController,
     AdminConversationsController,

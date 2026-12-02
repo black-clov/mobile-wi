@@ -16,6 +16,7 @@ import { errorMessage, http } from '@/lib/api';
 import { useDocumentTypes, useTemplates } from '@/lib/lookups';
 import type { OnboardingTemplate } from '@/lib/types';
 import { useZodForm } from '@/lib/use-form';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 type Item = {
   kind: 'document' | 'task';
@@ -101,19 +102,21 @@ function TemplateDialog({
           <Field label={t('tpl.name')} error={form.errors.name} required>
             <Input value={v.name} onChange={(e) => form.set('name', e.target.value)} />
           </Field>
-          <Field label={t('tpl.entity')}>
-            <Select
-              value={v.entity}
-              onChange={(e) => form.set('entity', e.target.value as Entity | '')}
-            >
-              <option value="">{t('tpl.anyEntity')}</option>
-              {ENTITIES.map((en) => (
-                <option key={en} value={en}>
-                  {t(`entity.${en}`)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {MULTI_ENTITY && (
+            <Field label={t('tpl.entity')}>
+              <Select
+                value={v.entity}
+                onChange={(e) => form.set('entity', e.target.value as Entity | '')}
+              >
+                <option value="">{t('tpl.anyEntity')}</option>
+                {ENTITIES.map((en) => (
+                  <option key={en} value={en}>
+                    {t(`entity.${en}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
         </div>
         <p className="text-sm font-semibold">{t('tpl.items')}</p>
         {form.errors.items && (

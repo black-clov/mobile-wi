@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <rect width="1200" height="675" fill="#F5F5F5"/>
+  <rect x="120" y="90" width="960" height="500" rx="30" fill="#171717"/>
+  <rect x="160" y="130" width="880" height="420" rx="8" fill="#212121" stroke="#FDF1E1" stroke-width="5"/>
+  <line x1="600" y1="130" x2="600" y2="550" stroke="#FDF1E1" stroke-width="5"/>
+  <circle cx="600" cy="340" r="70" fill="none" stroke="#FDF1E1" stroke-width="5"/>
+  <rect x="160" y="270" width="60" height="140" fill="none" stroke="#FDF1E1" stroke-width="5"/>
+  <rect x="980" y="270" width="60" height="140" fill="none" stroke="#FDF1E1" stroke-width="5"/>
+  <rect x="140" y="300" width="20" height="80" fill="#FDBB30"/><rect x="1040" y="300" width="20" height="80" fill="#FDBB30"/>
+  <g stroke="#BDBDBD" stroke-width="10" stroke-linecap="round"><path d="M290 60 v560 M420 60 v560 M540 60 v560 M660 60 v560 M780 60 v560 M910 60 v560"/></g>
+  <g fill="#FDBB30" stroke="#171717" stroke-width="4">
+    <rect x="272" y="230" width="36" height="56" rx="12"/><rect x="272" y="394" width="36" height="56" rx="12"/>
+    <rect x="522" y="170" width="36" height="56" rx="12"/><rect x="522" y="312" width="36" height="56" rx="12"/><rect x="522" y="454" width="36" height="56" rx="12"/>
+    <rect x="762" y="250" width="36" height="56" rx="12"/><rect x="762" y="380" width="36" height="56" rx="12"/>
+  </g>
+  <g fill="#FFFFFF" stroke="#171717" stroke-width="4">
+    <rect x="402" y="250" width="36" height="56" rx="12"/><rect x="402" y="380" width="36" height="56" rx="12"/>
+    <rect x="642" y="170" width="36" height="56" rx="12"/><rect x="642" y="312" width="36" height="56" rx="12"/><rect x="642" y="454" width="36" height="56" rx="12"/>
+    <rect x="892" y="230" width="36" height="56" rx="12"/><rect x="892" y="394" width="36" height="56" rx="12"/>
+  </g>
+  <circle cx="720" cy="300" r="16" fill="#FFFFFF" stroke="#171717" stroke-width="4"/>
+  <g fill="#FDBB30"><rect x="270" y="40" width="40" height="30" rx="8"/><rect x="890" y="610" width="40" height="30" rx="8"/></g>
+</svg>

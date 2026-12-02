@@ -27,6 +27,7 @@ import { fmtDate, fmtNumber, initials } from '@/lib/format';
 import { useDeliveryManagers, useDocumentTypes, useTemplates } from '@/lib/lookups';
 import type { PersonDetail } from '@/lib/types';
 import { orNull, useZodForm } from '@/lib/use-form';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 function ProfileForm({ person, onDone }: { person: PersonDetail; onDone: () => void }) {
   const { t } = useI18n();
@@ -92,18 +93,20 @@ function ProfileForm({ person, onDone }: { person: PersonDetail; onDone: () => v
           ))}
         </Select>
       </Field>
-      <Field label={t('people.entity')}>
-        <Select
-          value={v.entity}
-          onChange={(e) => form.set('entity', e.target.value as typeof v.entity)}
-        >
-          {ENTITIES.map((en) => (
-            <option key={en} value={en}>
-              {t(`entity.${en}`)}
-            </option>
-          ))}
-        </Select>
-      </Field>
+      {MULTI_ENTITY && (
+        <Field label={t('people.entity')}>
+          <Select
+            value={v.entity}
+            onChange={(e) => form.set('entity', e.target.value as typeof v.entity)}
+          >
+            {ENTITIES.map((en) => (
+              <option key={en} value={en}>
+                {t(`entity.${en}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <Field label={t('people.manager')}>
         <Select value={v.managerId} onChange={(e) => form.set('managerId', e.target.value)}>
           <option value="">{t('people.noManager')}</option>
@@ -483,7 +486,8 @@ export default function PersonPage() {
             <h1 className="text-2xl font-bold sm:text-3xl">{name}</h1>
             <p className="text-on-dark-muted">
               {p.email}
-              {p.employeeNumber ? ` · ${p.employeeNumber}` : ''} · {t(`entity.${p.entity}`)}
+              {p.employeeNumber ? ` · ${p.employeeNumber}` : ''}
+              {MULTI_ENTITY && ` · ${t(`entity.${p.entity}`)}`}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

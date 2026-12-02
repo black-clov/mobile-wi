@@ -4,7 +4,7 @@ import { formatTicket } from '@wirky/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
-import { Gift, ShieldCheck, Ticket } from '@/components/icons';
+import { Gift, Ticket } from '@/components/icons';
 import {
   BackHeader,
   Banner,
@@ -27,6 +27,7 @@ import {
   useMyTombola,
   type MyTombola,
 } from '@/lib/tombola';
+import { qaBug } from '@/lib/qa';
 
 function CountdownTile({ value, label }: { value: number; label: string }) {
   return (
@@ -49,7 +50,7 @@ function CountdownTile({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** V1 intranet · screen 10: the end-of-year tombola (ticket, countdown, prizes, fair draw, results). */
+/** V1 intranet · screen 10: the end-of-year tombola (ticket, countdown, prizes, results). The draw proof stays in the back-office. */
 export default function Tombola() {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -86,7 +87,6 @@ export default function Tombola() {
   };
   const won = tb.prizes.find((p) => p.mine);
   const firstName = me.data?.firstName ?? '';
-  const short = (hex: string) => `${hex.slice(0, 16)}…${hex.slice(-8)}`;
 
   return (
     <Screen>
@@ -123,7 +123,10 @@ export default function Tombola() {
                     color: colors.accentOnDark,
                   }}
                 >
-                  {tb.myTicketLabel}
+                  {/* QA tricky T6: the big ticket number is one more than the real ticket. */}
+                  {qaBug('tricky') && tb.myTicket
+                    ? formatTicket(tb.myTicket + 1)
+                    : tb.myTicketLabel}
                 </Text>
               </View>
             </View>
@@ -253,24 +256,6 @@ export default function Tombola() {
           ))}
         </Card>
       </View>
-
-      <Card style={{ gap: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <ShieldCheck size={20} color={colors.success} />
-          <Text style={type.bodyStrong}>{t('tombola.fairTitle')}</Text>
-        </View>
-        <Text style={type.muted}>{t('tombola.fairText')}</Text>
-        {tb.fairness.commitment ? (
-          <Text style={type.small} selectable>
-            {t('tombola.fingerprint')} {short(tb.fairness.commitment)}
-          </Text>
-        ) : null}
-        {tb.fairness.seed ? (
-          <Text style={type.small} selectable>
-            {t('tombola.secret')} {tb.fairness.seed}
-          </Text>
-        ) : null}
-      </Card>
     </Screen>
   );
 }

@@ -30,6 +30,7 @@ import {
   useMyEvent,
   type MyEvent,
 } from '@/lib/events';
+import { qaBug } from '@/lib/qa';
 
 /** V1 intranet · screen 9 detail: register, leave, or wait for a place. */
 export default function EventDetail() {
@@ -169,7 +170,19 @@ export default function EventDetail() {
           variant="outline"
           label={e.my === 'waitlist' ? t('events.leaveWaitlist') : t('events.leave')}
           loading={busy}
-          onPress={() => void run(leaveEvent)}
+          // QA tricky T2: « Je ne peux plus venir » only changes the screen; the registration stays.
+          onPress={() =>
+            void run(
+              qaBug('tricky')
+                ? async () => ({
+                    ...e,
+                    my: null,
+                    canLeave: false,
+                    goingCount: Math.max(0, e.goingCount - 1),
+                  })
+                : leaveEvent,
+            )
+          }
         />
       ) : null}
     </Screen>

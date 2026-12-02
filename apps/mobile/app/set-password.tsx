@@ -35,7 +35,7 @@ export default function SetPassword() {
   };
 
   return (
-    <Screen>
+    <Screen outsideTabs>
       <View style={{ alignItems: 'flex-end' }}>
         <LanguageSwitch />
       </View>

@@ -49,7 +49,6 @@ export { default as BookOpen } from 'lucide-react-native/dist/esm/icons/book-ope
 export { default as Footprints } from 'lucide-react-native/dist/esm/icons/footprints';
 export { default as Gamepad } from 'lucide-react-native/dist/esm/icons/gamepad-2';
 export { default as Goal } from 'lucide-react-native/dist/esm/icons/goal';
-export { default as HeartHandshake } from 'lucide-react-native/dist/esm/icons/heart-handshake';
 export { default as Music } from 'lucide-react-native/dist/esm/icons/music';
 export { default as Search } from 'lucide-react-native/dist/esm/icons/search';
 export type { LucideIcon } from 'lucide-react-native';

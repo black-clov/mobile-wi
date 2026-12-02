@@ -27,6 +27,7 @@ import {
   type RequestCategory,
   type RequestType,
 } from '@/lib/requests';
+import { qaBug } from '@/lib/qa';
 
 /**
  * New request: lists an area's requests (?category=hr), then the form for one type (?type=<id> or
@@ -97,6 +98,8 @@ function RequestForm({ rt }: { rt: RequestType }) {
     if (rt.askDate && !isISODate(date.trim())) next.date = t('requests.dateInvalid');
     setErrors(next);
     if (Object.keys(next).length) return;
+    // QA obvious O6: every instant document (attestation) fails.
+    if (qaBug('obvious') && rt.instantDocument) return setError(t('common.error'));
     setBusy(true);
     setError(null);
     try {
@@ -138,7 +141,7 @@ function RequestForm({ rt }: { rt: RequestType }) {
           label={rt.code === 'payslip_copy' ? t('requests.month') : t('requests.date')}
           value={date}
           onChangeText={setDate}
-          placeholder="2026-12-15"
+          placeholder="Ex. 2026-12-15"
           hint={t('requests.dateHint')}
           error={errors.date}
         />

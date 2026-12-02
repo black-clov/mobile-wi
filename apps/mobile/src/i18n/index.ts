@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import { I18nManager } from 'react-native';
 import en from './en';
 import fr from './fr';
+import { qaBug } from '@/lib/qa';
 
 export type AppLocale = 'fr' | 'en';
 const STORAGE_KEY = 'wirky.locale';
@@ -12,10 +13,11 @@ const STORAGE_KEY = 'wirky.locale';
 export const RTL_LOCALES = ['ar'];
 
 void i18n.use(initReactI18next).init({
-  resources: { fr: { translation: fr }, en: { translation: en } },
+  // QA obvious O7: in English, the screens show raw text keys (« tabs.home »).
+  resources: { fr: { translation: fr }, en: { translation: qaBug('obvious') ? {} : en } },
   // French is the default language; the user can switch to English (choice saved on the device and the profile).
   lng: 'fr',
-  fallbackLng: 'fr',
+  fallbackLng: qaBug('obvious') ? false : 'fr',
   interpolation: { escapeValue: false },
   returnNull: false,
 });

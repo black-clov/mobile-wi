@@ -14,7 +14,6 @@ import {
   addDays,
   moroccanHolidays,
   periodFor,
-  portugueseHolidays,
   PRIVACY_NOTICE_VERSION,
   todayInZone,
   workingDays,
@@ -23,7 +22,7 @@ import {
 } from '@wirky/shared';
 import * as argon2 from 'argon2';
 import { createCipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
-import { crc32, deflateSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
 
 loadEnv({ path: resolvePath(__dirname, '../../../.env'), quiet: true });
 
@@ -49,7 +48,8 @@ function encrypt(plain: string): string {
 const s3 = new S3Client({
   endpoint: process.env.S3_ENDPOINT,
   region: process.env.S3_REGION ?? 'us-east-1',
-  forcePathStyle: true,
+  // Path style for SeaweedFS and Cellar; Railway buckets need virtual-host style (S3_FORCE_PATH_STYLE=false).
+  forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
   requestChecksumCalculation: 'WHEN_REQUIRED',
   credentials: {
     accessKeyId: process.env.S3_ACCESS_KEY ?? '',
@@ -81,52 +81,8 @@ function samplePdf(title: string): Buffer {
   return Buffer.from(out, 'latin1');
 }
 
-/**
- * Demo "team photo" for the club post: an illustration in brand colours (a navy pitch with yellow lines),
- * generated here so no real photo of anyone is ever seeded.
- */
-function samplePitchPng(width = 480, height = 270): Buffer {
-  const navy = [0x17, 0x17, 0x17];
-  const yellow = [0xfd, 0xbb, 0x30];
-  const rows: Buffer[] = [];
-  const cx = width / 2;
-  const cy = height / 2;
-  for (let y = 0; y < height; y++) {
-    const row = Buffer.alloc(1 + width * 3);
-    for (let x = 0; x < width; x++) {
-      const r = Math.hypot(x - cx, y - cy);
-      const line =
-        x < 12 || x >= width - 12 || y < 12 || y >= height - 12
-          ? (x >= 8 && x < 12) ||
-            (x >= width - 12 && x < width - 8) ||
-            (y >= 8 && y < 12) ||
-            (y >= height - 12 && y < height - 8)
-          : Math.abs(x - cx) < 2 || Math.abs(r - 48) < 2 || r < 5;
-      row.set(line ? yellow : navy, 1 + x * 3);
-    }
-    rows.push(row);
-  }
-  const chunk = (type: string, data: Buffer) => {
-    const len = Buffer.alloc(4);
-    len.writeUInt32BE(data.length);
-    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-    const crc = Buffer.alloc(4);
-    crc.writeUInt32BE(crc32(body) >>> 0);
-    return Buffer.concat([len, body, crc]);
-  };
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr.set([8, 2, 0, 0, 0], 8); // 8-bit RGB
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    chunk('IHDR', ihdr),
-    chunk('IDAT', deflateSync(Buffer.concat(rows))),
-    chunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
 let storageOk = true;
+
 async function storeFile(uploadedById: string | null, name: string, title: string, image?: Buffer) {
   const id = randomUUID();
   const ext = image ? 'png' : 'pdf';
@@ -189,10 +145,10 @@ async function main() {
   const today = todayInZone('Africa/Casablanca');
   const year = Number(today.slice(0, 4));
 
-  // ── Public holidays: Morocco and Portugal, current and next year (TS-03)
+  // ── Public holidays: Morocco, current and next year (TS-03). V1 runs in Morocco only (ACTIVE_ENTITIES).
   await prisma.publicHoliday.createMany({
     data: [year, year + 1]
-      .flatMap((y) => [...moroccanHolidays(y), ...portugueseHolidays(y)])
+      .flatMap((y) => moroccanHolidays(y))
       .map((h) => ({ ...h, date: d(h.date) })),
     skipDuplicates: true,
   });
@@ -377,18 +333,6 @@ async function main() {
     },
     include: { items: true },
   });
-  await prisma.onboardingTemplate.create({
-    data: {
-      name: 'New consultant – Portugal',
-      entity: 'WIRKY_PT',
-      items: {
-        create: [types.contract, types.nda, types.passport, types.rib, types.diploma].map(
-          (t, i) => ({ documentTypeId: t.id, position: i, dueOffsetDays: -3 }),
-        ),
-      },
-    },
-  });
-
   // ── Clients with approver contacts (fictitious)
   const atlas = await prisma.client.create({
     data: {
@@ -415,17 +359,17 @@ async function main() {
     },
     include: { contacts: true },
   });
-  const lusa = await prisma.client.create({
+  const anfa = await prisma.client.create({
     data: {
-      name: 'Lusa Telecom',
-      legalName: 'Lusa Telecom SA (demo)',
-      country: 'PT',
-      billingEmail: 'billing@lusatelecom.wirky.test',
+      name: 'Anfa Telecom',
+      legalName: 'Anfa Telecom SA (demo)',
+      country: 'MA',
+      billingEmail: 'billing@anfatelecom.wirky.test',
       contacts: {
         create: [
           {
-            name: 'João Martins',
-            email: 'joao.approver@lusatelecom.wirky.test',
+            name: 'Hamza Bennis',
+            email: 'hamza.approver@anfatelecom.wirky.test',
             jobTitle: 'Engineering manager',
             isApprover: true,
           },
@@ -435,7 +379,7 @@ async function main() {
     include: { contacts: true },
   });
   const karim = atlas.contacts.find((c) => c.name === 'Karim Idrissi')!;
-  const joao = lusa.contacts[0]!;
+  const hamza = anfa.contacts[0]!;
 
   // ── People
   async function person(
@@ -494,10 +438,9 @@ async function main() {
       status: 'active',
       employeeNumber: 'WMA-0045',
     }),
-    await person('rita.sousa@wirky.test', 'Rita', 'Sousa', {
+    await person('rania.tazi@wirky.test', 'Rania', 'Tazi', {
       status: 'active',
-      entity: 'WIRKY_PT',
-      employeeNumber: 'WPT-0007',
+      employeeNumber: 'WMA-0046',
     }),
   ];
   const candidate = await person('salma.elamrani@wirky.test', 'Salma', 'El Amrani', {
@@ -555,8 +498,8 @@ async function main() {
     },
     {
       p: consultants[3]!,
-      client: lusa,
-      approver: joao,
+      client: anfa,
+      approver: hamza,
       role: 'Backend Developer',
       start: addDays(today, -70),
       end: addDays(today, 55),
@@ -567,18 +510,18 @@ async function main() {
     },
     {
       p: consultants[4]!,
-      client: lusa,
-      approver: joao,
+      client: anfa,
+      approver: hamza,
       role: 'Data Engineer',
       start: addDays(today, -100),
       end: `${year + 1}-09-30`,
       mode: 'on_site' as const,
-      loc: 'Lisbon',
-      rate: 52000,
-      cur: 'EUR',
+      loc: 'Casablanca',
+      rate: 320000,
+      cur: 'MAD',
     },
   ];
-  const assignments = [];
+  const assignments: Prisma.AssignmentGetPayload<{ include: { person: true } }>[] = [];
   for (const a of assignmentData) {
     assignments.push(
       await prisma.assignment.create({
@@ -612,7 +555,7 @@ async function main() {
   await prisma.assignment.create({
     data: {
       personId: salma.id,
-      clientId: lusa.id,
+      clientId: anfa.id,
       roleTitle: 'Java Developer',
       startDate: d(addDays(today, -400)),
       endDate: d(addDays(today, -60)),
@@ -697,7 +640,7 @@ async function main() {
       },
     });
   }
-  const [aSalma, aOmar, aInes, aMehdi, aRita] = assignments as [
+  const [aSalma, aOmar, aInes, aMehdi, aRania] = assignments as [
     (typeof assignments)[number],
     (typeof assignments)[number],
     (typeof assignments)[number],
@@ -705,7 +648,7 @@ async function main() {
     (typeof assignments)[number],
   ];
   const k = { id: karim.id, name: karim.name };
-  const j = { id: joao.id, name: joao.name };
+  const j = { id: hamza.id, name: hamza.name };
   // Salma: history approved, last week rejected (to correct), current week in progress (3 of 5 filled).
   for (const w of [7, 6, 5, 4, 3, 2]) await timesheet(aSalma, w, 'approved', { approver: k });
   await timesheet(aSalma, 1, 'rejected', {
@@ -723,8 +666,8 @@ async function main() {
   // Mehdi: submitted yesterday, awaiting client.
   for (const w of [3, 2]) await timesheet(aMehdi, w, 'approved', { approver: j });
   await timesheet(aMehdi, 1, 'submitted', { submittedDaysAgo: 1 });
-  // Rita (Portugal): approved history.
-  for (const w of [4, 3, 2, 1]) await timesheet(aRita, w, 'approved', { approver: j });
+  // Rania: approved history.
+  for (const w of [4, 3, 2, 1]) await timesheet(aRania, w, 'approved', { approver: j });
 
   // ── Onboarding: candidate mirrors the mock-up (4 of 6 done)
   const firstDay = addDays(today, 10);
@@ -797,7 +740,7 @@ async function main() {
   await doc(newHire.id, newHire.userId, types.contract, 'pending');
   await doc(newHire.id, newHire.userId, types.cin, 'in_review', { expiresAt: `${year + 4}-05-01` });
   await doc(newHire.id, newHire.userId, types.rib, 'rejected', {
-    reason: 'The bank name is cut off. Please send the full page.',
+    reason: 'Le nom de la banque est coupé. Merci d’envoyer la page entière.',
   });
   await doc(newHire.id, newHire.userId, types.diploma, 'in_review');
 
@@ -858,12 +801,23 @@ async function main() {
   });
 
   const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000);
+  /** Flat illustrations in brand colours (prisma/seed-assets, never photos of people): every demo post and event has one. */
+  const illustration = async (name: string) =>
+    (
+      await storeFile(
+        hrUser.id,
+        `${name}.png`,
+        '',
+        readFileSync(resolvePath(__dirname, 'seed-assets', `${name}.png`)),
+      )
+    ).id;
   const welcomePost = await prisma.post.create({
     data: {
       kind: 'new_joiner',
       authorId: hrUser.id,
       body: 'Souhaitons la bienvenue à Yassine Berrada, notre nouveau Développeur Java dans l’équipe Delivery ! Passez lui dire bonjour et aidez-le à se sentir chez lui.',
       subjectPersonId: newHire.id,
+      photoFileId: await illustration('welcome-cake'),
       consentRecordedById: hrUser.id,
       consentRecordedAt: hoursAgo(3),
       publishedAt: hoursAgo(2),
@@ -922,6 +876,7 @@ async function main() {
       authorId: hrUser.id,
       title: 'La tombola de fin d’année est ouverte',
       body: 'Gratuite pour tous les collaborateurs. Tirage au sort en direct le 19 décembre.',
+      photoFileId: await illustration('tombola'),
       publishedAt: hoursAgo(26),
     },
   });
@@ -929,31 +884,14 @@ async function main() {
     data: {
       kind: 'general',
       authorId: hrUser.id,
+      title: 'Nouvelles cartes de mutuelle',
       body: 'Les nouvelles cartes de mutuelle sont disponibles à l’accueil. Pensez à passer les récupérer cette semaine.',
+      photoFileId: await illustration('mutuelle'),
       publishedAt: hoursAgo(72),
     },
   });
 
-  // ── Notifications for Salma's home
-  await prisma.notification.createMany({
-    data: [
-      {
-        userId: salma.userId,
-        type: 'timesheet_rejected',
-        title: 'Timesheet needs changes',
-        body: 'Last week · Wednesday was a half day, please correct.',
-        link: '/timesheet',
-      },
-      {
-        userId: salma.userId,
-        type: 'approval_result',
-        title: 'Timesheet approved',
-        body: `Approved by ${karim.name}`,
-        link: '/timesheets/history',
-        readAt: new Date(),
-      },
-    ],
-  });
+  // Salma's notifications follow her requests (step 2 below): they link to them.
 
   // ── Step 2 (V1 intranet): request catalogue, attestation details, hire dates, HR backup
   for (const [i, p] of consultants.entries()) {
@@ -977,15 +915,6 @@ async function main() {
         address: `Adresse ${toFill}`,
         city: 'Casablanca',
         registration: `RC ${toFill} · ICE ${toFill}`,
-        signatoryName: 'Leila Haddad',
-        signatoryTitle: 'Responsable RH',
-      },
-      {
-        entity: 'WIRKY_PT',
-        legalName: 'WIRKY Portugal',
-        address: `Morada ${toFill}`,
-        city: 'Lisboa',
-        registration: `NIPC ${toFill}`,
         signatoryName: 'Leila Haddad',
         signatoryTitle: 'Responsable RH',
       },
@@ -1069,7 +998,7 @@ async function main() {
   const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
   const refPrefix = `D-${today.slice(2, 4)}${today.slice(5, 7)}`;
   // Salma Benali: new equipment in progress (screen 7, tracked step by step) and a badge already done.
-  await prisma.request.create({
+  const equipment = await prisma.request.create({
     data: {
       reference: `${refPrefix}-0042`,
       personId: salma.id,
@@ -1110,13 +1039,33 @@ async function main() {
       },
     },
   });
+  // Salma's notifications (screen 3's bell), as the app sends them in French.
+  await prisma.notification.createMany({
+    data: [
+      {
+        userId: salma.userId,
+        type: 'request_update',
+        title: `Votre demande ${equipment.reference}`,
+        body: 'Livraison prévue la semaine prochaine.',
+        link: `/requests/${equipment.id}`,
+        createdAt: ago(1),
+      },
+      {
+        userId: salma.userId,
+        type: 'request_update',
+        title: `Votre demande ${refPrefix}-0017`,
+        body: 'Votre badge d’accès est prêt à l’accueil.',
+        link: '/requests',
+        readAt: ago(11),
+        createdAt: ago(12),
+      },
+    ],
+  });
 
   // ── Step 3 (V1 intranet): events (screen 9). Demo data only: names, places and dates are fictional.
   const casa = (days: number, time: string) =>
     zonedTimeToInstant(addDays(today, days), time, 'Africa/Casablanca');
-  const lisbon = (days: number, time: string) =>
-    zonedTimeToInstant(addDays(today, days), time, 'Europe/Lisbon');
-  const [omar, ines, mehdi, rita] = consultants.slice(1) as [
+  const [omar, ines, mehdi, rania] = consultants.slice(1) as [
     typeof salma,
     typeof salma,
     typeof salma,
@@ -1151,6 +1100,7 @@ async function main() {
     {
       category: 'celebration',
       titleFr: 'Gâteau de bienvenue pour Salma',
+      photoFileId: await illustration('welcome-cake'),
       titleEn: 'Welcome cake for Salma',
       descriptionFr: 'Venez souhaiter la bienvenue à Salma El Amrani autour d’un gâteau.',
       descriptionEn: 'Come and welcome Salma El Amrani over some cake.',
@@ -1165,6 +1115,7 @@ async function main() {
     {
       category: 'afterwork',
       titleFr: 'Afterwork de décembre',
+      photoFileId: await illustration('afterwork'),
       titleEn: 'December afterwork',
       descriptionFr:
         'Un verre et des jeux pour finir la semaine ensemble. Boissons sans alcool prévues.',
@@ -1183,6 +1134,7 @@ async function main() {
     {
       category: 'learning',
       titleFr: 'Quiz tech : IA et cloud',
+      photoFileId: await illustration('quiz'),
       titleEn: 'Tech quiz: AI and cloud',
       descriptionFr: 'Équipes de quatre, en salle ou en ligne. Lots pour l’équipe gagnante.',
       descriptionEn: 'Teams of four, in the room or online. Prizes for the winning team.',
@@ -1192,13 +1144,14 @@ async function main() {
       locationLabel: 'Salle Atlas et en ligne',
       capacity: 4,
     },
-    [omar, ines, mehdi, rita],
+    [omar, ines, mehdi, rania],
     [newHire],
   );
   const ftour = await event(
     {
       category: 'meal',
       titleFr: 'Ftour du Ramadan',
+      photoFileId: await illustration('ftour'),
       titleEn: 'Ramadan ftour',
       descriptionFr:
         'Rompons le jeûne ensemble. Ouvert à tous les collaborateurs, jeûneurs ou non.',
@@ -1217,6 +1170,7 @@ async function main() {
       kind: 'announcement',
       authorId: hrUser.id,
       title: ftour.titleFr,
+      photoFileId: ftour.photoFileId,
       body: ftour.descriptionFr!,
       eventId: ftour.id,
       // Older than the welcome post, which stays at the top of the feed (step 1 screens).
@@ -1227,6 +1181,7 @@ async function main() {
     {
       category: 'sport',
       titleFr: 'Tournoi de baby-foot',
+      photoFileId: await illustration('babyfoot'),
       titleEn: 'Table football tournament',
       entity: 'WIRKY_MA',
       startsAt: casa(-12, '17:30'),
@@ -1235,18 +1190,6 @@ async function main() {
       capacity: 16,
     },
     [salma, omar, mehdi],
-  );
-  await event(
-    {
-      category: 'meal',
-      titleFr: 'Dîner de Noël à Lisbonne',
-      titleEn: 'Christmas dinner in Lisbon',
-      entity: 'WIRKY_PT',
-      startsAt: lisbon(9, '19:30'),
-      locationLabel: 'Lisbonne (lieu de démonstration)',
-      capacity: 20,
-    },
-    [rita],
   );
 
   // ── Step 3: the end-of-year tombola (screen 10). Draw live on 19 December, as the feed post says.
@@ -1282,7 +1225,7 @@ async function main() {
       },
     },
   });
-  for (const [i, p] of [omar, ines, salma, mehdi, newHire, rita].entries())
+  for (const [i, p] of [omar, ines, salma, mehdi, newHire, rania].entries())
     await prisma.tombolaEntry.create({
       data: {
         tombolaId: tombola.id,
@@ -1296,18 +1239,38 @@ async function main() {
     data: { tombolaId: tombola.id },
   });
 
-  // ── Step 3: community (screen 11): clubs, a club post and kudos. Demo data only.
+  // ── Step 3: clubs (screen 11, ADR 0014): leaders propose matches and sessions, members answer. Demo data only.
   const club = (
     position: number,
     data: Omit<Prisma.ClubUncheckedCreateInput, 'createdById' | 'position'>,
     members: { id: string }[],
+    leaders: { id: string }[] = [],
   ) =>
     prisma.club.create({
       data: {
         ...data,
         position,
         createdById: hrUser.id,
-        members: { create: members.map((m) => ({ personId: m.id })) },
+        members: {
+          create: members.map((m) => ({
+            personId: m.id,
+            role: leaders.some((l) => l.id === m.id) ? ('leader' as const) : ('member' as const),
+          })),
+        },
+      },
+    });
+  const meetup = (
+    clubId: string,
+    leader: { userId: string },
+    data: Omit<Prisma.ClubMeetupUncheckedCreateInput, 'clubId' | 'createdById'>,
+    going: { id: string }[],
+  ) =>
+    prisma.clubMeetup.create({
+      data: {
+        ...data,
+        clubId,
+        createdById: leader.userId,
+        responses: { create: going.map((p) => ({ personId: p.id, answer: 'yes' as const })) },
       },
     });
   const football = await club(
@@ -1316,23 +1279,52 @@ async function main() {
       icon: 'football',
       nameFr: 'Club football',
       nameEn: 'Football club',
-      descriptionFr: 'Match à cinq tous les jeudis soir. Tous niveaux bienvenus.',
-      descriptionEn: 'Five-a-side every Thursday evening. All levels welcome.',
+      descriptionFr: 'Matchs à cinq à Casablanca.',
+      descriptionEn: 'Five-a-side in Casablanca.',
+      usualPlace: 'Terrain à cinq, Casablanca (lieu de démonstration)',
       entity: 'WIRKY_MA',
     },
     [omar, mehdi, salma],
+    [omar],
   );
-  await club(
+  await meetup(
+    football.id,
+    omar,
+    {
+      title: 'Match à cinq',
+      startsAt: casa(2, '20:00'),
+      place: 'Terrain à cinq, Casablanca (lieu de démonstration)',
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Casablanca',
+      capacity: 10,
+      playersPerTeam: 5,
+      notes: 'Prévoir une tenue claire et une sombre.',
+    },
+    [omar, mehdi],
+  );
+  const gaming = await club(
     2,
     {
       icon: 'gaming',
       nameFr: 'Club gaming',
       nameEn: 'Gaming club',
-      descriptionFr: 'Tournois en ligne le vendredi midi, entre Casablanca et Lisbonne.',
-      descriptionEn: 'Online tournaments on Friday lunchtime, between Casablanca and Lisbon.',
-      entity: null,
+      descriptionFr: 'Sessions sur la PS5 du bureau, le vendredi midi.',
+      descriptionEn: 'PS5 sessions at the office, Friday lunchtime.',
+      usualPlace: 'Espace détente, bureau de Casablanca (PS5)',
+      entity: 'WIRKY_MA',
     },
-    [ines, rita],
+    [ines, rania],
+    [ines],
+  );
+  await meetup(
+    gaming.id,
+    ines,
+    {
+      title: 'Tournoi FIFA',
+      startsAt: casa(3, '12:30'),
+      place: 'Espace détente, bureau de Casablanca (PS5)',
+      capacity: 8,
+    },
+    [ines],
   );
   await club(
     3,
@@ -1346,36 +1338,26 @@ async function main() {
     },
     [ines],
   );
-  const pitch = await storeFile(hrUser.id, 'club-football.png', '', samplePitchPng());
   await prisma.post.create({
     data: {
       kind: 'club',
-      authorId: hrUser.id,
+      authorId: omar.userId,
       clubId: football.id,
       title: 'Victoire 5–3 pour l’équipe WIRKY !',
-      body: 'Belle soirée au tournoi inter-entreprises. Prochain match jeudi, venez nombreux.',
-      photoFileId: pitch.id,
+      body: 'Belle soirée au tournoi inter-entreprises. Prochain match dans l’app, répondez vite.',
+      photoFileId: await illustration('football'),
       publishedAt: hoursAgo(40),
     },
   });
   await prisma.post.create({
     data: {
-      kind: 'kudos',
-      authorId: omar.userId,
-      subjectPersonId: ines.id,
-      kudosKind: 'helping_hand',
-      body: 'Merci Inès pour ton aide sur la mise en production de vendredi !',
-      publishedAt: hoursAgo(34),
-    },
-  });
-  await prisma.post.create({
-    data: {
-      kind: 'kudos',
-      authorId: salma.userId,
-      subjectPersonId: mehdi.id,
-      kudosKind: 'teamwork',
-      body: 'Bravo pour la démo client, un vrai travail d’équipe.',
-      publishedAt: hoursAgo(50),
+      kind: 'club',
+      authorId: ines.userId,
+      clubId: gaming.id,
+      title: 'Tournoi FIFA vendredi midi',
+      body: 'Sur la PS5 du bureau, à 12h30. Répondez « Je viens » dans le club pour réserver votre place.',
+      photoFileId: await illustration('gaming'),
+      publishedAt: hoursAgo(20),
     },
   });
 

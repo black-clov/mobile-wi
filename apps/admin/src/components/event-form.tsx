@@ -20,6 +20,7 @@ import { Input, Select, Textarea } from '@/components/ui/input';
 import { useT, type MessageKey } from '@/i18n';
 import { errorMessage, fieldErrors, uploadFile } from '@/lib/api';
 import type { AdminEvent } from '@/lib/events';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png'];
 /** Events for every entity are typed in Casablanca time (head office). */
@@ -192,16 +193,21 @@ export function EventForm({
               ))}
             </Select>
           </Field>
-          <Field label={t('ev.form.entity')} error={errors.entity} help={t('ev.form.entityHelp')}>
-            <Select value={v.entity} onChange={(e) => set('entity', e.target.value as Entity | '')}>
-              <option value="">{t('ev.entity.all')}</option>
-              {ENTITIES.map((en) => (
-                <option key={en} value={en}>
-                  {t(`entity.${en}` as MessageKey)}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {MULTI_ENTITY && (
+            <Field label={t('ev.form.entity')} error={errors.entity} help={t('ev.form.entityHelp')}>
+              <Select
+                value={v.entity}
+                onChange={(e) => set('entity', e.target.value as Entity | '')}
+              >
+                <option value="">{t('ev.entity.all')}</option>
+                {ENTITIES.map((en) => (
+                  <option key={en} value={en}>
+                    {t(`entity.${en}` as MessageKey)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
 
           <Field label={t('ev.form.titleFr')} error={errors.titleFr} required>
             <Input

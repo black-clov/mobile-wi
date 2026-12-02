@@ -19,6 +19,7 @@ import { client, errorMessage, unwrap } from '@/lib/api';
 import { useCan } from '@/lib/auth';
 import { eventKey, eventsKey, fmtEventWhen, useEvent } from '@/lib/events';
 import { fmtDateTime } from '@/lib/format';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 /** V1 step 3 · one event: details, people going and the waiting list; HR edits or cancels it. */
 export default function EventPage() {
@@ -108,12 +109,14 @@ export default function EventPage() {
                   {e.address && <span className="block text-muted">{e.address}</span>}
                 </dd>
               </div>
-              <div>
-                <dt className="text-muted">{t('ev.col.for')}</dt>
-                <dd className="font-medium">
-                  {e.entity ? t(`entity.${e.entity}` as MessageKey) : t('ev.entity.all')}
-                </dd>
-              </div>
+              {MULTI_ENTITY && (
+                <div>
+                  <dt className="text-muted">{t('ev.col.for')}</dt>
+                  <dd className="font-medium">
+                    {e.entity ? t(`entity.${e.entity}` as MessageKey) : t('ev.entity.all')}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted">{t('ev.col.going')}</dt>
                 <dd className="font-medium">

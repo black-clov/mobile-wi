@@ -3,7 +3,7 @@ import { createHash, createHmac } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Clock } from '../../src/common/clock';
 import { PrismaService } from '../../src/common/prisma.service';
-import { bearer, createHarness, type Harness } from './harness';
+import { bearer, createColleague, createHarness, type Harness } from './harness';
 
 let h: Harness;
 beforeAll(async () => {
@@ -46,7 +46,7 @@ const PARTICIPANTS = [
   'salma.benali@wirky.test',
   'mehdi.kettani@wirky.test',
   'yassine.berrada@wirky.test',
-  'rita.sousa@wirky.test',
+  'rania.tazi@wirky.test',
   'salma.elamrani@wirky.test',
 ];
 
@@ -64,7 +64,7 @@ const enter = (token: string, id: string) =>
 const futureForm = (days: number) => {
   const now = h.get(Clock).now().getTime();
   return {
-    titleFr: 'Tombola de Lisbonne',
+    titleFr: 'Tombola d’une autre entité',
     entity: 'WIRKY_PT',
     entriesCloseAt: new Date(now + days * 86_400_000).toISOString(),
     drawAt: new Date(now + (days + 1) * 86_400_000).toISOString(),
@@ -123,9 +123,9 @@ describe('Step 3 · HR prepares a tombola', () => {
     expect(draft.body).toMatchObject({ status: 'draft', openedAt: null });
     expect(draft.body.fairness.commitment).toBeNull();
 
-    const rita = await h.login('rita.sousa@wirky.test');
-    await h.http().get(`/api/v1/me/tombola/${draft.body.id}`).set(bearer(rita)).expect(404);
-    await enter(rita, draft.body.id).expect(404);
+    const { token: ana } = await createColleague(h, 'ana.costa@wirky.test');
+    await h.http().get(`/api/v1/me/tombola/${draft.body.id}`).set(bearer(ana)).expect(404);
+    await enter(ana, draft.body.id).expect(404);
 
     const opened = await h
       .http()
@@ -134,8 +134,8 @@ describe('Step 3 · HR prepares a tombola', () => {
       .send({ announce: false })
       .expect(200);
     expect(opened.body.status).toBe('open');
-    expect((await enter(rita, draft.body.id).expect(200)).body.myTicketLabel).toBe('0001');
-    // Lisbon only: another entity answers 404.
+    expect((await enter(ana, draft.body.id).expect(200)).body.myTicketLabel).toBe('0001');
+    // That entity only: Morocco answers 404.
     const salma = await h.login('salma.benali@wirky.test');
     await h.http().get(`/api/v1/me/tombola/${draft.body.id}`).set(bearer(salma)).expect(404);
 

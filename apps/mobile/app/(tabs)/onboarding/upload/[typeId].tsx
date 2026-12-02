@@ -264,7 +264,7 @@ export default function UploadDocument() {
           hint={t('upload.expiryHelp')}
           value={expiresAt}
           onChangeText={setExpiresAt}
-          placeholder="2030-12-31"
+          placeholder="Ex. 2030-12-31"
           inputMode="numeric"
           maxLength={10}
         />

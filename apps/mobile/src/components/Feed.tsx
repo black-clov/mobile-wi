@@ -34,7 +34,17 @@ export function Feed({
     <SafeAreaView style={styles.screen} edges={['top']}>
       <FlatList
         style={{ flex: 1 }}
-        contentContainerStyle={[styles.frame, { padding: 20, gap: 16, paddingBottom: 32 }]}
+        // Not styles.frame: its flex: 1 caps the content at the screen height, so the feed would not scroll
+        // on Android (the browser lets it overflow, so the web app hid the bug).
+        contentContainerStyle={{
+          width: '100%',
+          maxWidth: 560,
+          alignSelf: 'center',
+          flexGrow: 1,
+          padding: 20,
+          gap: 16,
+          paddingBottom: 32,
+        }}
         data={posts}
         keyExtractor={(p) => p.id}
         refreshControl={

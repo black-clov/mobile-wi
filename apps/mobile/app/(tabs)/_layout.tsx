@@ -1,10 +1,12 @@
 import { colors, fonts } from '@wirky/design-tokens';
 import { Redirect, Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ClipboardList, Clock, HeartHandshake, House, PartyPopper, User } from '@/components/icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ClipboardList, Clock, House, PartyPopper, User, Users } from '@/components/icons';
 import { Loading } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { features } from '@/lib/features';
+import { qaBug } from '@/lib/qa';
 
 /** Screens that live inside the tab layout (so the bar stays visible) but have no tab of their own. */
 const HIDDEN = [
@@ -16,7 +18,9 @@ const HIDDEN = [
   'requests/new',
   'events/[id]',
   'tombola',
-  'community/kudos',
+  'community/[id]',
+  'community/meetup',
+  'community/news',
   'mission',
   'timesheets/[id]',
   'timesheets/history',
@@ -27,11 +31,13 @@ const HIDDEN = [
 ];
 
 /**
- * Bottom tabs (V1 intranet): Accueil · Demandes · Événements · Communauté · Profil. The timesheet tab is parked behind a feature flag.
+ * Bottom tabs (V1 intranet): Accueil · Demandes · Événements · Clubs · Profil. The timesheet tab is parked behind a feature flag.
  * Dark bar with a yellow active item, like the WIRKY Group website navigation.
  */
 export default function TabsLayout() {
   const { t } = useTranslation();
+  // Android draws edge to edge (Expo SDK 54): with 3-button navigation, the system bar would cover the tabs.
+  const bottomInset = useSafeAreaInsets().bottom;
   const { status, user } = useAuth();
   if (status === 'loading') return <Loading />;
   if (status !== 'signedIn' || !user) return <Redirect href="/login" />;
@@ -47,9 +53,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.navy,
           borderTopColor: colors.navy,
-          height: 72,
+          height: 72 + bottomInset,
           paddingTop: 8,
-          paddingBottom: 10,
+          paddingBottom: 10 + bottomInset,
         },
         // Five tabs: a smaller label and no side padding keep "Événements" and "Communauté" whole.
         tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 11, letterSpacing: -0.3 },
@@ -75,7 +81,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="events/index"
         options={{
-          title: t('tabs.events'),
+          // QA tricky T4: the Events tab stays in French in English.
+          title: qaBug('tricky') ? 'Événements' : t('tabs.events'),
           href: isCollaborator ? undefined : null,
           tabBarIcon: ({ color }) => <PartyPopper color={color} size={26} />,
         }}
@@ -85,7 +92,7 @@ export default function TabsLayout() {
         options={{
           title: t('tabs.community'),
           href: isCollaborator ? undefined : null,
-          tabBarIcon: ({ color }) => <HeartHandshake color={color} size={26} />,
+          tabBarIcon: ({ color }) => <Users color={color} size={26} />,
         }}
       />
       <Tabs.Screen

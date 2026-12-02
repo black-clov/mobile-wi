@@ -36,6 +36,7 @@ export default function Privacy() {
 
   return (
     <Screen
+      outsideTabs
       footer={
         <Button
           label={t('privacy.accept')}

@@ -16,7 +16,7 @@ screens): welcome and onboarding, requests and an HR contact, events, tombola an
   1. Welcome and onboarding: welcome screen, first-day plan, company feed with the new-joiner post,
      reactions and comments (this step).
   2. Requests and "My HR": request catalogue, instant attestations, tracked requests, HR messaging.
-  3. Culture: events, tombola, wall, kudos, clubs.
+  3. Culture: events, tombola, wall, clubs (matches and sessions, ADR 0016).
 - **Timesheets, client approval and the finance export are parked**, not deleted: they stay in the API (with their
   tests) and are hidden in both apps behind `EXPO_PUBLIC_FEATURE_TIMESHEETS` / `NEXT_PUBLIC_FEATURE_TIMESHEETS`.
   Their end-to-end tests run only when the flag is on.

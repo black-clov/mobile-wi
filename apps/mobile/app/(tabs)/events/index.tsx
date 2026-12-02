@@ -2,7 +2,7 @@ import { colors, fonts } from '@wirky/design-tokens';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { ChevronRight, MapPin, Ticket } from '@/components/icons';
 import { Card, Chip, ErrorView, Loading, Pill, Screen, type } from '@/components/ui';
 import {
@@ -14,6 +14,7 @@ import {
   type MyEvent,
 } from '@/lib/events';
 import { useMyTombola } from '@/lib/tombola';
+import { qaBug } from '@/lib/qa';
 
 /** Date tile: navy fill with the day in WIRKY yellow (yellow only on dark, ADR 0009). */
 function DateTile({ e }: { e: MyEvent }) {
@@ -93,11 +94,14 @@ export default function Events() {
               {tombola.data.title}
             </Text>
             <Text style={{ fontFamily: fonts.body, fontSize: 14, color: colors.textOnDarkMuted }}>
-              {tombola.data.myTicketLabel
-                ? t('tombola.ticket', { ticket: tombola.data.myTicketLabel })
-                : tombola.data.canEnter
-                  ? t('tombola.enterShort')
-                  : t(`tombola.status.${tombola.data.status}`)}
+              {/* QA obvious O5: the tombola card reads « undefined ». */}
+              {qaBug('obvious')
+                ? String(undefined)
+                : tombola.data.myTicketLabel
+                  ? t('tombola.ticket', { ticket: tombola.data.myTicketLabel })
+                  : tombola.data.canEnter
+                    ? t('tombola.enterShort')
+                    : t(`tombola.status.${tombola.data.status}`)}
             </Text>
           </View>
           <ChevronRight size={20} color={colors.textOnDark} />
@@ -133,32 +137,45 @@ export default function Events() {
             onPress={() => router.push(`/events/${e.id}` as Href)}
             style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
           >
-            <Card style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-              <DateTile e={e} />
-              <View style={{ flex: 1, gap: 4 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Icon size={16} color={colors.textMuted} />
-                  <Text style={type.small}>{t(`events.categories.${e.category}`)}</Text>
-                </View>
-                <Text
-                  style={[type.bodyStrong, e.cancelled && { textDecorationLine: 'line-through' }]}
-                >
-                  {e.title}
-                </Text>
-                <Text style={type.small}>{eventWhen(e)}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <MapPin size={14} color={colors.textMuted} />
-                  <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>
-                    {e.locationLabel}
-                  </Text>
-                </View>
-                {status ? (
-                  <View style={{ flexDirection: 'row', marginTop: 4 }}>
-                    <Pill label={status.label} tone={status.tone} />
+            <Card style={{ padding: 0, overflow: 'hidden' }}>
+              {e.photoUrl ? (
+                <Image
+                  source={{ uri: e.photoUrl }}
+                  accessibilityIgnoresInvertColors
+                  resizeMode="cover"
+                  style={[
+                    { width: '100%', height: 120, backgroundColor: colors.neutralSoft },
+                    (e.cancelled || e.past) && { opacity: 0.5 },
+                  ]}
+                />
+              ) : null}
+              <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', padding: 16 }}>
+                <DateTile e={e} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon size={16} color={colors.textMuted} />
+                    <Text style={type.small}>{t(`events.categories.${e.category}`)}</Text>
                   </View>
-                ) : null}
+                  <Text
+                    style={[type.bodyStrong, e.cancelled && { textDecorationLine: 'line-through' }]}
+                  >
+                    {e.title}
+                  </Text>
+                  <Text style={type.small}>{eventWhen(e)}</Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                    <MapPin size={14} color={colors.textMuted} />
+                    <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>
+                      {e.locationLabel}
+                    </Text>
+                  </View>
+                  {status ? (
+                    <View style={{ flexDirection: 'row', marginTop: 4 }}>
+                      <Pill label={status.label} tone={status.tone} />
+                    </View>
+                  ) : null}
+                </View>
+                <ChevronRight size={20} color={colors.textMuted} />
               </View>
-              <ChevronRight size={20} color={colors.textMuted} />
             </Card>
           </Pressable>
         );

@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -20,6 +19,7 @@ import { Avatar, BackHeader, Banner, ErrorView, Loading, styles, type } from '@/
 import { api, errorMessage, unwrap } from '@/lib/api';
 import { feedKey, postKey, type ReactionKind } from '@/lib/community';
 import { formatPostTime, initials } from '@/lib/format';
+import { qaBug } from '@/lib/qa';
 
 /** V1 intranet · screen 4: a post with reactions and colleagues' messages. */
 export default function PostDetail() {
@@ -103,14 +103,14 @@ export default function PostDetail() {
   const title =
     p.subject && p.kind === 'new_joiner'
       ? t('feed.welcomeTitle', { name: p.subject.firstName })
-      : p.subject && p.kind === 'kudos'
-        ? t('community.kudosTo', { name: p.subject.name })
-        : (p.title ?? t('feed.post'));
-  /** Step 3: authors delete their own kudos. */
-  const removeKudos = async () => {
+      : (p.title ?? t('feed.post'));
+  /** Step 3: club leaders delete their own club news. */
+  const removePost = async () => {
     setError(null);
     try {
-      await unwrap(api.DELETE('/api/v1/feed/{id}', { params: { path: { id } } }));
+      // QA tricky T5: « Supprimer mon actu » goes back to the clubs but the post is not deleted.
+      if (!qaBug('tricky'))
+        await unwrap(api.DELETE('/api/v1/feed/{id}', { params: { path: { id } } }));
       await qc.invalidateQueries({ queryKey: feedKey });
       router.navigate('/community');
     } catch (e) {
@@ -123,7 +123,8 @@ export default function PostDetail() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <KeyboardAvoidingView
         style={[styles.frame, { flex: 1 }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        // Android too: with edge-to-edge (Expo 54) the window no longer resizes for the keyboard.
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={{ padding: 20, gap: 16 }}
@@ -145,10 +146,10 @@ export default function PostDetail() {
                 {p.author.name} · {formatPostTime(p.publishedAt, t)}
               </Text>
               <PostBody post={p} />
-              {p.kind === 'kudos' && p.mine ? (
+              {p.kind === 'club' && p.mine ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => void removeKudos()}
+                  onPress={() => void removePost()}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -159,7 +160,7 @@ export default function PostDetail() {
                 >
                   <Trash2 size={18} color={colors.danger} />
                   <Text style={[type.bodyStrong, { color: colors.danger }]}>
-                    {t('community.deleteKudos')}
+                    {t('community.deletePost')}
                   </Text>
                 </Pressable>
               ) : null}
@@ -194,6 +195,7 @@ export default function PostDetail() {
                 {c.mine ? (
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={`${t('feed.delete')} · ${c.body.slice(0, 40)}`}
                     onPress={() => void remove(c.id)}
                     style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}
                   >

@@ -7,7 +7,7 @@ import {
 } from '@wirky/api-client';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
-import { currentLocale } from '@/i18n';
+import i18n, { currentLocale } from '@/i18n';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000';
 const isWeb = Platform.OS === 'web';
@@ -93,11 +93,27 @@ export type Res<K extends keyof operations> = OkResponse<K>;
 /** User-facing message for an error (API problem title, or a generic text). */
 export function errorMessage(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
-    const field = err.problem.errors?.[0];
-    if (err.problem.title === 'Validation failed' && field) return field.message;
-    return err.problem.detail ? `${err.problem.title} ${err.problem.detail}` : err.problem.title;
+    // The API writes its messages in English: show them in the user's language through the code.
+    const code =
+      err.problem.code?.startsWith('refresh_') || err.problem.code === 'token_expired'
+        ? 'session_expired'
+        : (err.problem.code ??
+          (err.problem.status === 404
+            ? 'not_found'
+            : err.problem.status === 403
+              ? 'forbidden'
+              : undefined));
+    if (code && i18n.exists(`errors.${code}`)) return i18n.t(`errors.${code}`);
+    if (currentLocale() === 'en') {
+      const field = err.problem.errors?.[0];
+      if (err.problem.title === 'Validation failed' && field) return field.message;
+      return err.problem.detail ? `${err.problem.title} ${err.problem.detail}` : err.problem.title;
+    }
+    return fallback;
   }
-  return fallback; // network error or unexpected failure
+  // No answer from the server (offline, server down): a message of its own, not "wrong input".
+  if (err instanceof TypeError) return i18n.t('common.network');
+  return fallback;
 }
 
 export function authHeaders(): Record<string, string> {

@@ -3,7 +3,6 @@ import {
   Controller,
   Delete,
   Get,
-  Injectable,
   Module,
   Param,
   ParseUUIDPipe,
@@ -11,47 +10,85 @@ import {
   Put,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import type { Prisma } from '@prisma/client';
 import {
   CLUB_ICONS,
   CLUB_MANAGER_ROLES,
   clubInputSchema,
-  CURRENT_PERSON_STATUSES,
+  clubLeaderSchema,
+  clubPostSchema,
   ENTITIES,
-  eventVisibleTo,
-  type ClubInput,
+  MEETUP_ANSWERS,
+  meetupAnswerSchema,
+  meetupCancelSchema,
+  meetupInputSchema,
 } from '@wirky/shared';
 import { z } from 'zod';
-import { AuditEntity } from '../../common/audit';
+import { AuditEntity, SkipAutoAudit } from '../../common/audit';
 import { CurrentUser, requirePerson, Roles, StaffOnly, type AuthUser } from '../../common/auth';
-import { Clock } from '../../common/clock';
 import { ReqLocale } from '../../common/locale';
-import { PrismaService } from '../../common/prisma.service';
-import { fullName, notFound } from '../../common/util';
 import { ApiZodBody, ApiZodResponse, zod } from '../../common/zod';
+import { ClubsService } from './clubs.service';
 
 type Locale = 'fr' | 'en';
-
-const clubInclude = {
-  members: { select: { personId: true } },
-} satisfies Prisma.ClubInclude;
-type ClubRow = Prisma.ClubGetPayload<{ include: typeof clubInclude }>;
 
 const clubViewSchema = z.object({
   id: z.string(),
   icon: z.enum(CLUB_ICONS),
   name: z.string(),
   description: z.string().nullable(),
+  usualPlace: z.string().nullable(),
   entity: z.enum(ENTITIES).nullable(),
   memberCount: z.number(),
 });
-const myClubSchema = clubViewSchema.extend({ member: z.boolean() });
+const mineSchema = { member: z.boolean(), leader: z.boolean() };
+
+/** A member who answered: first name and optional profile photo, like a WhatsApp poll. */
+const voterSchema = z.object({
+  personId: z.string(),
+  firstName: z.string(),
+  name: z.string(),
+  photoUrl: z.string().nullable(),
+  /** When they answered (null in `noAnswer`). */
+  answeredAt: z.string().nullable(),
+});
+
+const meetupSchema = z.object({
+  id: z.string(),
+  clubId: z.string(),
+  title: z.string(),
+  startsAt: z.string(),
+  place: z.string(),
+  mapUrl: z.string().nullable(),
+  capacity: z.number().nullable(),
+  playersPerTeam: z.number().nullable(),
+  notes: z.string().nullable(),
+  cancelled: z.boolean(),
+  cancelReason: z.string().nullable(),
+  past: z.boolean(),
+  full: z.boolean(),
+  goingCount: z.number(),
+  going: z.array(voterSchema),
+  notGoingCount: z.number(),
+  notGoing: z.array(voterSchema),
+  /** Organizers only (club leaders, HR): members who have not answered yet; null for other members. */
+  noAnswer: z.array(voterSchema).nullable(),
+  myAnswer: z.enum(MEETUP_ANSWERS).nullable(),
+  createdBy: z.string(),
+});
+
+const myClubSchema = clubViewSchema.extend({
+  ...mineSchema,
+  nextMeetup: z.object({ id: z.string(), title: z.string(), startsAt: z.string() }).nullable(),
+});
+const myClubDetailSchema = clubViewSchema.extend({ ...mineSchema, meetups: z.array(meetupSchema) });
+
 const adminClubSchema = clubViewSchema.extend({
   nameFr: z.string(),
   nameEn: z.string().nullable(),
   descriptionFr: z.string().nullable(),
   descriptionEn: z.string().nullable(),
   archived: z.boolean(),
+  leaderCount: z.number(),
 });
 const adminClubDetailSchema = adminClubSchema.extend({
   members: z.array(
@@ -59,163 +96,14 @@ const adminClubDetailSchema = adminClubSchema.extend({
       personId: z.string(),
       name: z.string(),
       team: z.string().nullable(),
+      leader: z.boolean(),
       joinedAt: z.string(),
     }),
   ),
+  meetups: z.array(meetupSchema),
 });
 
-/**
- * Step 3 · clubs (screen 11, ADR 0014). HR manages them; current collaborators of the club's entity (or of
- * every entity) join and leave. Collaborators see how many members a club has, not who: some clubs could
- * reveal sensitive information. Other entities' and archived clubs answer 404.
- */
-@Injectable()
-export class ClubsService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly clock: Clock,
-  ) {}
-
-  private base(c: ClubRow, l: Locale) {
-    return {
-      id: c.id,
-      icon: c.icon,
-      name: (l === 'en' && c.nameEn) || c.nameFr,
-      description: (l === 'en' && c.descriptionEn) || c.descriptionFr || null,
-      entity: c.entity,
-      memberCount: c.members.length,
-    };
-  }
-
-  private adminView(c: ClubRow, l: Locale) {
-    return {
-      ...this.base(c, l),
-      nameFr: c.nameFr,
-      nameEn: c.nameEn,
-      descriptionFr: c.descriptionFr,
-      descriptionEn: c.descriptionEn,
-      archived: !!c.archivedAt,
-    };
-  }
-
-  private async person(personId: string) {
-    const p = await this.prisma.person.findUnique({ where: { id: personId } });
-    if (!p || p.deletedAt) throw notFound('Person');
-    return p;
-  }
-
-  async listForPerson(personId: string, l: Locale) {
-    const p = await this.person(personId);
-    const rows = await this.prisma.club.findMany({
-      where: { archivedAt: null, OR: [{ entity: null }, { entity: p.entity }] },
-      include: clubInclude,
-      orderBy: [{ position: 'asc' }, { nameFr: 'asc' }],
-    });
-    return rows.map((c) => ({
-      ...this.base(c, l),
-      member: c.members.some((m) => m.personId === personId),
-    }));
-  }
-
-  private async visible(personId: string, id: string) {
-    const p = await this.person(personId);
-    const c = await this.prisma.club.findUnique({ where: { id } });
-    if (!c || c.archivedAt || !eventVisibleTo(c.entity, p.entity)) throw notFound('Club');
-    return p;
-  }
-
-  private async one(personId: string, id: string, l: Locale) {
-    const c = await this.prisma.club.findUniqueOrThrow({ where: { id }, include: clubInclude });
-    return { ...this.base(c, l), member: c.members.some((m) => m.personId === personId) };
-  }
-
-  async join(personId: string, id: string, l: Locale) {
-    const p = await this.visible(personId, id);
-    if (!CURRENT_PERSON_STATUSES.includes(p.status)) throw notFound('Club');
-    await this.prisma.clubMembership.upsert({
-      where: { clubId_personId: { clubId: id, personId } },
-      create: { clubId: id, personId },
-      update: {},
-    });
-    return this.one(personId, id, l);
-  }
-
-  async leave(personId: string, id: string, l: Locale) {
-    await this.visible(personId, id);
-    await this.prisma.clubMembership.deleteMany({ where: { clubId: id, personId } });
-    return this.one(personId, id, l);
-  }
-
-  // ───── Staff ─────
-
-  async listAdmin(l: Locale) {
-    const rows = await this.prisma.club.findMany({
-      include: clubInclude,
-      orderBy: [
-        { archivedAt: { sort: 'desc', nulls: 'first' } },
-        { position: 'asc' },
-        { nameFr: 'asc' },
-      ],
-    });
-    return rows.map((c) => this.adminView(c, l));
-  }
-
-  async getAdmin(id: string, l: Locale) {
-    const c = await this.prisma.club.findUnique({
-      where: { id },
-      include: { members: { include: { person: true }, orderBy: { createdAt: 'asc' } } },
-    });
-    if (!c) throw notFound('Club');
-    return {
-      ...this.adminView(c, l),
-      members: c.members.map((m) => ({
-        personId: m.personId,
-        name: fullName(m.person),
-        team: m.person.team,
-        joinedAt: m.createdAt.toISOString(),
-      })),
-    };
-  }
-
-  private data(input: ClubInput) {
-    return {
-      icon: input.icon,
-      nameFr: input.nameFr,
-      nameEn: input.nameEn || null,
-      descriptionFr: input.descriptionFr || null,
-      descriptionEn: input.descriptionEn || null,
-      entity: input.entity,
-    };
-  }
-
-  async create(user: AuthUser, input: ClubInput, l: Locale) {
-    const last = await this.prisma.club.aggregate({ _max: { position: true } });
-    const c = await this.prisma.club.create({
-      data: {
-        ...this.data(input),
-        archivedAt: input.archived ? this.clock.now() : null,
-        position: (last._max.position ?? 0) + 1,
-        createdById: user.userId,
-      },
-    });
-    return this.getAdmin(c.id, l);
-  }
-
-  async update(id: string, input: ClubInput, l: Locale) {
-    const c = await this.prisma.club.findUnique({ where: { id } });
-    if (!c) throw notFound('Club');
-    await this.prisma.club.update({
-      where: { id },
-      data: {
-        ...this.data(input),
-        archivedAt: input.archived ? (c.archivedAt ?? this.clock.now()) : null,
-      },
-    });
-    return this.getAdmin(id, l);
-  }
-}
-
-/** Screen 11 for collaborators: clubs they can join. */
+/** Screen 11 for collaborators: clubs they can join, their matches and sessions, and leaders' tools. */
 @ApiTags('clubs')
 @ApiBearerAuth()
 @AuditEntity('club')
@@ -230,8 +118,18 @@ export class MyClubsController {
     return this.clubs.listForPerson(requirePerson(user), l);
   }
 
+  @Get(':id')
+  @ApiZodResponse(myClubDetailSchema)
+  get(
+    @CurrentUser() user: AuthUser,
+    @ReqLocale() l: Locale,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.clubs.getForPerson(requirePerson(user), id, l);
+  }
+
   @Put(':id/membership')
-  @ApiZodResponse(myClubSchema)
+  @ApiZodResponse(myClubDetailSchema)
   join(
     @CurrentUser() user: AuthUser,
     @ReqLocale() l: Locale,
@@ -241,7 +139,7 @@ export class MyClubsController {
   }
 
   @Delete(':id/membership')
-  @ApiZodResponse(myClubSchema)
+  @ApiZodResponse(myClubDetailSchema)
   leave(
     @CurrentUser() user: AuthUser,
     @ReqLocale() l: Locale,
@@ -249,9 +147,58 @@ export class MyClubsController {
   ) {
     return this.clubs.leave(requirePerson(user), id, l);
   }
+
+  @Post(':id/meetups')
+  @SkipAutoAudit()
+  @ApiZodBody(meetupInputSchema)
+  @ApiZodResponse(meetupSchema, 201)
+  createMeetup(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(zod(meetupInputSchema)) body: z.infer<typeof meetupInputSchema>,
+  ) {
+    return this.clubs.createMeetup(user, requirePerson(user), id, body);
+  }
+
+  @Put(':id/meetups/:meetupId/answer')
+  @ApiZodBody(meetupAnswerSchema)
+  @ApiZodResponse(meetupSchema)
+  answer(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('meetupId', ParseUUIDPipe) meetupId: string,
+    @Body(zod(meetupAnswerSchema)) body: z.infer<typeof meetupAnswerSchema>,
+  ) {
+    return this.clubs.answer(requirePerson(user), id, meetupId, body.answer);
+  }
+
+  @Post(':id/meetups/:meetupId/cancel')
+  @SkipAutoAudit()
+  @ApiZodBody(meetupCancelSchema)
+  @ApiZodResponse(meetupSchema, 201)
+  cancel(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('meetupId', ParseUUIDPipe) meetupId: string,
+    @Body(zod(meetupCancelSchema)) body: z.infer<typeof meetupCancelSchema>,
+  ) {
+    return this.clubs.cancelMeetup(user, requirePerson(user), id, meetupId, body.reason);
+  }
+
+  @Post(':id/posts')
+  @SkipAutoAudit()
+  @ApiZodBody(clubPostSchema)
+  @ApiZodResponse(z.object({ id: z.string() }), 201)
+  post(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(zod(clubPostSchema)) body: z.infer<typeof clubPostSchema>,
+  ) {
+    return this.clubs.postNews(user, requirePerson(user), id, body);
+  }
 }
 
-/** Back-office: staff see the clubs (to publish club posts); HR and super admins manage them and their members. */
+/** Back-office: staff see the clubs (to publish club posts); HR and super admins manage them, members and leaders. */
 @ApiTags('admin: clubs')
 @ApiBearerAuth()
 @AuditEntity('club')
@@ -295,6 +242,35 @@ export class AdminClubsController {
     @Body(zod(clubInputSchema)) body: z.infer<typeof clubInputSchema>,
   ) {
     return this.clubs.update(id, body, l);
+  }
+
+  @Put(':id/members/:personId/leader')
+  @Roles(...CLUB_MANAGER_ROLES)
+  @SkipAutoAudit()
+  @ApiZodBody(clubLeaderSchema)
+  @ApiZodResponse(adminClubDetailSchema)
+  setLeader(
+    @CurrentUser() user: AuthUser,
+    @ReqLocale() l: Locale,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('personId', ParseUUIDPipe) personId: string,
+    @Body(zod(clubLeaderSchema)) body: z.infer<typeof clubLeaderSchema>,
+  ) {
+    return this.clubs.setLeader(user, id, personId, body.leader, l);
+  }
+
+  @Post(':id/meetups/:meetupId/cancel')
+  @Roles(...CLUB_MANAGER_ROLES)
+  @SkipAutoAudit()
+  @ApiZodBody(meetupCancelSchema)
+  @ApiZodResponse(meetupSchema, 201)
+  cancel(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('meetupId', ParseUUIDPipe) meetupId: string,
+    @Body(zod(meetupCancelSchema)) body: z.infer<typeof meetupCancelSchema>,
+  ) {
+    return this.clubs.cancelMeetup(user, null, id, meetupId, body.reason);
   }
 }
 

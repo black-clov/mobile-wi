@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card';
 import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { useI18n, type MessageKey } from '@/i18n';
 import { useClubs } from '@/lib/clubs';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 /** V1 step 3 · WIRKY clubs (screen 11): HR creates them; collaborators join in the app. */
 export default function ClubsPage() {
@@ -44,7 +45,7 @@ export default function ClubsPage() {
             <thead>
               <Tr>
                 <Th>{t('cl.col.club')}</Th>
-                <Th>{t('cl.col.for')}</Th>
+                {MULTI_ENTITY && <Th>{t('cl.col.for')}</Th>}
                 <Th>{t('cl.col.members')}</Th>
               </Tr>
             </thead>
@@ -62,9 +63,11 @@ export default function ClubsPage() {
                       {t(`cl.icon.${c.icon}` as MessageKey)}
                     </span>
                   </Td>
-                  <Td className="text-sm">
-                    {c.entity ? t(`entity.${c.entity}` as MessageKey) : t('ev.entity.all')}
-                  </Td>
+                  {MULTI_ENTITY && (
+                    <Td className="text-sm">
+                      {c.entity ? t(`entity.${c.entity}` as MessageKey) : t('ev.entity.all')}
+                    </Td>
+                  )}
                   <Td>
                     {c.archived ? (
                       <Badge tone="neutral">{t('cl.archived')}</Badge>

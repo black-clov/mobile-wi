@@ -1,0 +1,24 @@
+# WIRKY Connect API for Railway (QA staging, infra/railway/README.md). One image, two services:
+# "api" (web) and "worker" (WIRKY_PROCESS=worker). At the repository root on purpose: uploads made
+# with the Railway CLI from Windows do not find a Dockerfile in a sub-folder.
+# Build context: the repository root.
+FROM node:22-bookworm-slim
+
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH PLAYWRIGHT_BROWSERS_PATH=/ms-playwright CI=true
+# Prisma picks its query engine from the OpenSSL it finds at build time: install it first.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* && corepack enable
+WORKDIR /app
+
+# Only the API and the workspace packages it uses (the mobile and admin apps are not installed).
+COPY . .
+RUN pnpm install --frozen-lockfile --filter "@wirky/api..." \
+ && pnpm --filter "@wirky/api..." build \
+ && pnpm --filter @wirky/api exec playwright install --with-deps chromium \
+ && rm -rf /root/.cache
+
+ENV NODE_ENV=production
+EXPOSE 3000
+# WIRKY_PROCESS=worker runs the job worker; otherwise the web API, after running the migrations.
+# WIRKY_PROCESS=all runs both in one service (QA staging on Railway's free plan, which caps the number of services).
+CMD ["sh", "-c", "if [ \"$WIRKY_PROCESS\" = worker ]; then exec node apps/api/dist/worker.js; fi; pnpm --filter @wirky/api db:deploy || exit 1; if [ \"$WIRKY_PROCESS\" = all ]; then node apps/api/dist/worker.js & fi; exec node apps/api/dist/main.js"]

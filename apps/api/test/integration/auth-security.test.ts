@@ -91,7 +91,7 @@ describe('AU – accounts and authentication', () => {
       .http()
       .post('/api/v1/auth/login')
       .set('X-Client', 'app')
-      .send({ email: 'rita.sousa@wirky.test', password: SEED_PASSWORD });
+      .send({ email: 'rania.tazi@wirky.test', password: SEED_PASSWORD });
     expect(res.body.refreshToken).toBeUndefined();
     const cookie = String(res.headers['set-cookie']);
     expect(cookie).toContain('wirky_rt_app=');

@@ -26,7 +26,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen>
+    <Screen outsideTabs>
       <BackHeader title={t('auth.signInTitle')} />
       <Text style={type.h1} accessibilityRole="header">
         {t('auth.forgotTitle')}

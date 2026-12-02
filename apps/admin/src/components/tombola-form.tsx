@@ -18,6 +18,7 @@ import { Input, Select, Textarea } from '@/components/ui/input';
 import { useT, type MessageKey } from '@/i18n';
 import { errorMessage, fieldErrors } from '@/lib/api';
 import type { AdminTombola } from '@/lib/tombola';
+import { MULTI_ENTITY } from '@/lib/entities';
 
 const DEFAULT_ZONE = TIMEZONE_BY_ENTITY.WIRKY_MA;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -156,24 +157,28 @@ export function TombolaForm({
               onChange={(e) => set('descriptionEn', e.target.value)}
             />
           </Field>
-          <Field
-            label={t('tb.form.entity')}
-            help={entityLocked ? t('tb.form.entityLocked') : t('ev.form.entityHelp')}
-          >
-            <Select
-              value={entity}
-              disabled={entityLocked}
-              onChange={(e) => setEntity(e.target.value as Entity | '')}
-            >
-              <option value="">{t('ev.entity.all')}</option>
-              {ENTITIES.map((en) => (
-                <option key={en} value={en}>
-                  {t(`entity.${en}` as MessageKey)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div />
+          {MULTI_ENTITY && (
+            <>
+              <Field
+                label={t('tb.form.entity')}
+                help={entityLocked ? t('tb.form.entityLocked') : t('ev.form.entityHelp')}
+              >
+                <Select
+                  value={entity}
+                  disabled={entityLocked}
+                  onChange={(e) => setEntity(e.target.value as Entity | '')}
+                >
+                  <option value="">{t('ev.entity.all')}</option>
+                  {ENTITIES.map((en) => (
+                    <option key={en} value={en}>
+                      {t(`entity.${en}` as MessageKey)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <div />
+            </>
+          )}
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label={t('tb.form.closeDate')} error={errors.entriesCloseAt} required>
               <Input

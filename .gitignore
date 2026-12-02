@@ -13,3 +13,10 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 apps/mobile/dist/
+
+# QA tool APKs (apps/mobile/scripts/build-qa-apks.sh)
+/qa-dist
+# APK under test for the QA suites (qa/suites/*/ → ../../apps/)
+*.apk
+# Private answer key for the QA tool evaluation: never in the (public) repo
+/qa-answer-key

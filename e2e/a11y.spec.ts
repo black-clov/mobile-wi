@@ -45,10 +45,13 @@ test('welcome, first day, feed, post, notifications and profile are accessible',
     '/events',
     '/tombola',
     '/community',
-    '/community/kudos',
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     expect(await audit(page), path).toEqual([]);
   }
+  // A club page, with its matches and the answer buttons.
+  await page.getByRole('button', { name: 'Voir le club · Club football' }).click();
+  await expect(page.getByText('Match à cinq', { exact: true })).toBeVisible();
+  expect(await audit(page), 'club').toEqual([]);
 });

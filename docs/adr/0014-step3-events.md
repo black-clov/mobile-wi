@@ -1,6 +1,7 @@
 # 0014. Step 3 – events, tombola and community (lots 1 to 3)
 
-- Status: accepted (scope and tombola rules approved by the project owner) · 2026-12-01
+- Status: accepted (scope and tombola rules approved by the project owner) · 2026-12-01 · lot 3 (kudos, club
+  rules, "Espace fan") superseded by ADR 0016: no kudos, clubs with leaders and matches, Morocco only
 
 ## Context
 
@@ -73,7 +74,9 @@ are fictional; the seed uses demo data.
   before publication).
 - **Audit**: create, update, delete, open, each ticket, each draw (prize and ticket), consent and publication.
 
-## Lot 3 · WIRKY fan space: kudos and clubs
+## Lot 3 · WIRKY fan space: kudos and clubs (superseded by ADR 0016)
+
+> Kept for history. Kudos were removed, and clubs now have leaders who propose matches (ADR 0016).
 
 - **Kudos** are feed posts of kind `kudos`: a current collaborator (`onboarding` or `active`) thanks another one
   (never themselves, never staff) with a kind (Merci, Bravo, Esprit d'équipe, Coup de main) and a message of up

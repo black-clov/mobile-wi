@@ -161,3 +161,40 @@ export function lastApprovalToken(jobs: RecordedJob[], to?: string): string {
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+/**
+ * Creates a current collaborator of another entity, with the seed password. V1 demo data is Morocco-only
+ * (ACTIVE_ENTITIES), so tests that check entity scoping make their own Portuguese colleague.
+ */
+export async function createColleague(
+  h: Harness,
+  email: string,
+  opts: { firstName?: string; lastName?: string; entity?: 'WIRKY_MA' | 'WIRKY_PT' } = {},
+): Promise<{ personId: string; token: string }> {
+  const { PrismaService } = await import('../../src/common/prisma.service');
+  const prisma = h.get(PrismaService);
+  const model = await prisma.user.findUniqueOrThrow({
+    where: { email: 'salma.benali@wirky.test' },
+  });
+  const user = await prisma.user.create({
+    data: {
+      email,
+      passwordHash: model.passwordHash,
+      locale: 'fr',
+      privacyAcceptedVersion: (
+        await prisma.user.findUniqueOrThrow({ where: { email: 'omar.chraibi@wirky.test' } })
+      ).privacyAcceptedVersion,
+      roles: { create: { role: 'collaborator' } },
+    },
+  });
+  const person = await prisma.person.create({
+    data: {
+      userId: user.id,
+      firstName: opts.firstName ?? 'Ana',
+      lastName: opts.lastName ?? 'Costa',
+      status: 'active',
+      entity: opts.entity ?? 'WIRKY_PT',
+    },
+  });
+  return { personId: person.id, token: await h.login(email) };
+}

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, Injectable, Module, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Injectable,
+  Module,
+  Patch,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Prisma } from '@prisma/client';
 import {
@@ -8,6 +19,7 @@ import {
   PERSON_STATUSES,
   PRIVACY_NOTICE_VERSION,
   privacyAcceptSchema,
+  profilePhotoSchema,
   TIMESHEET_STATUSES,
   TIMEZONE_BY_ENTITY,
   updateMeSchema,
@@ -22,12 +34,14 @@ import { CurrentUser, requirePerson, Roles, type AuthUser } from '../../common/a
 import { Clock } from '../../common/clock';
 import { ReqLocale } from '../../common/locale';
 import { PrismaService } from '../../common/prisma.service';
-import { dbDate, fullName, iso, isoOrNull, notFound } from '../../common/util';
+import { dbDate, fullName, iso, isoOrNull, notFound, personPhotoUrl } from '../../common/util';
 import { ApiZodBody, ApiZodResponse, zod } from '../../common/zod';
 import { AuthModule } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';
 import { DocumentsModule } from '../documents/documents.module';
+import { FilesService } from '../documents/files.service';
 import { OnboardingService } from '../documents/onboarding.service';
+import { StorageService } from '../../common/storage.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { notificationSchema } from '../notifications/notifications.module';
 import { TimesheetsModule } from '../timesheets/timesheets.module';
@@ -48,6 +62,8 @@ const meSchema = z.object({
       status: z.enum(PERSON_STATUSES),
       entity: z.enum(ENTITIES),
       employeeNumber: z.string().nullable(),
+      /** Optional profile photo, shown to colleagues (club answers). */
+      photoUrl: z.string().nullable(),
     })
     .nullable(),
   notificationPrefs: z.object({ mutedTypes: z.array(z.string()) }),
@@ -116,12 +132,15 @@ export class MeService {
     private readonly onboarding: OnboardingService,
     private readonly notifications: NotificationsService,
     private readonly clock: Clock,
+    private readonly files: FilesService,
+    private readonly storage: StorageService,
+    private readonly audit: AuditService,
   ) {}
 
   async me(userId: string) {
     const u = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { roles: true, person: true, staffProfile: true },
+      include: { roles: true, person: { include: { photo: true } }, staffProfile: true },
     });
     const roles = u.roles.map((r) => r.role);
     const names = u.person ?? u.staffProfile;
@@ -140,6 +159,7 @@ export class MeService {
             status: u.person.status,
             entity: u.person.entity,
             employeeNumber: u.person.employeeNumber,
+            photoUrl: await personPhotoUrl(this.storage, u.person.photo),
           }
         : null,
       notificationPrefs: {
@@ -157,6 +177,34 @@ export class MeService {
       backupUserId: u.staffProfile?.backupUserId ?? null,
       awayUntil: isoOrNull(u.staffProfile?.awayUntil),
     };
+  }
+
+  /** Adds or replaces the profile photo (JPEG or PNG, checked like any upload). */
+  async setPhoto(user: AuthUser, fileId: string) {
+    const personId = requirePerson(user);
+    await this.files.confirm(fileId, user.userId, ['image/jpeg', 'image/png']);
+    await this.prisma.person.update({ where: { id: personId }, data: { photoFileId: fileId } });
+    await this.audit.log({
+      actorType: 'user',
+      actorId: user.userId,
+      action: 'person.photo_set',
+      entity: 'person',
+      entityId: personId,
+    });
+    return this.me(user.userId);
+  }
+
+  async removePhoto(user: AuthUser) {
+    const personId = requirePerson(user);
+    await this.prisma.person.update({ where: { id: personId }, data: { photoFileId: null } });
+    await this.audit.log({
+      actorType: 'user',
+      actorId: user.userId,
+      action: 'person.photo_remove',
+      entity: 'person',
+      entityId: personId,
+    });
+    return this.me(user.userId);
   }
 
   async update(userId: string, input: z.infer<typeof updateMeSchema>) {
@@ -471,6 +519,26 @@ export class MeController {
       link: u.person ? `/people/${u.person.id}` : undefined,
     });
     return { status: 'requested', requestedAt: u.deletionRequestedAt!.toISOString() };
+  }
+
+  @Put('photo')
+  @Roles('collaborator')
+  @SkipAutoAudit()
+  @ApiZodBody(profilePhotoSchema)
+  @ApiZodResponse(meSchema)
+  setPhoto(
+    @CurrentUser() user: AuthUser,
+    @Body(zod(profilePhotoSchema)) body: z.infer<typeof profilePhotoSchema>,
+  ) {
+    return this.me.setPhoto(user, body.fileId);
+  }
+
+  @Delete('photo')
+  @Roles('collaborator')
+  @SkipAutoAudit()
+  @ApiZodResponse(meSchema)
+  removePhoto(@CurrentUser() user: AuthUser) {
+    return this.me.removePhoto(user);
   }
 
   @Post('logout-everywhere')

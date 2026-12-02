@@ -1025,13 +1025,18 @@
                         "employeeNumber": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "photoUrl": {
+                          "nullable": true,
+                          "type": "string"
                         }
                       },
                       "required": [
                         "id",
                         "status",
                         "entity",
-                        "employeeNumber"
+                        "employeeNumber",
+                        "photoUrl"
                       ],
                       "additionalProperties": false
                     },
@@ -1174,7 +1179,7 @@
                             "request_update",
                             "event_update",
                             "tombola_win",
-                            "kudos"
+                            "club_meetup"
                           ]
                         }
                       }
@@ -1275,13 +1280,18 @@
                         "employeeNumber": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "photoUrl": {
+                          "nullable": true,
+                          "type": "string"
                         }
                       },
                       "required": [
                         "id",
                         "status",
                         "entity",
-                        "employeeNumber"
+                        "employeeNumber",
+                        "photoUrl"
                       ],
                       "additionalProperties": false
                     },
@@ -1829,6 +1839,402 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/photo": {
+      "put": {
+        "operationId": "Me_setPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fileId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "fileId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "collaborator",
+                          "recruiter",
+                          "hr",
+                          "delivery_manager",
+                          "finance",
+                          "super_admin"
+                        ]
+                      }
+                    },
+                    "isStaff": {
+                      "type": "boolean"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "person": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "onboarding",
+                            "active",
+                            "alumni"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string",
+                          "enum": [
+                            "WIRKY_MA",
+                            "WIRKY_PT"
+                          ]
+                        },
+                        "employeeNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "photoUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status",
+                        "entity",
+                        "employeeNumber",
+                        "photoUrl"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "notificationPrefs": {
+                      "type": "object",
+                      "properties": {
+                        "mutedTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "mutedTypes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mutableNotificationTypes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "privacy": {
+                      "type": "object",
+                      "properties": {
+                        "requiredVersion": {
+                          "type": "string"
+                        },
+                        "acceptedVersion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "mustAccept": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "requiredVersion",
+                        "acceptedVersion",
+                        "mustAccept"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "deletionRequestedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "totpEnabled": {
+                      "type": "boolean"
+                    },
+                    "welcomeNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "backupUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "awayUntil": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "locale",
+                    "roles",
+                    "isStaff",
+                    "firstName",
+                    "lastName",
+                    "phone",
+                    "person",
+                    "notificationPrefs",
+                    "mutableNotificationTypes",
+                    "privacy",
+                    "deletionRequestedAt",
+                    "totpEnabled",
+                    "welcomeNote",
+                    "backupUserId",
+                    "awayUntil"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "Me_removePhoto",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "locale": {
+                      "type": "string",
+                      "enum": [
+                        "fr",
+                        "en"
+                      ]
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "collaborator",
+                          "recruiter",
+                          "hr",
+                          "delivery_manager",
+                          "finance",
+                          "super_admin"
+                        ]
+                      }
+                    },
+                    "isStaff": {
+                      "type": "boolean"
+                    },
+                    "firstName": {
+                      "type": "string"
+                    },
+                    "lastName": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "person": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "onboarding",
+                            "active",
+                            "alumni"
+                          ]
+                        },
+                        "entity": {
+                          "type": "string",
+                          "enum": [
+                            "WIRKY_MA",
+                            "WIRKY_PT"
+                          ]
+                        },
+                        "employeeNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "photoUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status",
+                        "entity",
+                        "employeeNumber",
+                        "photoUrl"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "notificationPrefs": {
+                      "type": "object",
+                      "properties": {
+                        "mutedTypes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "mutedTypes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "mutableNotificationTypes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "privacy": {
+                      "type": "object",
+                      "properties": {
+                        "requiredVersion": {
+                          "type": "string"
+                        },
+                        "acceptedVersion": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "mustAccept": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "requiredVersion",
+                        "acceptedVersion",
+                        "mustAccept"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "deletionRequestedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "totpEnabled": {
+                      "type": "boolean"
+                    },
+                    "welcomeNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "backupUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "awayUntil": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "locale",
+                    "roles",
+                    "isStaff",
+                    "firstName",
+                    "lastName",
+                    "phone",
+                    "person",
+                    "notificationPrefs",
+                    "mutableNotificationTypes",
+                    "privacy",
+                    "deletionRequestedAt",
+                    "totpEnabled",
+                    "welcomeNote",
+                    "backupUserId",
+                    "awayUntil"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         },
         "security": [
@@ -8449,7 +8855,6 @@
                 "new_joiner",
                 "announcement",
                 "general",
-                "kudos",
                 "club"
               ]
             }
@@ -8487,7 +8892,6 @@
                               "new_joiner",
                               "announcement",
                               "general",
-                              "kudos",
                               "club"
                             ]
                           },
@@ -8552,16 +8956,6 @@
                           "tombolaId": {
                             "nullable": true,
                             "type": "string"
-                          },
-                          "kudosKind": {
-                            "nullable": true,
-                            "type": "string",
-                            "enum": [
-                              "thanks",
-                              "well_done",
-                              "teamwork",
-                              "helping_hand"
-                            ]
                           },
                           "club": {
                             "nullable": true,
@@ -8654,7 +9048,6 @@
                           "photoUrl",
                           "eventId",
                           "tombolaId",
-                          "kudosKind",
                           "club",
                           "mine",
                           "publishedAt",
@@ -8675,311 +9068,6 @@
                   "required": [
                     "data",
                     "nextCursor"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "feed"
-        ]
-      }
-    },
-    "/api/v1/feed/kudos": {
-      "post": {
-        "operationId": "Feed_kudos",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "colleagueId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "thanks",
-                      "well_done",
-                      "teamwork",
-                      "helping_hand"
-                    ]
-                  },
-                  "body": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 500
-                  }
-                },
-                "required": [
-                  "colleagueId",
-                  "kind",
-                  "body"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "kind": {
-                      "type": "string",
-                      "enum": [
-                        "new_joiner",
-                        "announcement",
-                        "general",
-                        "kudos",
-                        "club"
-                      ]
-                    },
-                    "title": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "body": {
-                      "type": "string"
-                    },
-                    "author": {
-                      "type": "object",
-                      "properties": {
-                        "userId": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "subtitle": {
-                          "nullable": true,
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "userId",
-                        "name",
-                        "subtitle"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "subject": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "personId": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "firstName": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "personId",
-                        "name",
-                        "firstName"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "photoUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "eventId": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tombolaId": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "kudosKind": {
-                      "nullable": true,
-                      "type": "string",
-                      "enum": [
-                        "thanks",
-                        "well_done",
-                        "teamwork",
-                        "helping_hand"
-                      ]
-                    },
-                    "club": {
-                      "nullable": true,
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "icon": {
-                          "type": "string",
-                          "enum": [
-                            "football",
-                            "gaming",
-                            "running",
-                            "music",
-                            "reading",
-                            "other"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "name",
-                        "icon"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "mine": {
-                      "type": "boolean"
-                    },
-                    "publishedAt": {
-                      "type": "string"
-                    },
-                    "hidden": {
-                      "type": "boolean"
-                    },
-                    "reactions": {
-                      "type": "object",
-                      "properties": {
-                        "congrats": {
-                          "type": "number"
-                        },
-                        "welcome": {
-                          "type": "number"
-                        },
-                        "clap": {
-                          "type": "number"
-                        },
-                        "love": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "congrats",
-                        "welcome",
-                        "clap",
-                        "love"
-                      ],
-                      "additionalProperties": false
-                    },
-                    "reactionTotal": {
-                      "type": "number"
-                    },
-                    "myReactions": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "enum": [
-                          "congrats",
-                          "welcome",
-                          "clap",
-                          "love"
-                        ]
-                      }
-                    },
-                    "commentCount": {
-                      "type": "number"
-                    },
-                    "comments": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "body": {
-                            "type": "string"
-                          },
-                          "author": {
-                            "type": "object",
-                            "properties": {
-                              "userId": {
-                                "nullable": true,
-                                "type": "string"
-                              },
-                              "name": {
-                                "type": "string"
-                              },
-                              "subtitle": {
-                                "nullable": true,
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "userId",
-                              "name",
-                              "subtitle"
-                            ],
-                            "additionalProperties": false
-                          },
-                          "createdAt": {
-                            "type": "string"
-                          },
-                          "hidden": {
-                            "type": "boolean"
-                          },
-                          "mine": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "body",
-                          "author",
-                          "createdAt",
-                          "hidden",
-                          "mine"
-                        ],
-                        "additionalProperties": false
-                      }
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "kind",
-                    "title",
-                    "body",
-                    "author",
-                    "subject",
-                    "photoUrl",
-                    "eventId",
-                    "tombolaId",
-                    "kudosKind",
-                    "club",
-                    "mine",
-                    "publishedAt",
-                    "hidden",
-                    "reactions",
-                    "reactionTotal",
-                    "myReactions",
-                    "commentCount",
-                    "comments"
                   ],
                   "additionalProperties": false
                 }
@@ -9027,7 +9115,6 @@
                         "new_joiner",
                         "announcement",
                         "general",
-                        "kudos",
                         "club"
                       ]
                     },
@@ -9092,16 +9179,6 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
-                    },
-                    "kudosKind": {
-                      "nullable": true,
-                      "type": "string",
-                      "enum": [
-                        "thanks",
-                        "well_done",
-                        "teamwork",
-                        "helping_hand"
-                      ]
                     },
                     "club": {
                       "nullable": true,
@@ -9248,7 +9325,6 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
-                    "kudosKind",
                     "club",
                     "mine",
                     "publishedAt",
@@ -9375,7 +9451,6 @@
                         "new_joiner",
                         "announcement",
                         "general",
-                        "kudos",
                         "club"
                       ]
                     },
@@ -9440,16 +9515,6 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
-                    },
-                    "kudosKind": {
-                      "nullable": true,
-                      "type": "string",
-                      "enum": [
-                        "thanks",
-                        "well_done",
-                        "teamwork",
-                        "helping_hand"
-                      ]
                     },
                     "club": {
                       "nullable": true,
@@ -9542,7 +9607,6 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
-                    "kudosKind",
                     "club",
                     "mine",
                     "publishedAt",
@@ -9665,64 +9729,6 @@
                     "deleted"
                   ],
                   "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "feed"
-        ]
-      }
-    },
-    "/api/v1/me/colleagues": {
-      "get": {
-        "operationId": "Colleagues_search",
-        "parameters": [
-          {
-            "name": "search",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 80
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "subtitle": {
-                        "nullable": true,
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "subtitle"
-                    ],
-                    "additionalProperties": false
-                  }
                 }
               }
             }
@@ -10070,7 +10076,6 @@
                         "new_joiner",
                         "announcement",
                         "general",
-                        "kudos",
                         "club"
                       ]
                     },
@@ -10135,16 +10140,6 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
-                    },
-                    "kudosKind": {
-                      "nullable": true,
-                      "type": "string",
-                      "enum": [
-                        "thanks",
-                        "well_done",
-                        "teamwork",
-                        "helping_hand"
-                      ]
                     },
                     "club": {
                       "nullable": true,
@@ -10291,7 +10286,6 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
-                    "kudosKind",
                     "club",
                     "mine",
                     "publishedAt",
@@ -10366,7 +10360,6 @@
                         "new_joiner",
                         "announcement",
                         "general",
-                        "kudos",
                         "club"
                       ]
                     },
@@ -10431,16 +10424,6 @@
                     "tombolaId": {
                       "nullable": true,
                       "type": "string"
-                    },
-                    "kudosKind": {
-                      "nullable": true,
-                      "type": "string",
-                      "enum": [
-                        "thanks",
-                        "well_done",
-                        "teamwork",
-                        "helping_hand"
-                      ]
                     },
                     "club": {
                       "nullable": true,
@@ -10587,7 +10570,6 @@
                     "photoUrl",
                     "eventId",
                     "tombolaId",
-                    "kudosKind",
                     "club",
                     "mine",
                     "publishedAt",
@@ -19594,6 +19576,10 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "usualPlace": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "entity": {
                         "nullable": true,
                         "type": "string",
@@ -19607,6 +19593,30 @@
                       },
                       "member": {
                         "type": "boolean"
+                      },
+                      "leader": {
+                        "type": "boolean"
+                      },
+                      "nextMeetup": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "startsAt"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -19614,12 +19624,299 @@
                       "icon",
                       "name",
                       "description",
+                      "usualPlace",
                       "entity",
                       "memberCount",
-                      "member"
+                      "member",
+                      "leader",
+                      "nextMeetup"
                     ],
                     "additionalProperties": false
                   }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}": {
+      "get": {
+        "operationId": "MyClubs_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "member": {
+                      "type": "boolean"
+                    },
+                    "leader": {
+                      "type": "boolean"
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "usualPlace",
+                    "entity",
+                    "memberCount",
+                    "member",
+                    "leader",
+                    "meetups"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -19677,6 +19974,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "entity": {
                       "nullable": true,
                       "type": "string",
@@ -19690,6 +19991,201 @@
                     },
                     "member": {
                       "type": "boolean"
+                    },
+                    "leader": {
+                      "type": "boolean"
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -19697,9 +20193,12 @@
                     "icon",
                     "name",
                     "description",
+                    "usualPlace",
                     "entity",
                     "memberCount",
-                    "member"
+                    "member",
+                    "leader",
+                    "meetups"
                   ],
                   "additionalProperties": false
                 }
@@ -19757,6 +20256,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "entity": {
                       "nullable": true,
                       "type": "string",
@@ -19770,6 +20273,201 @@
                     },
                     "member": {
                       "type": "boolean"
+                    },
+                    "leader": {
+                      "type": "boolean"
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -19777,9 +20475,858 @@
                     "icon",
                     "name",
                     "description",
+                    "usualPlace",
                     "entity",
                     "memberCount",
-                    "member"
+                    "member",
+                    "leader",
+                    "meetups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}/meetups": {
+      "post": {
+        "operationId": "MyClubs_createMeetup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "example": "2026-12-10T18:30:00+01:00"
+                  },
+                  "place": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "mapUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500,
+                    "format": "uri"
+                  },
+                  "capacity": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  },
+                  "playersPerTeam": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 11
+                  },
+                  "notes": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "title",
+                  "startsAt",
+                  "place"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clubId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    },
+                    "mapUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "playersPerTeam": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "full": {
+                      "type": "boolean"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "going": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notGoingCount": {
+                      "type": "number"
+                    },
+                    "notGoing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noAnswer": {
+                      "nullable": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "myAnswer": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "no"
+                      ]
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clubId",
+                    "title",
+                    "startsAt",
+                    "place",
+                    "mapUrl",
+                    "capacity",
+                    "playersPerTeam",
+                    "notes",
+                    "cancelled",
+                    "cancelReason",
+                    "past",
+                    "full",
+                    "goingCount",
+                    "going",
+                    "notGoingCount",
+                    "notGoing",
+                    "noAnswer",
+                    "myAnswer",
+                    "createdBy"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}/meetups/{meetupId}/answer": {
+      "put": {
+        "operationId": "MyClubs_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "meetupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answer": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  }
+                },
+                "required": [
+                  "answer"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clubId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    },
+                    "mapUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "playersPerTeam": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "full": {
+                      "type": "boolean"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "going": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notGoingCount": {
+                      "type": "number"
+                    },
+                    "notGoing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noAnswer": {
+                      "nullable": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "myAnswer": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "no"
+                      ]
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clubId",
+                    "title",
+                    "startsAt",
+                    "place",
+                    "mapUrl",
+                    "capacity",
+                    "playersPerTeam",
+                    "notes",
+                    "cancelled",
+                    "cancelReason",
+                    "past",
+                    "full",
+                    "goingCount",
+                    "going",
+                    "notGoingCount",
+                    "notGoing",
+                    "noAnswer",
+                    "myAnswer",
+                    "createdBy"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}/meetups/{meetupId}/cancel": {
+      "post": {
+        "operationId": "MyClubs_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "meetupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clubId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    },
+                    "mapUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "playersPerTeam": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "full": {
+                      "type": "boolean"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "going": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notGoingCount": {
+                      "type": "number"
+                    },
+                    "notGoing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noAnswer": {
+                      "nullable": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "myAnswer": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "no"
+                      ]
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clubId",
+                    "title",
+                    "startsAt",
+                    "place",
+                    "mapUrl",
+                    "capacity",
+                    "playersPerTeam",
+                    "notes",
+                    "cancelled",
+                    "cancelReason",
+                    "past",
+                    "full",
+                    "goingCount",
+                    "going",
+                    "notGoingCount",
+                    "notGoing",
+                    "noAnswer",
+                    "myAnswer",
+                    "createdBy"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "clubs"
+        ]
+      }
+    },
+    "/api/v1/me/clubs/{id}/posts": {
+      "post": {
+        "operationId": "MyClubs_post",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 160
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id"
                   ],
                   "additionalProperties": false
                 }
@@ -19832,6 +21379,10 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "usualPlace": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "entity": {
                         "nullable": true,
                         "type": "string",
@@ -19860,6 +21411,9 @@
                       },
                       "archived": {
                         "type": "boolean"
+                      },
+                      "leaderCount": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -19867,13 +21421,15 @@
                       "icon",
                       "name",
                       "description",
+                      "usualPlace",
                       "entity",
                       "memberCount",
                       "nameFr",
                       "nameEn",
                       "descriptionFr",
                       "descriptionEn",
-                      "archived"
+                      "archived",
+                      "leaderCount"
                     ],
                     "additionalProperties": false
                   }
@@ -19932,6 +21488,11 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "usualPlace": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
                   "entity": {
                     "default": null,
                     "nullable": true,
@@ -19983,6 +21544,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "entity": {
                       "nullable": true,
                       "type": "string",
@@ -20012,6 +21577,9 @@
                     "archived": {
                       "type": "boolean"
                     },
+                    "leaderCount": {
+                      "type": "number"
+                    },
                     "members": {
                       "type": "array",
                       "items": {
@@ -20027,6 +21595,9 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "leader": {
+                            "type": "boolean"
+                          },
                           "joinedAt": {
                             "type": "string"
                           }
@@ -20035,7 +21606,200 @@
                           "personId",
                           "name",
                           "team",
+                          "leader",
                           "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
                         ],
                         "additionalProperties": false
                       }
@@ -20046,6 +21810,7 @@
                     "icon",
                     "name",
                     "description",
+                    "usualPlace",
                     "entity",
                     "memberCount",
                     "nameFr",
@@ -20053,7 +21818,9 @@
                     "descriptionFr",
                     "descriptionEn",
                     "archived",
-                    "members"
+                    "leaderCount",
+                    "members",
+                    "meetups"
                   ],
                   "additionalProperties": false
                 }
@@ -20113,6 +21880,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "entity": {
                       "nullable": true,
                       "type": "string",
@@ -20142,6 +21913,9 @@
                     "archived": {
                       "type": "boolean"
                     },
+                    "leaderCount": {
+                      "type": "number"
+                    },
                     "members": {
                       "type": "array",
                       "items": {
@@ -20157,6 +21931,9 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "leader": {
+                            "type": "boolean"
+                          },
                           "joinedAt": {
                             "type": "string"
                           }
@@ -20165,7 +21942,200 @@
                           "personId",
                           "name",
                           "team",
+                          "leader",
                           "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
                         ],
                         "additionalProperties": false
                       }
@@ -20176,6 +22146,7 @@
                     "icon",
                     "name",
                     "description",
+                    "usualPlace",
                     "entity",
                     "memberCount",
                     "nameFr",
@@ -20183,7 +22154,9 @@
                     "descriptionFr",
                     "descriptionEn",
                     "archived",
-                    "members"
+                    "leaderCount",
+                    "members",
+                    "meetups"
                   ],
                   "additionalProperties": false
                 }
@@ -20250,6 +22223,11 @@
                     "type": "string",
                     "maxLength": 500
                   },
+                  "usualPlace": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
                   "entity": {
                     "default": null,
                     "nullable": true,
@@ -20301,6 +22279,10 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "entity": {
                       "nullable": true,
                       "type": "string",
@@ -20330,6 +22312,9 @@
                     "archived": {
                       "type": "boolean"
                     },
+                    "leaderCount": {
+                      "type": "number"
+                    },
                     "members": {
                       "type": "array",
                       "items": {
@@ -20345,6 +22330,9 @@
                             "nullable": true,
                             "type": "string"
                           },
+                          "leader": {
+                            "type": "boolean"
+                          },
                           "joinedAt": {
                             "type": "string"
                           }
@@ -20353,7 +22341,200 @@
                           "personId",
                           "name",
                           "team",
+                          "leader",
                           "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
                         ],
                         "additionalProperties": false
                       }
@@ -20364,6 +22545,7 @@
                     "icon",
                     "name",
                     "description",
+                    "usualPlace",
                     "entity",
                     "memberCount",
                     "nameFr",
@@ -20371,7 +22553,620 @@
                     "descriptionFr",
                     "descriptionEn",
                     "archived",
-                    "members"
+                    "leaderCount",
+                    "members",
+                    "meetups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
+        ]
+      }
+    },
+    "/api/v1/admin/clubs/{id}/members/{personId}/leader": {
+      "put": {
+        "operationId": "AdminClubs_setLeader",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "personId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leader": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "leader"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "football",
+                        "gaming",
+                        "running",
+                        "music",
+                        "reading",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "usualPlace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "entity": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "WIRKY_MA",
+                        "WIRKY_PT"
+                      ]
+                    },
+                    "memberCount": {
+                      "type": "number"
+                    },
+                    "nameFr": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionFr": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionEn": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "leaderCount": {
+                      "type": "number"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "team": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "leader": {
+                            "type": "boolean"
+                          },
+                          "joinedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "name",
+                          "team",
+                          "leader",
+                          "joinedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meetups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clubId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "startsAt": {
+                            "type": "string"
+                          },
+                          "place": {
+                            "type": "string"
+                          },
+                          "mapUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "capacity": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "playersPerTeam": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "notes": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "cancelReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "past": {
+                            "type": "boolean"
+                          },
+                          "full": {
+                            "type": "boolean"
+                          },
+                          "goingCount": {
+                            "type": "number"
+                          },
+                          "going": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "notGoingCount": {
+                            "type": "number"
+                          },
+                          "notGoing": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "noAnswer": {
+                            "nullable": true,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "personId": {
+                                  "type": "string"
+                                },
+                                "firstName": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "photoUrl": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "answeredAt": {
+                                  "nullable": true,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "personId",
+                                "firstName",
+                                "name",
+                                "photoUrl",
+                                "answeredAt"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "myAnswer": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "yes",
+                              "no"
+                            ]
+                          },
+                          "createdBy": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clubId",
+                          "title",
+                          "startsAt",
+                          "place",
+                          "mapUrl",
+                          "capacity",
+                          "playersPerTeam",
+                          "notes",
+                          "cancelled",
+                          "cancelReason",
+                          "past",
+                          "full",
+                          "goingCount",
+                          "going",
+                          "notGoingCount",
+                          "notGoing",
+                          "noAnswer",
+                          "myAnswer",
+                          "createdBy"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "icon",
+                    "name",
+                    "description",
+                    "usualPlace",
+                    "entity",
+                    "memberCount",
+                    "nameFr",
+                    "nameEn",
+                    "descriptionFr",
+                    "descriptionEn",
+                    "archived",
+                    "leaderCount",
+                    "members",
+                    "meetups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin: clubs"
+        ]
+      }
+    },
+    "/api/v1/admin/clubs/{id}/meetups/{meetupId}/cancel": {
+      "post": {
+        "operationId": "AdminClubs_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "meetupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clubId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "startsAt": {
+                      "type": "string"
+                    },
+                    "place": {
+                      "type": "string"
+                    },
+                    "mapUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "capacity": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "playersPerTeam": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "notes": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "cancelled": {
+                      "type": "boolean"
+                    },
+                    "cancelReason": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "past": {
+                      "type": "boolean"
+                    },
+                    "full": {
+                      "type": "boolean"
+                    },
+                    "goingCount": {
+                      "type": "number"
+                    },
+                    "going": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notGoingCount": {
+                      "type": "number"
+                    },
+                    "notGoing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "noAnswer": {
+                      "nullable": true,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "personId": {
+                            "type": "string"
+                          },
+                          "firstName": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "photoUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "personId",
+                          "firstName",
+                          "name",
+                          "photoUrl",
+                          "answeredAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "myAnswer": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "yes",
+                        "no"
+                      ]
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clubId",
+                    "title",
+                    "startsAt",
+                    "place",
+                    "mapUrl",
+                    "capacity",
+                    "playersPerTeam",
+                    "notes",
+                    "cancelled",
+                    "cancelReason",
+                    "past",
+                    "full",
+                    "goingCount",
+                    "going",
+                    "notGoingCount",
+                    "notGoing",
+                    "noAnswer",
+                    "myAnswer",
+                    "createdBy"
                   ],
                   "additionalProperties": false
                 }

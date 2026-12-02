@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { api, unwrap } from '@/lib/api';
 import { relativeDays } from '@/lib/format';
+import { qaBug } from '@/lib/qa';
 
 /** M8 / NO-01: list, unread state, deep links to the related screen. */
 export default function Notifications() {
@@ -39,6 +40,8 @@ export default function Notifications() {
     void qc.invalidateQueries({ queryKey: ['home'] });
   };
 
+  // QA obvious O2: the notifications screen stays empty and white.
+  if (qaBug('obvious')) return <View style={{ flex: 1, backgroundColor: '#FFFFFF' }} />;
   if (q.isLoading) return <Loading />;
   if (q.error) return <ErrorView onRetry={() => void q.refetch()} />;
   const items = q.data?.pages.flatMap((p) => p.data) ?? [];
